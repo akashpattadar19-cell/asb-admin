@@ -291,6 +291,11 @@ main{flex:1;padding:14px max(14px,env(safe-area-inset-right,0px)) 96px max(14px,
 .tg-pos.tg-top{background:linear-gradient(145deg,var(--gold-2),var(--gold));color:var(--gold-ink)}
 .tg-mypos{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--info-soft);color:var(--info);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px}
 .tg-mypos b{font:700 20px var(--f-display)} .tg-mypos small{font-weight:600;opacity:.7}
+.pinw{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;padding:14px 14px;border-radius:18px;color:#4A1208;
+  background:linear-gradient(135deg,#FFE3DC,#FFC9BC 60%,#FFB4A3);border:1.5px solid rgba(190,50,30,.35);box-shadow:0 8px 20px rgba(190,50,30,.22)}
+.pinw-ic{font-size:26px;flex:none;line-height:1}
+.pinw-t{min-width:0}.pinw-t b{display:block;font:800 16px var(--f-display,inherit);margin-bottom:4px;color:#8A1C0A}
+.pinw-t p{margin:0;white-space:pre-line;font-size:14px;line-height:1.55;font-weight:600}
 .hl-wrap{position:relative;margin:0 0 12px}
 .hl{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:0;cursor:pointer;color:#3A2A05;
   background:linear-gradient(100deg,#FFE9A8,#F2BD45 55%,#E0A526);border-radius:16px;padding:13px 40px 13px 14px;
@@ -908,6 +913,7 @@ function noticeText(n){
   const v = { m: esc(n.month || ""), a: n.amount != null ? fmt(n.amount) : "", d: n.day ? ddate(n.day) : "", s: n.status ? t("rp_" + n.status) : "" };
   const k = { perf: ["nt_perf", "nt_perf_b"], orders: ["nt_orders", "nt_orders_b"], salary: ["nt_salary", "nt_salary_b"], due_new: ["nt_due_new", "nt_due_b"],
     due_edit: ["nt_due_edit", "nt_due_b"], due_paid: ["nt_due_paid", "nt_due_b"], due_cut: ["nt_due_cut", "nt_due_b"], report: ["nt_report", "nt_report_b"], fuel: ["nt_fuel", "nt_fuel_b"], inet: ["nt_inet", "nt_inet_b"], answer: ["nt_answer", "nt_answer_b"] }[n.kind];
+  if (!k && n.i18n && n.i18n[lang]) return [esc(n.i18n[lang].title || n.title || ""), esc(n.i18n[lang].body || n.body || "")];
   return k ? [t(k[0], v), t(k[1], v)] : [esc(n.title || ""), esc(n.body || "")];
 }
 const noticeGo = n => ({ report: 'data-sub="reports"', answer: 'data-sub="changes"', fuel: 'data-sub="fuel"', perf: 'data-sub="perf"', orders: 'data-sub="target"', salary: 'data-tab="salary"', due_new: 'data-tab="fines"', due_edit: 'data-tab="fines"', due_paid: 'data-tab="fines"', due_cut: 'data-tab="fines"' }[n.kind] || "");
@@ -928,7 +934,7 @@ function markNoticesSeen(m){
   if (top > seenAt()) { store.set("asb-seen-notice", String(top)); try { window.ASBAndroid?.markSeen?.(String(top)); } catch {} }
 }
 function homeNotices(m){
-  const fresh = (m.notices || []).filter(n => +n.at > homeSeenAt() && !n.headline).slice(0, 2);
+  const fresh = (m.notices || []).filter(n => +n.at > homeSeenAt() && !n.headline && !n.pin).slice(0, 2);
   return fresh.length ? `<div class="ntc-home">${fresh.map(n => noticeRow(n, true)).join("")}${unreadN(m) > 2 ? `<button class="link" data-sub="notices">${t("nt_all_n", { n: unreadN(m) })} ›</button>` : ""}</div>` : "";
 }
 function subHead(title){ return `<div class="subhead"><button class="back" data-subback>‹ ${t("back")}</button><h2>${title}</h2></div>`; }
@@ -1083,6 +1089,11 @@ function headlineNotice(m){
   // gone once it has been seen on home (or dismissed, or 14 days old)
   return (m.notices || []).filter(n => n.headline && +n.at > cut && +n.at > homeSeenAt() && !dis.includes(String(n.id))).sort((a, b) => +b.at - +a.at)[0] || null;
 }
+/* a warning the office pins on home until its "until" time — stays for every open, no close button */
+function pinBanner(m){
+  const L = (m.notices || []).filter(n => n.pin && +n.until > Date.now()).sort((a, b) => +b.at - +a.at);
+  return L.map(n => { const [ti, bo] = noticeText(n); return `<div class="pinw"><span class="pinw-ic">⚠️</span><div class="pinw-t"><b>${ti}</b>${bo ? `<p>${bo}</p>` : ""}</div></div>`; }).join("");
+}
 function headlineBanner(m){
   const n = headlineNotice(m); if (!n) return "";
   const title = esc(n.title || ""), body = esc(n.body || "");
@@ -1235,7 +1246,7 @@ function vHome(m){
   const p = m.profile, mm = m.month, out = duesOf(m).filter(x => !x.waived).reduce((s, f) => s + (+f.remaining || 0), 0);
   const target = +mm.target || 0, pct = target ? Math.min(100, mm.o / target * 100) : 0, isRank = p.payType !== "PER_ORDER";
   const upd = mm.at ? new Date(mm.at).toLocaleDateString(lang === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : "en-GB", { timeZone: "Asia/Riyadh", day: "numeric", month: "short" }) : "";
-  const banners = headlineBanner(m) + homeNotices(m);   // build with the current "seen" mark…
+  const banners = pinBanner(m) + headlineBanner(m) + homeNotices(m);   // build with the current "seen" mark…
   armHomeSeen();              // …then, after it has been on screen a moment, mark it seen so it won't float again
   const T3 = isTop3(m);
   return `<div class="${T3 ? "t3home" : "hm-wrap"}">${T3 ? `<div class="t3-strip"><b>👑 ASB Champion · TOP 3</b>${t3Line(m)}</div>` : ""}${banners}
@@ -2082,7 +2093,7 @@ async function refresh(force){
   try {
     const r = await rpc("driver_data", { p_token: S.token });
     if (!r.ok) return toLogin(r.error === "deactivated" ? t("deactivated") : t("expired"));
-    S.data = r; S.lastAt = Date.now(); S.working = r.working !== false; S.fuelRes = r.fuelRes || ""; S.fuelNa = !!r.fuelNa; if (!S.fuelBusy) S.fuelNeed = !!r.fuelNeed; ping(); androidSync(); alertNew(r.m); loadShifts();
+    if (r.m && r.m.notices) r.m.notices = r.m.notices.filter(n => !(+n.until) || +n.until > Date.now()); S.data = r; S.lastAt = Date.now(); S.working = r.working !== false; S.fuelRes = r.fuelRes || ""; S.fuelNa = !!r.fuelNa; if (!S.fuelBusy) S.fuelNeed = !!r.fuelNeed; ping(); androidSync(); alertNew(r.m); loadShifts();
   } catch { if (!S.data) toast(t("offline")); }
   S.refreshing = false; render();
 }
