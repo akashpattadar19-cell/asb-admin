@@ -2093,7 +2093,7 @@ async function refresh(force){
   try {
     const r = await rpc("driver_data", { p_token: S.token });
     if (!r.ok) return toLogin(r.error === "deactivated" ? t("deactivated") : t("expired"));
-    if (r.m && r.m.notices) r.m.notices = r.m.notices.filter(n => !(+n.until) || +n.until > Date.now()); S.data = r; S.lastAt = Date.now(); S.working = r.working !== false; S.fuelRes = r.fuelRes || ""; S.fuelNa = !!r.fuelNa; if (!S.fuelBusy) S.fuelNeed = !!r.fuelNeed; ping(); androidSync(); alertNew(r.m); loadShifts();
+    if (r.m && r.m.notices) r.m.notices = r.m.notices.filter(n => !(+n.until) || +n.until > Date.now()); S.data = r; S.lastAt = Date.now(); if (S._lsent !== lang) { S._lsent = lang; rpc("driver_set_lang", { p_token: S.token, p_lang: lang }).catch(() => { S._lsent = ""; }); } S.working = r.working !== false; S.fuelRes = r.fuelRes || ""; S.fuelNa = !!r.fuelNa; if (!S.fuelBusy) S.fuelNeed = !!r.fuelNeed; ping(); androidSync(); alertNew(r.m); loadShifts();
   } catch { if (!S.data) toast(t("offline")); }
   S.refreshing = false; render();
 }
@@ -2323,7 +2323,7 @@ document.addEventListener("click", async e => {
     } catch { toast(t("offline")); }
     el.disabled = false; return;
   }
-  if (el.dataset.lang) { lang = el.dataset.lang; store.set("asb-lang", lang); return render(); }
+  if (el.dataset.lang) { lang = el.dataset.lang; store.set("asb-lang", lang); if (S.token && S._lsent !== lang) { S._lsent = lang; rpc("driver_set_lang", { p_token: S.token, p_lang: lang }).catch(() => { S._lsent = ""; }); } return render(); }
   if (el.dataset.skin) { document.documentElement.dataset.skin = el.dataset.skin; store.set("asb-skin", el.dataset.skin); return render(); }
   if (el.dataset.k !== undefined) {
     $("#rid")?.blur(); S.rid = ($("#rid")?.value || S.rid).trim();
