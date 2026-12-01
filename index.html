@@ -566,8 +566,8 @@ dialog{border-radius:16px;box-shadow:0 20px 60px rgba(20,24,50,.25)}
 
 .scroll.payscr{max-height:74vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 table.pay thead th{position:sticky;top:0;z-index:3;background:var(--surface)}
-table.pay td:first-child,table.pay th:first-child{position:sticky;inset-inline-start:0;z-index:2;background:var(--surface)}
-table.pay thead th:first-child{z-index:4}
+table.pay td:nth-child(2),table.pay th:nth-child(2){position:sticky;inset-inline-start:0;z-index:2;background:var(--surface)}
+table.pay thead th:nth-child(2){z-index:4}
 /* Payroll page polish */
 .paybar{gap:6px}.paybar .btn{padding:7px 11px;font-size:13px;border-radius:10px}
 .paybar .btn.gold{margin-inline-start:auto;padding:8px 18px;font-weight:700;box-shadow:0 2px 8px rgba(185,131,15,.28)}
@@ -3912,6 +3912,16 @@ async function paySheetExport(month, slips){
   await downloads.save({ filename: fd.name || `ASB_${month}_Salary.xlsx`, data: blob });
   return true;
 }
+/* salary-sheet split of a payslip: F extra orders, G extra rate, H basic, I = F*G (same logic as the Excel export) */
+function payParts(s){
+  const e = state.emp[s.id] || { payType: s.payType }, bonus = r2(+s.bonus || 0), o = +s.orders || 0; let F = 0, G = 0, H = r2(+s.base || 0);
+  if (s.extraOrders && s.extraRate) { F = +s.extraOrders; G = +s.extraRate; }
+  else { let pay = null; try { pay = payFor(e, o, s.grade); } catch (_) {}
+    if (bonus > 0 && pay && pay.tier >= 2) { const p = planOf(e); F = o - (pay.tier === 2 ? p.t1 : p.t2); G = F > 0 ? r2(bonus / F) : 0; if (!(F > 0)) H = r2(H + bonus); }
+    else if (pay && (pay.tier === 1 || pay.flat) && H > 0 && o > 0) { F = o; G = r2(H / o); H = 0; }
+    else H = r2(H + bonus); }
+  return { F, G, H, I: r2(F * G) };
+}
 function vPayroll(){
   const published = payDoc()?.status === "PUBLISHED";
   const slips = published ? (payDoc().slips ?? []) : computePayroll();
@@ -3941,19 +3951,27 @@ function vPayroll(){
   </div>
   <div class="paynote"><p class="sub">${t("pa_tbl_note")}</p><span class="sub">${t("pay_scroll")}</span><button class="btn ghost sm" data-act="tbl-scroll" data-dir="-1" aria-label="left">◀</button><button class="btn ghost sm" data-act="tbl-scroll" data-dir="1" aria-label="right">▶</button></div>
   <section class="panel">${slips.length ? `<div class="scroll payscr"><table class="pay">
-    <thead><tr><th>${t("name")}</th><th class="r">${t("orders")}</th><th class="r">${t("pa_base")}</th><th class="r">${t("pa_additional")}</th><th class="r">${t("pa_due")}</th><th class="r">${t("pa_petrol")}</th><th class="r">${t("pa_petrolk")}</th><th class="r ordd-badh">${t("pa_traffic")}</th><th class="r ordd-badh">${t("pa_accident")}</th><th class="r ordd-badh">${t("pa_company")}</th><th class="r ordd-badh">${t("pa_akash")}</th><th class="r ordd-badh">${t("pa_advance")}</th><th class="r ordd-badh">${t("pa_keeta")}</th><th class="r">${t("pa_bonus_o")}</th><th class="r">${t("pa_totded")}</th><th class="r">${t("net")}</th>${published ? "<th></th>" : ""}</tr></thead>
-    <tbody>${slips.map(s => { const ded = k => { const L = s.lk?.[k]; const sub = !published && L?.over ? `<div class="sub" style="color:var(--bad)">⚠</div>` : ""; return `<td class="r nowrap${+s[k] ? " ordd-bad" : ""}${published ? "" : " ed"}"${ed(k, s.id)}>${+s[k] ? "−" + fmt(s[k]) : fmt(0)}${sub}</td>`; }; const due = s.due != null ? s.due : r2((+s.base || 0) + (+s.bonus || 0)); const extraDed = r2((+s.fineDed || 0) + (+s.advDed || 0) + (+s.shortfall || 0) + (+s.absDed || 0) + (+s.incent || 0) + (+s.overtime || 0)); return `<tr>
+    <thead><tr><th>${t("pc_cid")}</th><th>${t("name")}</th><th>${t("pc_valid")}</th><th>${t("pc_class")}</th><th class="r">${t("pc_orders")}</th><th class="r">${t("pc_xo")}</th><th class="r">${t("pc_xr")}</th><th class="r">${t("pa_base")}</th><th class="r">${t("pa_additional")}</th><th class="r">${t("pa_due")}</th><th class="r">${t("pa_petrol")}</th><th class="r">${t("pa_petrolk")}</th><th class="r ordd-badh">${t("pa_traffic")}</th><th class="r ordd-badh">${t("pa_accident")}</th><th class="r ordd-badh">${t("pa_company")}</th><th class="r">${t("pa_bonus_o")}</th><th class="r ordd-badh">${t("pa_akash")}</th><th class="r ordd-badh">${t("pa_advance")}</th><th class="r ordd-badh">${t("pa_keeta")}</th><th class="r">${t("pa_totded")}</th><th class="r">${t("net")}</th><th>${t("pc_reason")}</th><th>${t("pc_rank")}</th>${published ? "<th></th>" : ""}</tr></thead>
+    <tbody>${slips.map(s => { const ded = k => { const L = s.lk?.[k]; const sub = !published && L?.over ? `<div class="sub" style="color:var(--bad)">⚠</div>` : ""; return `<td class="r nowrap${+s[k] ? " ordd-bad" : ""}${published ? "" : " ed"}"${ed(k, s.id)}>${+s[k] ? "−" + fmt(s[k]) : fmt(0)}${sub}</td>`; }; const pp = payParts(s), due = s.due != null ? s.due : r2((+s.base || 0) + (+s.bonus || 0)); const extraDed = r2((+s.fineDed || 0) + (+s.advDed || 0) + (+s.shortfall || 0) + (+s.absDed || 0) + (+s.incent || 0) + (+s.overtime || 0)); return `<tr>
+      <td class="nowrap mono">${esc(jahezOf(state.emp[s.id] || {}, state.payMonth) || s.courier || "")}</td>
       <td class="ed" data-act="pay-adj" data-id="${esc(s.id)}" ${published ? "" : "data-needs-write"} title="${t("pay_tap_name")}"><div class="name">${esc(state.emp[s.id]?.fullName || s.name)}${!published ? `<button class="btn ghost sm" data-act="pay-out" data-id="${esc(s.id)}" data-needs-write title="${t("pay_out_t")}" style="margin-inline-start:6px;padding:2px 7px">⊖</button>` : ""}${!published && payExtra().includes(s.id) ? ` <span class="pill p-info nodot">+ ${t("pay_extra")}</span><button class="btn ghost sm" data-act="pay-unextra" data-id="${esc(s.id)}" data-needs-write title="${t("pay_extra_rm")}">✕</button>` : ""}${s.valid === false ? ` <span class="pill p-bad nodot" title="${esc(s.reason || "")}">${t("pa_invalid")}</span>` : ""}${!state.emp[s.id] ? ` <span class="pill p-mute nodot">${t("pay_gone")}</span>` : ""}</div><div class="sub">${rkPill(s.payType)}${s.grade ? ` <span class="grade sm ${gradeCls(s.grade)}" title="${t("pg_col")}">${s.grade}</span>` : ""}${s.manual ? ` <span class="pill p-warn nodot">${t(s.manual === "gradeD" ? "pay_manual_d" : "pay_manual_low")}</span>` : ""}${extraDed ? ` <span class="pill p-mute nodot" title="${t("incent")}/${t("overtime")}/${t("fineDed")}/${t("advDed")}/${t("shortfall")}/${t("abs_col")}">±${fmt(extraDed)}</span>` : ""}</div></td>
+      <td class="${s.valid === false ? "neg" : ""}">${s.valid === false ? t("pc_inv") : t("pc_ok")}</td>
+      <td>${esc(s.grade || "")}</td>
       <td class="r">${fmt0(s.orders)}</td>
-      <td class="r nowrap">${fmt(s.base)}</td>
-      <td class="r nowrap ${s.bonus ? "pos" : ""}">${fmt(s.bonus)}${s.extraOrders ? `<div class="sub">${fmt0(s.extraOrders)}×${fmt(s.extraRate)}</div>` : ""}</td>
+      <td class="r nowrap">${pp.F ? fmt0(pp.F) : "0"}</td>
+      <td class="r nowrap">${pp.G ? fmt(pp.G) : "0"}</td>
+      <td class="r nowrap">${fmt(pp.H)}</td>
+      <td class="r nowrap ${pp.I ? "pos" : ""}">${fmt(pp.I)}</td>
       <td class="r nowrap"><b>${fmt(due)}</b></td>
       <td class="r nowrap sub">${fmt(s.fuelSpent)}</td>
       <td class="r nowrap ${s.fuelAdj < 0 ? "neg" : s.fuelAdj > 0 ? "pos" : ""}${published ? "" : " ed"}"${ed("fuel", s.id)}>${fmt(s.fuelAdj)}</td>
-      ${ded("traffic")}${ded("accident")}${ded("company")}${ded("akash")}${ded("advance")}${ded("keeta")}
+      ${ded("traffic")}${ded("accident")}${ded("company")}
       <td class="r nowrap ${s.duesBonus ? "pos" : ""}${published ? "" : " ed"}"${ed("duesBonus", s.id)}>${fmt(s.duesBonus)}</td>
+      ${ded("akash")}${ded("advance")}${ded("keeta")}
       <td class="r nowrap ${s.sded ? "neg" : ""}"><b>${s.sded ? "−" + fmt(s.sded) : fmt(0)}</b></td>
       <td class="r nowrap"><b>${fmt(s.net)}</b></td>
+      <td class="sub">${esc(s.reason || "")}</td>
+      <td>${s.rank || ((s.payType || "TARGET") === "TARGET" ? "Rank" : "Unrank")}</td>
       ${published ? `<td class="nowrap"><button class="btn ghost sm danger-t" data-act="slip-del" data-id="${esc(s.id)}" data-needs-write title="${t("slip_del")}">🗑</button></td>` : ""}
     </tr>`; }).join("")}</tbody></table></div>`
     : `<div class="empty"><b>${t("noEmp")}</b>${t("noEmpHint")}</div>`}</section>`;
@@ -4163,6 +4181,9 @@ function eiPreview(plan){
     }});
 }
 
+Object.assign(I18N.en, { pc_cid: "Courier ID", pc_valid: "Validity", pc_class: "Class", pc_orders: "Total orders", pc_xo: "Additional orders", pc_xr: "Additional order rate", pc_reason: "Invalid reason", pc_rank: "Rank / Unrank", pc_ok: "Valid", pc_inv: "Invalid" });
+Object.assign(I18N.bn, { pc_cid: "কুরিয়ার আইডি", pc_valid: "বৈধতা", pc_class: "শ্রেণি", pc_orders: "মোট অর্ডার", pc_xo: "অতিরিক্ত অর্ডার", pc_xr: "অতিরিক্ত অর্ডারের রেট", pc_reason: "অবৈধ হওয়ার কারণ", pc_rank: "Rank / Unrank", pc_ok: "বৈধ", pc_inv: "অবৈধ" });
+Object.assign(I18N.ar, { pc_cid: "رقم المندوب", pc_valid: "تقييم الصلاحية", pc_class: "التصنيف", pc_orders: "اجمالي الطلبات", pc_xo: "الطلبات الاضافية", pc_xr: "قيمة الطلب الاضافي", pc_reason: "سبب عدم الصلاحية", pc_rank: "نوع المندوب", pc_ok: "صالح", pc_inv: "غير صالح" });
 /* ───────── actions ───────── */
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
