@@ -3905,6 +3905,27 @@ async function paySheetExport(month, slips){
     setCached("T" + rn, T); setCached("U" + rn, U);
     if (s.adj?.sh?.fix) setNum("U" + rn, r2(s.net)); }
   if (fd.r1 && fd.r2) for (const c of "KLMNOPQRSTU") { let sum = 0; for (let r = fd.r1; r <= fd.r2; r++) sum += numOf(c + r); setCached(c + (fd.r2 + 1), r2(sum)); }
+  // Iqama number as an extra last column (X), so each row is easy to identify
+  { const xs = String(x), hs = sAttr("W2"); x = xs.replace(/(<row r="2"[^>]*>[\s\S]*?)<\/row>/, `$1<c r="X2"${hs ? ` s="${hs}"` : ""} t="inlineStr"><is><t>رقم الإقامة&#10;(Iqama No.)</t></is></c></row>`);
+    const iq = (eid, rn) => String(state.emp[eid]?.residentId || byId[eid]?.residentId || "").replace(/[&<>]/g, "");
+    for (const [eid, rn] of Object.entries(fd.rows || {})) { const st = sAttr("W" + rn);
+      x = x.replace(new RegExp('(<row r="' + rn + '"[^>]*>[\\s\\S]*?)</row>'), `$1<c r="X${rn}"${st ? ` s="${st}"` : ""} t="inlineStr"><is><t>${iq(eid, rn)}</t></is></c></row>`); }
+    if (fd.r2) { const tr = fd.r2 + 1, st = sAttr("W" + tr); x = x.replace(new RegExp('(<row r="' + tr + '"[^>]*>[\\s\\S]*?)</row>'), `$1<c r="X${tr}"${st ? ` s="${st}"` : ""}/></row>`); }
+    x = x.replace(/spans="1:23"/g, 'spans="1:24"').replace(/<dimension ref="A1:W(\d+)"\/>/, '<dimension ref="A1:X$1"/>').replace(/<autoFilter ref="A2:W(\d+)"\/>/, '<autoFilter ref="A2:X$1"/>')
+      .replace(/(<col min="23" max="23"[^>]*\/>)/, '$1<col min="24" max="24" width="20" customWidth="1"/>'); }
+  // formulas keep working but are hidden: locked + hidden formula cells, everything else editable, sheet protected without a password
+  { let sty = await zip.file("xl/styles.xml").async("string"); const xm = /<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/.exec(sty);
+    const xfs = xm[1].match(/<xf [^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g) || [], made = {}; let nxf = xfs.length, extra = "";
+    const variant = (id, hid) => { const k = id + (hid ? "h" : "u"); if (made[k] != null) return made[k]; let xf = xfs[id] || "<xf/>";
+      xf = xf.replace(/ applyProtection="\d"/, "").replace(/<protection[^>]*\/>/, "");
+      const pr = hid ? '<protection locked="1" hidden="1"/>' : '<protection locked="0"/>';
+      xf = /\/>$/.test(xf) && !/<\/xf>$/.test(xf) ? xf.replace(/\/>$/, ' applyProtection="1">' + pr + "</xf>") : xf.replace(/^<xf /, '<xf applyProtection="1" ').replace(/<\/xf>$/, pr + "</xf>");
+      extra += xf; return (made[k] = nxf++); };
+    x = x.replace(/<c r="([A-Z]+\d+)"((?:[^>]*?)\ss="(\d+)"|)([^>]*?)(\/>|>[\s\S]*?<\/c>)/g, (m, ref, a1, id, a2, rest) => {
+      if (id == null) return m; const hid = /^>\s*<f[ >]/.test(rest); return m.replace(/\ss="\d+"/, ` s="${variant(+id, hid)}"`); });
+    sty = sty.replace(/<cellXfs([^>]*?)count="\d+"([^>]*)>([\s\S]*?)<\/cellXfs>/, (m, a, b, body) => `<cellXfs${a}count="${nxf}"${b}>${body}${extra}</cellXfs>`);
+    zip.file("xl/styles.xml", sty);
+    x = x.replace("</sheetData>", '</sheetData><sheetProtection sheet="1" objects="1" scenarios="1" formatCells="0" formatColumns="0" formatRows="0" insertRows="0" deleteRows="0" sort="0" autoFilter="0"/>'); }
   x = x.replace(/<col [^>]*min="12"[^>]*\/>/g, m => m.replace('hidden="true"', 'hidden="false"')); // petrol, traffic, accident, company columns are hidden in the template: show them
   zip.file(path, x);
   let wbn = (await zip.file("xl/workbook.xml").async("string")).replace(/<calcPr /, '<calcPr fullCalcOnLoad="1" '); zip.file("xl/workbook.xml", wbn);
