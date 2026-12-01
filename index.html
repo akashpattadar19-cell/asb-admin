@@ -866,6 +866,11 @@ const jahezOf = (e, m) => { if (m) { const h = (e.jahezHist || []).filter(x => x
 const jMap = m => { const o = {}; for (const [id, e] of Object.entries(state.emp)) { const j = jahezOf(e, m); if (j) o[j] = id; } return o; };
 const jMapDoc = d => jMap(d && d.to ? cycleOf(String(d.to).slice(0, 10)) : "");
 const jahezPatch = (cur, nid) => { nid = String(nid || ""); const old = String(cur.jahezId || ""); if (old === nid) return {}; const prev = prevMonthKey(monthKey()), h = (cur.jahezHist || []).slice(); if (old && !h.some(x => x.upto === prev)) h.push({ id: old, upto: prev }); return { jahezId: nid, jahezHist: h }; };
+/* A closed month is frozen: at "Close month" the pay-relevant employee fields are saved in monthly/<m>.emp, and every page that
+   rebuilds a closed month (payroll, petrol import) reads the employee as he was then. Later edits only affect the open month. */
+const SNAP_KEYS = ["fullName", "fullNameAr", "status", "isActive", "inPayroll", "payType", "poRate", "tGrade", "platform", "city", "residentId", "mobile", "jahezId", "card", "cardSerial", "plate", "vehicleName", "vehicleModel", "bankName", "accountName", "iban", "dailyLimit", "monthlyLimit"];
+const snapEmps = () => Object.fromEntries(Object.entries(state.emp || {}).filter(([, e]) => e.status !== "DELETED").map(([id, e]) => [id, Object.fromEntries(SNAP_KEYS.filter(k => e[k] !== undefined).map(k => [k, e[k]]))]));
+const empView = (id, e, m) => { const sn = m && m < monthKey() ? state.monthly?.[m]?.emp?.[id] : null; return sn ? { ...e, ...sn } : e; };
 const monthKey = () => { try { if (state.curMonth) return state.curMonth; } catch (e) {} return dateMonth(); };
 const nextMonthKey = k => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7); };
 const monthLabel = k => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }); };
@@ -1077,7 +1082,7 @@ const fuelNeedPanel = () => { const ids = fuelNeedIds(); if (!ids.length) return
   return `<section class="panel fneed-panel"><h2 class="dash-sec" style="margin:0 0 8px">⛽ ${t("fn_title")} · ${ids.length}</h2><p class="sub" style="margin:0 0 8px">${t("fn_hint")}</p><div class="fn-list">${ids.map(id => `<div class="fn-i">${state.fuelneed[id].photo ? `<img class="fn-pic" src="${state.fuelneed[id].photo}" data-fnpic alt="meter">` : ""}${avatarHtml(state.emp[id].photoUrl, state.emp[id].fullName, 28)}<span class="name">${esc(state.emp[id].fullName)}${state.emp[id].plate ? ` <span class="sub">${esc(state.emp[id].plate)}</span>` : ""}</span>${state.emp[id].card ? `<button class="btn ghost sm mono" data-act="copy-card" data-v="${esc(state.emp[id].card)}" title="${t("fn_copy")}">📋 ${esc(state.emp[id].card)}</button>` : ""}${state.fuelneed[id].tgPhoto ? `<span class="sub">📷 Telegram</span>` : ""}<span class="sub">${esc(agoTxt(+state.fuelneed[id].at || Date.now()))}</span><button class="btn ghost sm" data-act="fneed-done" data-id="${id}" data-needs-write>✓ ${t("fn_done")}</button><button class="btn ghost sm" data-act="fneed-na" data-id="${id}" data-needs-write>✕ ${t("fn_na")}</button></div>`).join("")}</div></section>`; };
 const payExtra = () => payDoc()?.extra ?? [];
 const payOut = () => payDoc()?.out ?? [];
-const payEmps = () => activeEmps().filter(([id, e]) => (e.inPayroll !== false || payExtra().includes(id)) && !payOut().includes(id));
+const payEmps = () => { const m = state.payMonth; return Object.entries(state.emp).map(([id, e]) => [id, empView(id, e, m)]).filter(([, e]) => e.status === "ACTIVE").sort((a, b) => a[1].fullName.localeCompare(b[1].fullName)).filter(([id, e]) => (e.inPayroll !== false || payExtra().includes(id)) && !payOut().includes(id)); };
 const activeEmps = () => Object.entries(state.emp).filter(([,e]) => e.status === "ACTIVE").sort((a,b)=>a[1].fullName.localeCompare(b[1].fullName));
 function ranked(doc){
   const rows = Object.entries(doc?.rows ?? {}).filter(([id]) => state.emp[id]).map(([id, r]) => ({ id, o: +r.o || 0, f: +r.f || 0 }))
@@ -4177,6 +4182,7 @@ document.addEventListener("click", async e => {
           <p class="full sub">⚠️ ${t("mc_note")}</p>`,
         onSubmit: async fd => {
           const notice = (fd.notice || "").trim(); if (notice) arch.notice = notice;
+          arch.emp = snapEmps();
           await db.doc("monthly/" + m).set(arch);
           await db.doc("config/month").set({ cur: nx, updatedAt: Date.now() });
           if (notice) await sendNotice("msg", null, { title: t("mc_push_title", { m: monthLabel(m) }), body: notice });
@@ -4757,7 +4763,8 @@ document.addEventListener("click", async e => {
           if (file) { try { text = await reportText(file); } catch (e) { fail(e.message === "xlsx-missing" ? t("perf_xlsx_off") : t("perf_file_err")); } }
           const byKey = {}, byCard = {};
           // card match ignores spacing ("logistic43" == "logistic 43"); Iqama/name match exactly
-          for (const [id, e] of activeEmps()) {
+          for (const [id, e0] of activeEmps()) {
+            const e = empView(id, e0, k);
             for (const v of [e.residentId, e.fullName]) if (v) byKey[String(v).trim().toLowerCase()] = id;
             if (e.card) byCard[String(e.card).toLowerCase().replace(/\s+/g, "")] = id;
           }
