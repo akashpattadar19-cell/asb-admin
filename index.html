@@ -3821,13 +3821,74 @@ function paySheetParse(buf){
   return { month, rows: out };
 }
 const b64OfBuf = buf => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+/* A month with no uploaded salary sheet reuses the newest earlier template: same Sheet1 layout, rows rebuilt from this month's payroll
+   (courier ID, name, rating, orders, pay columns, Rank/Unrank). The per-driver INV sheets belong to the old month, so they are left out. */
+const MONTH_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+async function paySheetRebuild(zip, x, fd, month, slips){
+  const xe = v => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const [yy, mm] = month.split("-").map(Number), mEn = MONTHS_EN[mm - 1][0].toUpperCase() + MONTHS_EN[mm - 1].slice(1);
+  const o1 = fd.r1, o2 = fd.r2, n = slips.length, last = 2 + n, tot = last + 1;
+  const rowRe = r => new RegExp('<row r="' + r + '"[^>]*>[\\s\\S]*?</row>');
+  const protoRow = rowRe(Math.min(o1 + 1, o2)).exec(x) || rowRe(o1).exec(x);
+  const rowTag = /<row [^>]*>/.exec(protoRow[0])[0].replace(/ r="\d+"/, "").replace(/ spans="[^"]*"/, ' spans="1:23"');
+  const st = {}; for (const m of protoRow[0].matchAll(/<c r="([A-Z]+)\d+"[^>]*?\ss="(\d+)"/g)) st[m[1]] = m[2];
+  st.B = st.A || st.B; // names were links to the old INV sheets: plain style now
+  const sA = c => st[c] ? ` s="${st[c]}"` : "";
+  const num = (c, r, v) => `<c r="${c}${r}"${sA(c)}><v>${v}</v></c>`, str = (c, r, v) => `<c r="${c}${r}"${sA(c)} t="inlineStr"><is><t>${xe(v)}</t></is></c>`, emp = (c, r) => `<c r="${c}${r}"${sA(c)}/>`;
+  const rows = {}, rowsXml = []; let sE = 0, sF = 0, sH = 0, sI = 0, sJ = 0;
+  slips.forEach((s, i) => { const r = 3 + i, e = state.emp[s.id] || { payType: s.payType }; rows[s.id] = r;
+    let F = 0, G = 0, H = r2(+s.base || 0); const bonus = r2(+s.bonus || 0), o = +s.orders || 0;
+    if (s.extraOrders && s.extraRate) { F = +s.extraOrders; G = +s.extraRate; }
+    else { let pay = null; try { pay = payFor(e, o, s.grade); } catch (_) {}
+      if (bonus > 0 && pay && pay.tier >= 2) { const p = planOf(e); F = o - (pay.tier === 2 ? p.t1 : p.t2); G = F > 0 ? r2(bonus / F) : 0; if (!(F > 0)) H = r2(H + bonus); }
+      else if (pay && (pay.tier === 1 || pay.flat) && H > 0 && o > 0) { F = o; G = r2(H / o); H = 0; }
+      else H = r2(H + bonus); }
+    const I = r2(F * G), J = r2(H + I); sE += o; sF += F; sH += H; sI += I; sJ += J;
+    const rk = s.rank || ((s.payType || "TARGET") === "TARGET" ? "Rank" : "Unrank");
+    const f = (c, fx, v) => `<c r="${c}${r}"${sA(c)}><f>${fx}</f><v>${v}</v></c>`;
+    rowsXml.push(`<row r="${r}"${rowTag.slice(4)}` + str("A", r, jahezOf(state.emp[s.id] || {}, month) || s.courier || "") + str("B", r, s.name || "") + str("C", r, s.valid === false ? "غير صالح" : "صالح") + str("D", r, s.grade || "") +
+      num("E", r, o) + num("F", r, F) + num("G", r, G) + num("H", r, H) + f("I", `F${r}*G${r}`, I) + f("J", `H${r}+I${r}`, J) +
+      "KLMNOPQRS".split("").map(c => emp(c, r)).join("") + f("T", `M${r}+N${r}+O${r}+Q${r}+R${r}+S${r}+MAX(-L${r},0)`, 0) + f("U", `J${r}+L${r}-M${r}-N${r}-O${r}+P${r}-Q${r}-R${r}-S${r}`, J) + emp("V", r) + str("W", r, rk) + "</row>"); });
+  const tr = rowRe(o2 + 1).exec(x)[0].replace(/ r="(\d+)"/, ` r="${tot}"`).replace(/<c r="([A-Z]+)\d+"/g, `<c r="$1${tot}"`)
+    .replace(/SUM\(([A-Z])\d+:([A-Z])\d+\)/g, `SUM($13:$2${last})`);
+  const tCached = { E: sE, F: sF, H: sH, I: sI, J: sJ };
+  let trx = tr; for (const [c, v] of Object.entries(tCached)) trx = trx.replace(new RegExp('(<c r="' + c + tot + '"[^>]*>\\s*<f[^>]*>[\\s\\S]*?</f>)<v>[^<]*</v>'), `$1<v>${r2(v)}</v>`);
+  const a = x.indexOf("<row r=\"3\""), b = x.indexOf("</sheetData>");
+  x = x.slice(0, a) + rowsXml.join("") + trx + x.slice(b);
+  x = x.replace(/<dimension ref="[^"]*"\/>/, `<dimension ref="A1:W${tot}"/>`).replace(/<autoFilter ref="[^"]*"\/>/, `<autoFilter ref="A2:W${tot}"/>`)
+    .replace(/<mergeCell ref="A\d+:D\d+"\/>/, `<mergeCell ref="A${tot}:D${tot}"/>`).replace(/<hyperlinks>[\s\S]*?<\/hyperlinks>/, "")
+    .replace(new RegExp('sqref="([A-Z]+)' + o1 + ':([A-Z]+)' + o2 + '"', "g"), `sqref="$13:$2${last}"`);
+  // title: month names inside the first shared string
+  let ss = await zip.file("xl/sharedStrings.xml").async("string");
+  ss = ss.replace(/<si>[\s\S]*?<\/si>/, si => si.replace(/(كشف رواتب شهر )[^<]*/, `$1${MONTH_AR[mm - 1]} `).replace(/\d{4}  \|  [A-Za-z]+ \d{4} Salary/, `${yy}  |  ${mEn} ${yy} Salary`));
+  zip.file("xl/sharedStrings.xml", ss);
+  // drop the old per-driver INV sheets (with their drawings and pictures)
+  let wbx = await zip.file("xl/workbook.xml").async("string"), rels = await zip.file("xl/_rels/workbook.xml.rels").async("string"), ct = await zip.file("[Content_Types].xml").async("string");
+  const gone = [...wbx.matchAll(/<sheet [^>]*name="INV-[^"]*"[^>]*r:id="([^"]+)"[^>]*\/>/g)].map(m => m[1]);
+  const delParts = [];
+  for (const id of gone) { const tg = new RegExp('<Relationship [^>]*Id="' + id + '"[^>]*>').exec(rels)[0], t = tg.match(/Target="([^"]+)"/)[1].replace(/^\/?(xl\/)?/, ""); rels = rels.replace(tg, ""); delParts.push("xl/" + t); }
+  wbx = wbx.replace(/<sheet [^>]*name="INV-[^"]*"[^>]*\/>/g, "").replace(/<definedName [^>]*>[^<]*INV-[^<]*<\/definedName>/g, "")
+    .replace(new RegExp("\\$?W\\$?" + (o2 + 1) + "(?![0-9])", "g"), m => m.replace(String(o2 + 1), String(tot))).replace(/<definedNames>\s*<\/definedNames>/, "");
+  const keepDr = new Set(); for (const f of Object.keys(zip.files)) { const m = /^xl\/worksheets\/_rels\/(.+)\.rels$/.exec(f); if (m && !delParts.includes("xl/worksheets/" + m[1])) for (const d of (await zip.file(f).async("string")).matchAll(/Target="\.\.\/drawings\/([^"]+)"/g)) keepDr.add(d[1]); }
+  const keepMed = new Set(); for (const d of keepDr) { const f = zip.file("xl/drawings/_rels/" + d + ".rels"); if (f) for (const m of (await f.async("string")).matchAll(/Target="\.\.\/media\/([^"]+)"/g)) keepMed.add(m[1]); }
+  for (const f of Object.keys(zip.files)) { let del = delParts.includes(f);
+    const wr = /^xl\/worksheets\/_rels\/(.+)\.rels$/.exec(f); if (wr && delParts.includes("xl/worksheets/" + wr[1])) del = true;
+    const dr = /^xl\/drawings\/(?:_rels\/)?(drawing\d+\.xml)(?:\.rels)?$/.exec(f); if (dr && !keepDr.has(dr[1])) del = true;
+    const md = /^xl\/media\/(.+)$/.exec(f); if (md && !keepMed.has(md[1])) del = true;
+    if (del) { zip.remove(f); ct = ct.replace(new RegExp('<Override PartName="/' + f.replace(/[.]/g, "\\.") + '"[^>]*/>'), ""); } }
+  zip.file("xl/workbook.xml", wbx); zip.file("xl/_rels/workbook.xml.rels", rels); zip.file("[Content_Types].xml", ct);
+  return { x, fd: { ...fd, rows, r1: 3, r2: last, name: `ASB_${mEn.toUpperCase()}_${yy}_Salary.xlsx` } };
+}
 async function paySheetExport(month, slips){
-  const snap = await db.doc("payroll_files/" + month).get(); if (!snap.exists || !window.JSZip) return false;
-  const fd = snap.data(), zip = await JSZip.loadAsync(fd.b64, { base64: true });
+  if (!window.JSZip) return false;
+  let snap = await db.doc("payroll_files/" + month).get(), borrowed = false;
+  if (!snap.exists) { let pm = month; for (let i = 0; i < 12 && !snap.exists; i++) { pm = prevMonthKey(pm); snap = await db.doc("payroll_files/" + pm).get(); } if (!snap.exists) return false; borrowed = true; }
+  let fd = snap.data(); const zip = await JSZip.loadAsync(fd.b64, { base64: true });
   const wbx = await zip.file("xl/workbook.xml").async("string"), rels = await zip.file("xl/_rels/workbook.xml.rels").async("string");
   const rid = /<sheet [^>]*name="Sheet1"[^>]*r:id="([^"]+)"/.exec(wbx)?.[1] || /<sheet [^>]*r:id="([^"]+)"/.exec(wbx)[1];
   const tg = new RegExp('<Relationship [^>]*Id="' + rid + '"[^>]*>').exec(rels)[0].match(/Target="([^"]+)"/)[1];
   const path = "xl/" + tg.replace(/^\/?(xl\/)?/, ""); let x = await zip.file(path).async("string");
+  if (borrowed) { const R = await paySheetRebuild(zip, x, fd, month, slips); x = R.x; fd = R.fd; }
   const cellRe = ref => new RegExp('<c r="' + ref + '"([^>]*?)(?:/>|>[\\s\\S]*?</c>)');
   const hasVal = ref => { const m = cellRe(ref).exec(x); return !!m && /<v>|<is>/.test(m[0]); };
   const sAttr = ref => (cellRe(ref).exec(x)?.[1].match(/s="(\d+)"/) || [])[1];
@@ -3846,7 +3907,7 @@ async function paySheetExport(month, slips){
   if (fd.r1 && fd.r2) for (const c of "KLMNOPQRSTU") { let sum = 0; for (let r = fd.r1; r <= fd.r2; r++) sum += numOf(c + r); setCached(c + (fd.r2 + 1), r2(sum)); }
   x = x.replace(/<col [^>]*min="12"[^>]*\/>/g, m => m.replace('hidden="true"', 'hidden="false"')); // petrol, traffic, accident, company columns are hidden in the template: show them
   zip.file(path, x);
-  let wbn = wbx.replace(/<calcPr /, '<calcPr fullCalcOnLoad="1" '); zip.file("xl/workbook.xml", wbn);
+  let wbn = (await zip.file("xl/workbook.xml").async("string")).replace(/<calcPr /, '<calcPr fullCalcOnLoad="1" '); zip.file("xl/workbook.xml", wbn);
   const blob = await zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", compression: "DEFLATE" });
   await downloads.save({ filename: fd.name || `ASB_${month}_Salary.xlsx`, data: blob });
   return true;
