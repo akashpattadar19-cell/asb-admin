@@ -859,6 +859,13 @@ const dayBefore = d => new Date(Date.parse(d + "T12:00:00Z") - 864e5).toISOStrin
 const cycleOf = d => { const [y, m, dd] = d.split("-").map(Number); return dd >= 2 ? d.slice(0, 7) : new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7); };
 const dateMonth = () => cycleOf(dayBefore(todayKey()));
 // the "open" business month: whatever the admin last opened (manual close), else the date-based cycle
+/* Courier-ID history: e.jahezHist = [{id, upto:"YYYY-MM"}] — an old ID still belongs to that employee for pay cycles up to and including `upto`.
+   A change made while month M is open takes effect for M (older months keep the old ID). */
+const prevMonthKey = m => { const [y, mo] = m.split("-").map(Number); return new Date(Date.UTC(y, mo - 2, 1)).toISOString().slice(0, 7); };
+const jahezOf = (e, m) => { if (m) { const h = (e.jahezHist || []).filter(x => x && x.id && x.upto).slice().sort((a, b) => a.upto.localeCompare(b.upto)); for (const x of h) if (m <= x.upto) return String(x.id); } return e.jahezId ? String(e.jahezId) : ""; };
+const jMap = m => { const o = {}; for (const [id, e] of Object.entries(state.emp)) { const j = jahezOf(e, m); if (j) o[j] = id; } return o; };
+const jMapDoc = d => jMap(d && d.to ? cycleOf(String(d.to).slice(0, 10)) : "");
+const jahezPatch = (cur, nid) => { nid = String(nid || ""); const old = String(cur.jahezId || ""); if (old === nid) return {}; const prev = prevMonthKey(monthKey()), h = (cur.jahezHist || []).slice(); if (old && !h.some(x => x.upto === prev)) h.push({ id: old, upto: prev }); return { jahezId: nid, jahezHist: h }; };
 const monthKey = () => { try { if (state.curMonth) return state.curMonth; } catch (e) {} return dateMonth(); };
 const nextMonthKey = k => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7); };
 const monthLabel = k => { const [y, m] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }); };
@@ -885,6 +892,9 @@ Object.assign(I18N.en, {"tgm_title": "Managers (Telegram)", "tgm_hint": "Manager
 Object.assign(I18N.en, {"ei_btn":"Import","ei_title":"Import employees from Excel","ei_help":"Download the current Excel, edit it or add new rows, then upload it here. You see every change first and nothing is saved until you confirm. Empty cells are left as they are.","ei_dl":"Download current Excel","ei_pick":"Edited Excel file","ei_preview":"Preview changes","ei_nofile":"Choose an Excel file","ei_badfile":"Could not read this file","ei_nocol":"No employee columns found — use the downloaded Excel","ei_row":"row","ei_upd":"Updated","ei_new":"New","ei_same":"No change","ei_prob":"Skipped","ei_apply":"Apply","ei_none":"Nothing to change.","ei_resetnote":"Iqama changes reset that employee's PIN — the driver must set it again.","ei_done":"Import done"});
 Object.assign(I18N.bn, {"ei_btn":"ইম্পোর্ট","ei_title":"Excel থেকে কর্মী ইম্পোর্ট","ei_help":"বর্তমান Excel ডাউনলোড করে এডিট করুন বা নতুন সারি যোগ করুন, তারপর এখানে আপলোড করুন। আগে সব পরিবর্তন দেখাবে, নিশ্চিত না করা পর্যন্ত কিছু সেভ হবে না। খালি ঘর যেমন আছে তেমনই থাকবে।","ei_dl":"বর্তমান Excel ডাউনলোড","ei_pick":"এডিট করা Excel ফাইল","ei_preview":"পরিবর্তন দেখুন","ei_nofile":"Excel ফাইল বাছুন","ei_badfile":"ফাইলটি পড়া যায়নি","ei_nocol":"কর্মীর কোনো কলাম পাওয়া যায়নি — ডাউনলোড করা Excel ব্যবহার করুন","ei_row":"সারি","ei_upd":"আপডেট","ei_new":"নতুন","ei_same":"পরিবর্তন নেই","ei_prob":"বাদ পড়েছে","ei_apply":"প্রয়োগ করুন","ei_none":"পরিবর্তনের কিছু নেই।","ei_resetnote":"ইকামা বদলালে ওই কর্মীর পিন রিসেট হবে — ড্রাইভারকে আবার পিন দিতে হবে।","ei_done":"ইম্পোর্ট সম্পন্ন"});
 Object.assign(I18N.ar, {"ei_btn":"استيراد","ei_title":"استيراد الموظفين من Excel","ei_help":"نزّل ملف Excel الحالي وعدّله أو أضف صفوفاً جديدة ثم ارفعه هنا. ستظهر كل التغييرات أولاً ولن يُحفظ شيء حتى تؤكد. الخلايا الفارغة تبقى كما هي.","ei_dl":"تنزيل Excel الحالي","ei_pick":"ملف Excel المعدّل","ei_preview":"معاينة التغييرات","ei_nofile":"اختر ملف Excel","ei_badfile":"تعذّرت قراءة الملف","ei_nocol":"لم يتم العثور على أعمدة الموظفين — استخدم الملف المنزّل","ei_row":"صف","ei_upd":"تحديث","ei_new":"جديد","ei_same":"بدون تغيير","ei_prob":"تم تخطيه","ei_apply":"تطبيق","ei_none":"لا شيء للتغيير.","ei_resetnote":"تغيير الإقامة يعيد تعيين رمز PIN للموظف — يجب على السائق تعيينه من جديد.","ei_done":"تم الاستيراد"});
+Object.assign(I18N.en, {"ji_note":"A Courier ID change applies from the current month ({m}). Earlier months keep the old ID.","ji_prev":"Previous IDs"});
+Object.assign(I18N.bn, {"ji_note":"কুরিয়ার আইডি বদলালে তা চলতি মাস ({m}) থেকে কার্যকর হবে। আগের মাসগুলোতে পুরনো আইডিই থাকবে।","ji_prev":"আগের আইডি"});
+Object.assign(I18N.ar, {"ji_note":"يسري تغيير معرّف المندوب من الشهر الحالي ({m}). الأشهر السابقة تبقى بالمعرّف القديم.","ji_prev":"المعرّفات السابقة"});
 Object.assign(I18N.en, {"rp_nov": "No vehicle"});
 Object.assign(I18N.en, {"rc_multi": "you can add up to {n} photos", "rc_remove": "remove", "rc_max": "At most {n} receipt photos."});
 Object.assign(I18N.en, {"rp_pdf": "VEHICLE REPAIR REPORT", "rp_tot": "Total repair cost", "rp_cnt2": "Repairs", "rp_vn": "Vehicles", "rp_det": "Repair details", "rp_paid": "Paid from", "rp_dl": "Download receipt", "rp_dl_err": "Could not download the receipt"});
@@ -1097,7 +1107,7 @@ function orddCurrent(){
 }
 /* company-wide work-quality snapshot from an order-details report (matched drivers only) */
 function orddAgg(doc){
-  const byJ = {}; for (const [id, e] of Object.entries(state.emp)) if (e.jahezId) byJ[String(e.jahezId)] = id;
+  const byJ = jMapDoc(doc);
   const list = Object.entries(doc?.rows || {}).filter(([cid]) => byJ[cid]).map(([cid, mm]) => ({ eid: byJ[cid], mm }));
   const rows = list.map(x => x.mm);
   const sum = k => rows.reduce((s, r) => s + (+r[k] || 0), 0);
@@ -1110,7 +1120,7 @@ function buildMonthArchive(m){
   const rankOf = {}; monthRanked(m).forEach(r => { rankOf[r.id] = r.rank; });
   const inM = Object.values(state.ordd).filter(d => cycleOf(d.to) === m).sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
   const odDoc = inM[inM.length - 1] || null;
-  const byJ = {}; for (const [id, e] of Object.entries(state.emp)) if (e.jahezId) byJ[String(e.jahezId)] = id;
+  const byJ = jMap(m);
   const odByEid = {}; if (odDoc) for (const [cid, row] of Object.entries(odDoc.rows || {})) { const eid = byJ[cid]; if (eid) odByEid[eid] = row; }
   const days = perfDays().filter(dk => dk >= from && dk <= to);   // newest first
   const rows = {};
@@ -1583,6 +1593,7 @@ function empForm(e = {}){
   <label class="f">${t("iqama")} *<input class="input mono" name="residentId" inputmode="numeric" maxlength="10" pattern="\\d{10}" value="${esc(e.residentId)}" required></label>
   <label class="f">${t("platform")}<select class="input" name="platform">${["", ...PLATFORMS].map(p => `<option value="${p}" ${(e.platform || "") === p ? "selected" : ""}>${p || "—"}</option>`).join("")}</select></label>
   <label class="f full">${t("jahezId")} <input class="input mono" name="jahezId" inputmode="numeric" value="${esc(e.jahezId)}" placeholder="1788197599088722"></label>
+  <div class="full sub" style="margin-top:-6px">ⓘ ${t("ji_note", { m: monthKey() })}${(e.jahezHist || []).length ? `<br>${t("ji_prev")}: ${(e.jahezHist || []).map(x => `<span class="mono">${esc(x.id)}</span> (≤ ${esc(x.upto)})`).join(", ")}` : ""}</div>
   <label class="f">${t("mobile")} *<input class="input" name="mobile" inputmode="tel" value="${esc(e.mobile)}" placeholder="05XXXXXXXX" required></label>
   <div class="full sec">2 · ${t("sec_card")}</div>
   <label class="f">${t("card")}<input class="input mono" name="card" value="${esc(e.card)}" placeholder="logistic 4"></label>
@@ -2175,7 +2186,7 @@ const fmtOrd = (v, type) => (v == null || v === "") ? "—" : type === "pct" ? (
 async function saveOrdd(from, to, rows){ await db.doc("orddetail/" + ordKey(from, to)).set({ from, to, rows, updatedAt: Date.now() }); }
 // commit a staged Order-Details import: save the report, set the month's order count, notify drivers
 async function commitOrdd(from, to, rows){
-  const byJ = {}; for (const [id, e] of Object.entries(state.emp)) if (e.jahezId) byJ[String(e.jahezId)] = id;
+  const byJ = jMap(cycleOf(String(to).slice(0, 10)));
   await saveOrdd(from, to, rows);
   state.orddKey = ordKey(from, to);
   const mkey = cycleOf(to);
@@ -2240,7 +2251,7 @@ function vOrdd(){
   const om = state.orddMonth || "", keys = Object.keys(state.ordd).sort((a, b) => b.localeCompare(a)).filter(k => !om || (String(state.ordd[k]?.from || "").slice(0, 7) <= om && String(state.ordd[k]?.to || "").slice(0, 7) >= om));
   const sel = draft ? draft.key : ((state.orddKey && keys.includes(state.orddKey)) ? state.orddKey : (keys[0] || ""));
   const doc = draft ? { from: draft.from, to: draft.to, rows: draft.rows } : state.ordd[sel], rowsMap = doc?.rows || {};
-  const byJ = {}; for (const [id, e] of Object.entries(state.emp)) if (e.jahezId) byJ[String(e.jahezId)] = id;
+  const byJ = jMapDoc(doc);
   const q = (state.oq || "").trim().toLowerCase();
   let entries = Object.entries(rowsMap).map(([cid, m]) => { const eid = byJ[cid]; return { cid, m, eid, name: eid ? (state.emp[eid]?.fullName || cid) : "" }; });
   entries = entries.filter(x => !q || x.cid.includes(q) || (x.name && x.name.toLowerCase().includes(q)));
@@ -4074,8 +4085,8 @@ function eiPreview(plan){
       <div class="full" style="max-height:52vh;overflow:auto">${sec("✏️ " + t("ei_upd"), plan.upd)}${sec("➕ " + t("ei_new"), plan.nw)}${prob}${n || plan.probs.length ? "" : `<p class="sub">${t("ei_none")}</p>`}</div>`,
     onSubmit: async () => {
       if (!n) return;
-      const now = Date.now(), pins = [];
-      for (const it of plan.upd) { const p = { ...it.patch, updatedAt: now }; if (it.patch.residentId) p.pinCheck = ""; await db.doc("employees/" + it.key).update(p); }
+      const now = Date.now(), pins = [], E0 = state.emp || {};
+      for (const it of plan.upd) { const p = { ...it.patch, updatedAt: now }; if (it.patch.residentId) p.pinCheck = ""; if (it.patch.jahezId != null) Object.assign(p, jahezPatch(E0[it.key] || {}, it.patch.jahezId)); await db.doc("employees/" + it.key).update(p); }
       for (const it of plan.nw) {
         const pin = randomPin(), salt = uid(), id = "e" + uid(), d = it.patch;
         await db.doc("employees/" + id).set({ ...d, status: d.status || "PENDING", pinSalt: salt, pinHash: await sha(salt + pin), pinCheck: await pinCheckOf(d.residentId, pin), pinVer: 1, createdAt: now, updatedAt: now });
@@ -4112,6 +4123,7 @@ document.addEventListener("click", async e => {
         const data = { ...fd, fullName: fd.fullName.trim(), plate: fd.plate.trim().toUpperCase(), jahezId: (fd.jahezId || "").replace(/\D/g, ""), card: fd.card.trim(), cardSerial: fd.cardSerial.trim(), vehicleName: fd.vehicleName.trim(), vehicleModel: fd.vehicleModel.trim(), city: fd.city.trim(), dailyLimit: +fd.dailyLimit || 0, monthlyLimit: +fd.monthlyLimit || 0, updatedAt: Date.now() };
 
 
+        if (id) Object.assign(data, jahezPatch(cur, data.jahezId));
         if (id && fd.residentId !== cur.residentId) data.pinCheck = "";
         const photoFile = $("#empPhoto")?.files?.[0], photoRemove = $("#empPhotoRemove")?.checked;
         const empKey = id || ("e" + uid());
@@ -4261,7 +4273,7 @@ document.addEventListener("click", async e => {
             let K = null; try { K = parseKeetaXlsx(XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: "array" })); } catch (e) { console.warn(e); }
             if (K) {
               if (K.bill.m && K.bill.m !== m) fail(t("pr_wrong_m", { a: K.bill.m, b: m }));
-              const byJ2 = {}; for (const [eid, e] of Object.entries(state.emp)) if (e.jahezId) byJ2[String(e.jahezId)] = eid;
+              const byJ2 = jMap(m);
               const patch2 = {}, extra = {}, miss = []; let n = 0;
               for (const r of K.riders) { const eid = byJ2[r.id]; if (eid) patch2[eid] = r.row; else { extra[r.id] = { id: r.id, name: r.name, ...r.row }; miss.push(`${r.id} · ${r.name} · ${fmt(r.row.total || 0)}`); } }
               K.other.forEach(r => { extra["adj" + (++n)] = { id: "", name: r.name, ...r.row }; });
@@ -4276,7 +4288,7 @@ document.addEventListener("click", async e => {
           if (file) { try { text = await reportText(file); } catch (e) { fail(e.message === "xlsx-missing" ? t("perf_xlsx_off") : t("perf_file_err")); } }
           const rowsIn = parseKeetaInvoice(text);
           if (!rowsIn.length) fail(t("perf_nothing"));
-          const byJ = {}; for (const [eid, e] of Object.entries(state.emp)) if (e.jahezId) byJ[e.jahezId] = eid;
+          const byJ = jMap(m);
           const patch = {}, missing = [];
           for (const r of rowsIn) { const eid = byJ[r.id]; if (!eid) { missing.push(r.id); continue; } patch[eid] = r.row; }
           if (Object.keys(patch).length) await saveInvoice(m, patch, true);
@@ -4303,7 +4315,7 @@ document.addEventListener("click", async e => {
           if (file) { try { text = await reportText(file); } catch (e) { fail(e.message === "xlsx-missing" ? t("perf_xlsx_off") : t("perf_file_err")); } }
           const rowsIn = parseOrderDetails(text);
           if (!rowsIn.length) fail(t("perf_nothing"));
-          const byJ = {}; for (const [id, e] of Object.entries(state.emp)) if (e.jahezId) byJ[String(e.jahezId)] = id;
+          const byJ = jMap(/^\d{4}-\d{2}-\d{2}$/.test(fd.t || "") ? cycleOf(fd.t) : "");
           const rows = {}; let miss = 0;
           for (const r of rowsIn) { rows[r.id] = r.row; if (!byJ[r.id]) miss++; }
           // stage as a draft (test mode) — nothing saved and no driver notified until Submit
@@ -4570,7 +4582,7 @@ document.addEventListener("click", async e => {
           const rowsIn = parseJahez(text);
           if (!rowsIn.length) fail(t("perf_nothing"));
           const byJ = {}, byN = {};
-          for (const [id, e] of Object.entries(state.emp)) { if (e.jahezId) byJ[e.jahezId] = id; byN[normName(e.fullName)] = id; }
+          Object.assign(byJ, jMap(/^\d{4}-\d{2}-\d{2}$/.test(fd.day || "") ? cycleOf(fd.day) : "")); for (const [id, e] of Object.entries(state.emp)) { byN[normName(e.fullName)] = id; }
           const day = fd.day, rows = { ...(state.perf[day]?.rows ?? {}) }, missing = [];
           // order volume = this month's total orders up to the day before the report
           if (!/^\d{4}-\d{2}-\d{2}$/.test(day || "")) fail(t("required"));
@@ -4940,7 +4952,7 @@ document.addEventListener("click", async e => {
             if (P) {
               const m = P.month || state.payMonth;
               if (state.payroll[m]?.status === "PUBLISHED") fail(t("pa_already"));
-              const byJ = {}; for (const [eid, e] of Object.entries(state.emp)) if (e.jahezId) byJ[String(e.jahezId)] = eid;
+              const byJ = jMap(m);
               const adjs = {}, rowmap = {}, miss = [], sheetNet = {};
               for (const r of P.rows) { const eid = byJ[r.cid]; if (!eid) { miss.push(`${r.name} (${r.cid})`); continue; }
                 adjs[eid] = { ...r.adj, fuelSet: r.sh.pad, valid: r.valid, reason: r.reason, sh: r.sh }; rowmap[eid] = r.row; sheetNet[eid] = r.net; }
@@ -5786,8 +5798,7 @@ function xpSets0(v, o){
   }
   if (v === "orddetail") {
     const keys = Object.keys(state.ordd).sort((a, b) => b.localeCompare(a)).filter(k => { const d = state.ordd[k] || {}, f = String(d.from || "").slice(0, 10), tt = String(d.to || "").slice(0, 10); if (o.F) return f <= o.T && tt >= o.F; if (pm) return f.slice(0, 7) <= pm && tt.slice(0, 7) >= pm; return true; }).slice(0, 12);
-    const byJ = {}; for (const [id, e] of Object.entries(E)) if (e.jahezId) byJ[String(e.jahezId)] = id;
-    const rowsOf = k => Object.entries(state.ordd[k]?.rows || {}).map(([cid, m]) => [cid, m, byJ[cid] ? en(byJ[cid]) : ""]).sort((a, b) => (+b[1].d || 0) - (+a[1].d || 0));
+    const rowsOf = k => { const byJ = jMapDoc(state.ordd[k]); return Object.entries(state.ordd[k]?.rows || {}).map(([cid, m]) => [cid, m, byJ[cid] ? en(byJ[cid]) : ""]).sort((a, b) => (+b[1].d || 0) - (+a[1].d || 0)); };
     const sh = ORDD_F.filter(f => ["d", "b", "k", "j", "m", "i", "f"].includes(f.k));
     const k0 = keys[0], L = k0 ? rowsOf(k0) : [], sum = x => L.reduce((s, r) => s + xn(r[1][x]), 0), avg = x => { const a = L.filter(r => r[1][x] != null); return a.length ? a.reduce((s, r) => s + xn(r[1][x]), 0) / a.length : 0; };
     const dd = k0 ? state.ordd[k0] : null;
