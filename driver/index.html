@@ -916,11 +916,11 @@ function noticeText(n){
   if (!k && n.i18n && n.i18n[lang]) return [esc(n.i18n[lang].title || n.title || ""), esc(n.i18n[lang].body || n.body || "")];
   return k ? [t(k[0], v), t(k[1], v)] : [esc(n.title || ""), esc(n.body || "")];
 }
-const noticeGo = n => ({ report: 'data-sub="reports"', answer: 'data-sub="changes"', fuel: 'data-sub="fuel"', perf: 'data-sub="perf"', orders: 'data-sub="target"', salary: 'data-tab="salary"', due_new: 'data-tab="fines"', due_edit: 'data-tab="fines"', due_paid: 'data-tab="fines"', due_cut: 'data-tab="fines"' }[n.kind] || "");
+const noticeGo = n => ({ report: 'data-sub="reports"', answer: 'data-sub="changes"', fuel: 'data-sub="fuel"', perf: 'data-sub="perf"', orders: 'data-sub="target"', orders_rep: 'data-sub="target"', salary: 'data-tab="salary"', due_new: 'data-tab="fines"', due_edit: 'data-tab="fines"', due_paid: 'data-tab="fines"', due_cut: 'data-tab="fines"' }[n.kind] || "");
 const whenTxt = at => new Date(+at).toLocaleString(lang === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : "en-GB", { timeZone: "Asia/Riyadh", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 function noticeRow(n, unread){
   const [ti, bo] = noticeText(n), go = noticeGo(n);
-  return `<${go ? "button" : "div"} class="ntc ${unread ? "unread" : ""}" ${go}><span class="ntc-ic k-${esc(String(n.kind || "msg").split("_")[0])}">${icon(n.kind === "fuel" ? "salary" : n.kind === "perf" ? "chart" : n.kind === "orders" ? "target" : n.kind === "salary" ? "salary" : n.kind?.startsWith("due") ? "fines" : "bell")}</span>
+  return `<${go ? "button" : "div"} class="ntc ${unread ? "unread" : ""}" ${go}><span class="ntc-ic k-${esc(String(n.kind || "msg").split("_")[0])}">${icon(n.kind === "fuel" ? "salary" : n.kind === "perf" ? "chart" : (n.kind === "orders" || n.kind === "orders_rep") ? "target" : n.kind === "salary" ? "salary" : n.kind?.startsWith("due") ? "fines" : "bell")}</span>
     <span class="ntc-t"><b>${ti}</b>${bo ? `<small>${bo}</small>` : ""}<em>${whenTxt(n.at)}</em></span>${go ? `<span class="tile-go">›</span>` : ""}</${go ? "button" : "div"}>`;
 }
 function vNotices(m){

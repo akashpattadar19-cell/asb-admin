@@ -2202,7 +2202,18 @@ async function commitOrdd(from, to, rows){
   const tot = { ...(state.totals[mkey]?.rows ?? {}) };
   for (const [eid, oo] of Object.entries(sumByEid)) tot[eid] = { ...(tot[eid] ?? {}), o: Math.round(oo), at: Date.now() };
   await db.doc("totals/" + mkey).set({ ...(state.totals[mkey] ?? {}), month: mkey, rows: tot, updatedAt: Date.now() });
-  if (Object.keys(sumByEid).length) await sendNotice("orders", Object.keys(sumByEid), { month: mkey });
+  // one personal notice per driver (own Accepted / Delivered), in all three languages
+  const MN = { en: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], bn: ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"], ar: ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"] };
+  const bd = v => String(v).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+  const dd = (L, ds) => { const [, m, d] = String(ds).slice(0, 10).split("-").map(Number); const n = L === "bn" ? bd(d) : d; return `${n} ${MN[L][m - 1]}`; };
+  const per = L => { const a = dd(L, from), b = dd(L, to); return a === b ? a : `${a} – ${b}`; };
+  const sends = [];
+  for (const [cid, row] of Object.entries(rows || {})) { const eid = byJ[cid]; if (!eid) continue; const dl = Math.round(+row.d || 0), ac = Math.round(+row.b || 0), N = L => L === "bn" ? bd : (v => v);
+    sends.push(sendNotice("orders_rep", [eid], { month: mkey, title: `📦 Great work: ${dl} delivered`, body: `Accepted ${ac} · Delivered ${dl} (${per("en")}). Thank you! Please don't cancel accepted orders.`, i18n: {
+      en: { title: `📦 Great work: ${dl} delivered`, body: `Accepted ${ac} · Delivered ${dl} (${per("en")}). Thank you! Please don't cancel accepted orders.` },
+      bn: { title: `📦 দারুণ কাজ: ${bd(dl)}টি ডেলিভারি`, body: `গ্রহণ ${bd(ac)}টি · ডেলিভারি ${bd(dl)}টি (${per("bn")})। ধন্যবাদ! অনুগ্রহ করে গ্রহণ করা অর্ডার ক্যান্সেল করবেন না।` },
+      ar: { title: `📦 عمل رائع: تم توصيل ${dl}`, body: `قبلت ${ac} طلباً · تم توصيل ${dl} (${per("ar")}). شكراً لك! يرجى عدم إلغاء الطلبات المقبولة.` } } })); }
+  await Promise.all(sends);
 }
 // commit a staged daily performance import
 async function commitPerf(d){
