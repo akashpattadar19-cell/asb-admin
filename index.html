@@ -863,7 +863,10 @@ const dateMonth = () => cycleOf(dayBefore(todayKey()));
    A change made while month M is open takes effect for M (older months keep the old ID). */
 const prevMonthKey = m => { const [y, mo] = m.split("-").map(Number); return new Date(Date.UTC(y, mo - 2, 1)).toISOString().slice(0, 7); };
 const jahezOf = (e, m) => { if (m) { const h = (e.jahezHist || []).filter(x => x && x.id && x.upto).slice().sort((a, b) => a.upto.localeCompare(b.upto)); for (const x of h) if (m <= x.upto) return String(x.id); } return e.jahezId ? String(e.jahezId) : ""; };
-const jMap = m => { const o = {}; for (const [id, e] of Object.entries(state.emp)) { const j = jahezOf(e, m); if (j) o[j] = id; } return o; };
+const jMap = m => { const o = {}; for (const [id, e] of Object.entries(state.emp)) { const j = jahezOf(e, m); if (j) o[j] = id; }
+  // an ID that is not valid for this pay cycle but belongs to the employee now (new ID already used on the cycle's last day, 1st) or earlier: still his
+  for (const [id, e] of Object.entries(state.emp)) for (const j of [e.jahezId, ...(e.jahezHist || []).map(x => x && x.id)]) { const k = j ? String(j) : ""; if (k && !(k in o)) o[k] = id; }
+  return o; };
 const jMapDoc = d => jMap(d && d.to ? cycleOf(String(d.to).slice(0, 10)) : "");
 const jahezPatch = (cur, nid) => { nid = String(nid || ""); const old = String(cur.jahezId || ""); if (old === nid) return {}; const prev = prevMonthKey(monthKey()), h = (cur.jahezHist || []).slice(); if (old && !h.some(x => x.upto === prev)) h.push({ id: old, upto: prev }); return { jahezId: nid, jahezHist: h }; };
 /* A closed month is frozen: at "Close month" the pay-relevant employee fields are saved in monthly/<m>.emp, and every page that
