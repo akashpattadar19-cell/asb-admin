@@ -1322,7 +1322,7 @@ function vDashboard(){
   const sK = k => ag ? ag.list.reduce((a, x) => a + (+x.mm[k] || 0), 0) : 0;
   const aK = k => { if (!ag) return 0; const a = ag.list.filter(x => x.mm[k] != null); return a.length ? a.reduce((s, x) => s + (+x.mm[k] || 0), 0) / a.length : 0; };
   const topD = ag ? [...ag.list].sort((a, b) => (+b.mm.d || 0) - (+a.mm.d || 0)).slice(0, 8) : [];
-  const pdays = perfDays(), pd = pdays[0] || "", pyd = pdays[1] || "";
+  const pdays = perfDays(), pd = pdays[0] || "", pyd = pdays[1] && pd && cycleOf(pdays[1]) === cycleOf(pd) ? pdays[1] : "";
   const PT = state.perf[pd]?.rows || {}, PY = state.perf[pyd]?.rows || {};
   const pl = actE.map(([id]) => ({ id, r: PT[id], y: PY[id] })).filter(x => x.r);
   const pavg = (k, src) => { const a = pl.map(x => x[src]?.[k]).filter(v => v != null && v !== "" && !isNaN(+v)).map(Number); return a.length ? a.reduce((s, v) => s + v, 0) / a.length : null; };
@@ -3535,9 +3535,10 @@ function planOf(e){
   };
 }
 /* Pay rating: the one set on the Target page, else the latest Keeta grade, else C. */
-function payGrade(id, e){
+function payGrade(id, e, m){
   if (e.tGrade) return { g: e.tGrade, src: "set" };
-  const j = perfDays().slice(0, 3).map(d => state.perf[d]?.rows?.[id]?.g).find(g => ["A", "B", "C", "D"].includes(g));
+  const cm = m || monthKey();   // only report days of this pay month: another month's grade never carries over
+  const j = perfDays().filter(d => cycleOf(d) === cm).slice(0, 3).map(d => state.perf[d]?.rows?.[id]?.g).find(g => ["A", "B", "C", "D"].includes(g));
   if (j) return { g: j, src: "jahez" };
   return { g: "C", src: "default" };
 }
@@ -3622,8 +3623,9 @@ function perfCell(k, y, v){
 }
 function vPerf(){
   const draft = state.perfDraft?.day ? state.perfDraft : null;
-  const dAll = perfDays(), pm = state.perfMonth || "", days = pm ? dAll.filter(d => d.startsWith(pm)) : dAll, arc = days.includes(state.perfArc) ? state.perfArc : "";
-  const td = draft ? draft.day : (arc || days[0] || ""), yd = draft ? (dAll.filter(d => d < draft.day)[0] || dAll[0] || "") : (dAll[dAll.indexOf(td) + 1] || "");
+  const dAll = perfDays(), pm = state.perfMonth || "", days = pm ? dAll.filter(d => cycleOf(d) === pm) : dAll, arc = days.includes(state.perfArc) ? state.perfArc : "";
+  const td = draft ? draft.day : (arc || days[0] || ""), yd0 = draft ? (dAll.filter(d => d < draft.day)[0] || "") : (dAll[dAll.indexOf(td) + 1] || ""),
+    yd = td && yd0 && cycleOf(yd0) === cycleOf(td) ? yd0 : "";   // compare only inside the same pay month
   const T = draft ? { ...(state.perf[td]?.rows ?? {}), ...draft.rows } : (state.perf[td]?.rows ?? {}), Y = state.perf[yd]?.rows ?? {};
   const q = state.q.trim().toLowerCase();
   const emps = activeEmps().filter(([id, e]) => (!state.qType || (e.payType || "TARGET") === state.qType) && (!state.qGrade || (T[id]?.g ?? "") === state.qGrade)
@@ -3755,7 +3757,7 @@ function computePayroll(){
   return payEmps().map(([id, e]) => {
     const orders = tot[id]?.o ?? 0, fuelSpent = r2(tot[id]?.f ?? 0);
     const a = { ...(savedAdj[id] ?? {}), ...(state.adjDraft[id] ?? {}) };
-    const pg = payGrade(id, e), pay = payFor(e, orders, pg.g);
+    const pg = payGrade(id, e, state.payMonth), pay = payFor(e, orders, pg.g);
     let { base, bonus, shortfall } = pay;
     if (pay.manual) base = +a.man || 0;
     const incent = +a.incent || 0, overtime = +a.overtime || 0, other = +a.other || 0;
@@ -5248,7 +5250,7 @@ function buildMirror(id){
     profile: { photo: e.photoUrl || "", fullName: e.fullName, fullNameAr: e.fullNameAr || "", residentId: e.residentId, mobile: e.mobile, city: e.city || "", plate: e.plate || "",
       vehicleModel: e.vehicleModel || "", card: e.card ? String(e.card).slice(-4) : "", dailyLimit: +e.dailyLimit || 0, monthlyLimit: +e.monthlyLimit || 0, payType: e.payType || "TARGET" },
     today: { date: todayKey(), rank: mine?.rank ?? null, of: rk.length, o: +row.o || 0, f: +row.f || 0 },
-    perf: { today: { date: perfDays()[0], ...(state.perf[perfDays()[0]]?.rows?.[id] ?? {}) }, yest: { date: perfDays()[1], ...(state.perf[perfDays()[1]]?.rows?.[id] ?? {}) } },
+    perf: (pcd => ({ today: pcd[0] ? { date: pcd[0], ...(state.perf[pcd[0]]?.rows?.[id] ?? {}) } : {}, yest: pcd[1] ? { date: pcd[1], ...(state.perf[pcd[1]]?.rows?.[id] ?? {}) } : {} }))(perfDays().filter(d => cycleOf(d) === monthKey())),
     month: { key: monthKey(), o: mo, f: r2(mf), rank: mine?.rank ?? null, of: rk.length, at: row.at || 0, target: targetFor(e, mo) },
     board: rk.filter((r, i) => i < 5 || r.id === id).map(r => ({ r: r.rank, n: (state.emp[r.id]?.fullName || "").split(" ")[0], p: state.emp[r.id]?.photoUrl || "", o: r.o, me: r.id === id })),
     fines: Object.values(state.fines).filter(x => x.employeeId === id).sort(byDate).map(pickX),
