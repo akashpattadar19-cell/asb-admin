@@ -1086,7 +1086,7 @@ const fuelNeedPanel = () => { const ids = fuelNeedIds(); if (!ids.length) return
 const payExtra = () => payDoc()?.extra ?? [];
 const payOut = () => payDoc()?.out ?? [];
 const payEmps = () => { const m = state.payMonth; return Object.entries(state.emp).map(([id, e]) => [id, empView(id, e, m)]).filter(([, e]) => e.status === "ACTIVE").sort((a, b) => a[1].fullName.localeCompare(b[1].fullName)).filter(([id, e]) => (e.inPayroll !== false || payExtra().includes(id)) && !payOut().includes(id)); };
-const activeEmps = () => Object.entries(state.emp).filter(([,e]) => e.status === "ACTIVE").sort((a,b)=>a[1].fullName.localeCompare(b[1].fullName));
+const activeEmps = () => Object.entries(state.emp).filter(([,e]) => e.status === "ACTIVE" && !e.isDemo).sort((a,b)=>a[1].fullName.localeCompare(b[1].fullName));
 function ranked(doc){
   const rows = Object.entries(doc?.rows ?? {}).filter(([id]) => state.emp[id]).map(([id, r]) => ({ id, o: +r.o || 0, f: +r.f || 0 }))
     .filter(r => r.o > 0).sort((a,b) => b.o - a.o);
