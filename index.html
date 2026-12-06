@@ -3691,20 +3691,21 @@ document.addEventListener("change", e => { if (e.target.dataset?.tgt) render(); 
 const yesterdayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh" }).format(new Date(Date.now() - 864e5));
 /* Keeta daily driver report: g grade (A best … D, "-" not graded), rp ranking % (lower is better),
    fa forced-assignment score, ot on-time, cr completion (not delivery related), ne "Delivered" not pressed too early. */
-const PERF_F = [["g", "pf_grade"], ["rp", "pf_rank"], ["fa", "pf_forced"], ["ot", "pf_ontime"], ["cr", "pf_complete"], ["ne", "pf_early"]];
+const PERF_F = [["g", "pf_grade"], ["rp", "pf_rank"], ["fa", "pf_forced"], ["ot", "pf_ontime"], ["cr", "pf_complete"], ["ne", "pf_early"], ["av", "pf_viol"], ["ov", "pf_vol"]];
 const GRADES = ["A", "B", "C", "D", "-"];
 const gradeCls = g => ({ A: "g-a", B: "g-b", C: "g-c", D: "g-d" }[g] || "g-x");
 function perfDelta(k, y, v){
   if (y === undefined || y === null || v === undefined || v === null || y === "" || v === "") return 0;
   if (k === "g") return GRADES.indexOf(y) - GRADES.indexOf(v);            // A after B = better
   if (k === "rp") { if (+v === 0 || +y === 0) return 0; return +y - +v; }   // lower % is better
+  if (k === "av") return +y - +v;   // fewer violations is better
   return +v - +y;
 }
 function perfCell(k, y, v){
   if (v === undefined || v === null || v === "") return `<span class="sub">${t("none")}</span>`;
   const d = perfDelta(k, y, v), arrow = d > 0 ? `<span class="chg up">▲</span>` : d < 0 ? `<span class="chg down">▼</span>` : "";
-  const main = k === "g" ? `<span class="grade ${gradeCls(v)}">${esc(v)}</span>` : `${(+v).toFixed(2)}%`;
-  const prev = y === undefined || y === null || y === "" ? "" : `<div class="sub">${t("perf_yest")}: ${k === "g" ? esc(y) : (+y).toFixed(2) + "%"}</div>`;
+  const main = k === "g" ? `<span class="grade ${gradeCls(v)}">${esc(v)}</span>` : k === "ov" ? `${Math.round(+v)}` : `${(+v).toFixed(2)}%`;
+  const prev = y === undefined || y === null || y === "" ? "" : `<div class="sub">${t("perf_yest")}: ${k === "g" ? esc(y) : k === "ov" ? Math.round(+y) : (+y).toFixed(2) + "%"}</div>`;
   return `<div class="pc">${main} ${arrow}</div>${prev}`;
 }
 function vPerf(){
@@ -3765,7 +3766,7 @@ function parseJahez(text){
     if (nums.length >= 6 && five.slice(0, 4).every(v => v <= 1) && nums[nums.length - 1] > 1) { vol = Math.round(nums[nums.length - 1]); five = nums.slice(-6, -1); }
     if (!line.includes("%") && five.every(v => v <= 1)) five = five.map(v => Math.round(v * 10000) / 100);
     const [rp, fa, ot, cr, ne] = five;
-    out.push({ id, name, vol, row: { g: grade || "-", rp, fa, ot, cr, ne } });
+    out.push({ id, name, vol, row: { g: grade || "-", rp, fa, ot, cr, ne, ...(vol != null ? { ov: vol } : {}) } });
   }
   return out;
 }
@@ -3781,7 +3782,7 @@ function parseRankNew(text){
   const out = [];
   lines.forEach((c, r) => { if (r === hi) return; const id = c[col.id]; if (!/^\d{12,20}$/.test(id || "")) return;
     const row = {}; for (const k of ["fa", "ot", "cr", "ne", "av"]) { const v = col[k] != null ? pct(c[col[k]]) : undefined; if (v != null) row[k] = v; }
-    const vol = col.vol != null ? num(c[col.vol]) : undefined;
+    const vol = col.vol != null ? num(c[col.vol]) : undefined; if (vol != null) row.ov = Math.round(vol);
     out.push({ id, name: "", vol: vol != null ? Math.round(vol) : null, row }); });
   return out;
 }
@@ -3796,7 +3797,7 @@ function parseRankLevel(text){
   const out = [];
   lines.forEach((c, r) => { if (r === hi) return; const id = c[col.id]; if (!/^\d{12,20}$/.test(id || "")) return;
     const gr = String(c[col.g] ?? "").trim().toUpperCase().replace(/[–—]/, "-"), rp = num(c[col.rp]), vol = col.vol != null ? num(c[col.vol]) : undefined;
-    const row = { g: /^[A-D]$/.test(gr) ? gr : "-" }; if (rp != null) row.rp = rp <= 1 ? Math.round(rp * 10000) / 100 : rp;
+    const row = { g: /^[A-D]$/.test(gr) ? gr : "-" }; if (rp != null) row.rp = rp <= 1 ? Math.round(rp * 10000) / 100 : rp; if (vol != null) row.ov = Math.round(vol);
     out.push({ id, name: "", vol: vol != null ? Math.round(vol) : null, row }); });
   return out;
 }
@@ -4350,6 +4351,9 @@ Object.assign(I18N.ar, { perf_sent_both: "تم رفع الملفين — تم إ
 Object.assign(I18N.en, { perf_file1: "File 1 — Level & ranking (Rank Plan Process)", perf_file2: "File 2 — Rates & violations (Rank Plan Process New)", perf_files_help: "Upload both Excel files together. Drivers are notified only when both files are submitted for the day." });
 Object.assign(I18N.bn, { perf_file1: "ফাইল ১ — লেভেল ও র‍্যাংক (Rank Plan Process)", perf_file2: "ফাইল ২ — রেট ও ভায়োলেশন (Rank Plan Process New)", perf_files_help: "দুটি Excel ফাইল একসাথে দিন। দিনের দুটি ফাইলই সাবমিট হলে তবেই কর্মীদের নোটিশ যাবে।" });
 Object.assign(I18N.ar, { perf_file1: "الملف 1 — المستوى والترتيب (Rank Plan Process)", perf_file2: "الملف 2 — النسب والمخالفات (Rank Plan Process New)", perf_files_help: "ارفع ملفي Excel معاً. يصل الإشعار للسائقين فقط عند اعتماد الملفين لهذا اليوم." });
+Object.assign(I18N.en, { pf_viol: "Assessment violations", pf_vol: "Order volume" });
+Object.assign(I18N.bn, { pf_viol: "অ্যাসেসমেন্ট ভায়োলেশন", pf_vol: "অর্ডার সংখ্যা" });
+Object.assign(I18N.ar, { pf_viol: "مخالفات التقييم", pf_vol: "عدد الطلبات" });
 /* ───────── actions ───────── */
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
@@ -4882,7 +4886,7 @@ document.addEventListener("click", async e => {
       const pd = perfDays(), e2 = state.emp[id], td = pd[0] || yesterdayKey(), yd = pd[1] || dayBefore(td);
       const field = (day, k, label) => { const v = state.perf[day]?.rows?.[id]?.[k] ?? "";
         return k === "g" ? `<label class="f">${label}<select class="input" name="${day}|g"><option value=""></option>${GRADES.map(g => `<option ${v === g ? "selected" : ""}>${g}</option>`).join("")}</select></label>`
-          : `<label class="f">${label}<input class="input" type="number" step="0.01" min="0" max="100" name="${day}|${k}" value="${v}"></label>`; };
+          : `<label class="f">${label}<input class="input" type="number" step="0.01" min="0" ${k === "ov" ? "" : "max=\"100\""} name="${day}|${k}" value="${v}"></label>`; };
       openDialog({ title: `${t("nav_perf")} · ${esc(e2.fullName)}`,
         body: [yd, td].map(day => `<div class="full sec">${day === td ? t("perf_today") : t("perf_yest")} · ${day}</div>${PERF_F.map(([k, l]) => field(day, k, t(l))).join("")}`).join(""),
         onSubmit: async fd => {
@@ -4891,7 +4895,8 @@ document.addEventListener("click", async e => {
             for (const [k] of PERF_F) { const v = fd[day + "|" + k]; if (v !== undefined && v !== "") { cur[k] = k === "g" ? v : +v; any = true; } }
             const rows = { ...(state.perf[day]?.rows ?? {}) };
             if (any) rows[id] = { ...cur, at: Date.now() }; else delete rows[id];
-            await db.doc("perf/" + day).set({ date: day, rows, updatedAt: Date.now() });
+            const pv = state.perf[day] ?? {};
+            await db.doc("perf/" + day).set({ date: day, rows, ...(pv.kinds ? { kinds: pv.kinds } : {}), ...(pv.notified ? { notified: true } : {}), updatedAt: Date.now() });
           }
           await cleanupPerf(); toast(t("empSaved"));
         }});
