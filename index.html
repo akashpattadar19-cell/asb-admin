@@ -2222,7 +2222,7 @@ async function commitOrdd(from, to, rows){
 async function commitPerf(d){
   const prev = state.perf[d.day] ?? {};
   // two sheets are uploaded per day (old format + "Rank Plan Process" new format); an earlier doc without the flag counts as the old sheet
-  const kinds = { ...(prev.kinds ?? (prev.rows && Object.keys(prev.rows).length ? { old: true } : {})), [d.kind || "old"]: true };
+  const kinds = { ...(prev.kinds ?? (prev.rows && Object.keys(prev.rows).length ? { old: true } : {})), ...Object.fromEntries((d.kinds || [d.kind || "old"]).map(k => [k, true])) };
   const both = !!(kinds.old && kinds.new), notify = both && !prev.notified;
   if (Object.keys(d.rows).length) await db.doc("perf/" + d.day).set({ date: d.day, rows: d.rows, kinds, notified: !!(prev.notified || notify), updatedAt: Date.now() });
   if (notify) await sendNotice("perf", Object.keys(d.rows).filter(id => state.emp[id] && !state.emp[id].isDemo), { day: d.day });
@@ -4347,6 +4347,9 @@ Object.assign(I18N.ar, { vc_repair_btn: "مطلوب إصلاح", nav_vehchk: "ف
 Object.assign(I18N.en, { perf_sent_both: "Both sheets uploaded — drivers notified", perf_wait_other: "Saved. Drivers get the notice after BOTH performance sheets are uploaded for this day." });
 Object.assign(I18N.bn, { perf_sent_both: "দুটি শীটই আপলোড হয়েছে — কর্মীদের জানানো হয়েছে", perf_wait_other: "সেভ হয়েছে। এই দিনের দুটি পারফরমেন্স শীটই আপলোড হলে তবেই কর্মীদের নোটিশ যাবে।" });
 Object.assign(I18N.ar, { perf_sent_both: "تم رفع الملفين — تم إشعار السائقين", perf_wait_other: "تم الحفظ. يصل الإشعار للسائقين بعد رفع ملفي الأداء لهذا اليوم." });
+Object.assign(I18N.en, { perf_file1: "File 1 — Level & ranking (Rank Plan Process)", perf_file2: "File 2 — Rates & violations (Rank Plan Process New)", perf_files_help: "Upload both Excel files together. Drivers are notified only when both files are submitted for the day." });
+Object.assign(I18N.bn, { perf_file1: "ফাইল ১ — লেভেল ও র‍্যাংক (Rank Plan Process)", perf_file2: "ফাইল ২ — রেট ও ভায়োলেশন (Rank Plan Process New)", perf_files_help: "দুটি Excel ফাইল একসাথে দিন। দিনের দুটি ফাইলই সাবমিট হলে তবেই কর্মীদের নোটিশ যাবে।" });
+Object.assign(I18N.ar, { perf_file1: "الملف 1 — المستوى والترتيب (Rank Plan Process)", perf_file2: "الملف 2 — النسب والمخالفات (Rank Plan Process New)", perf_files_help: "ارفع ملفي Excel معاً. يصل الإشعار للسائقين فقط عند اعتماد الملفين لهذا اليوم." });
 /* ───────── actions ───────── */
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
@@ -4825,15 +4828,18 @@ document.addEventListener("click", async e => {
       openDialog({ title: t("perf_import"), submit: t("csvImport"),
         body: `<p class="full sub">${t("perf_import_help")}</p>
           <label class="f full">${t("perf_day")}<input class="input" type="date" name="day" value="${yesterdayKey()}" max="${todayKey()}" required><span class="sub">${t("perf_day_help")}</span></label>
-          <label class="f full">${t("perf_file")}<input class="input" type="file" accept=".csv,.txt,.xlsx,.xlsm,.xls,text/csv" id="csvFile"></label>
-          <p class="full sub" style="margin:-4px 0 0">${t("perf_file_help")}</p>
-          <label class="f full">${t("perf_paste")}<textarea class="input mono" name="csv" rows="6" placeholder="1788197599088722\tA\t0.0145\t1\t1.0\t1\t1.0\t584.0"></textarea></label>`,
+          <label class="f full">${t("perf_file1")}<input class="input" type="file" accept=".csv,.txt,.xlsx,.xlsm,.xls,text/csv" id="csvFile1"></label>
+          <label class="f full">${t("perf_file2")}<input class="input" type="file" accept=".csv,.txt,.xlsx,.xlsm,.xls,text/csv" id="csvFile2"></label>
+          <p class="full sub" style="margin:-4px 0 0">${t("perf_files_help")}</p>
+          <label class="f full">${t("perf_paste")}<textarea class="input mono" name="csv" rows="3" placeholder="1788197599088722\tA\t0.0145\t1\t1.0\t1\t1.0\t584.0"></textarea></label>`,
         onSubmit: async fd => {
-          let text = fd.csv || ""; const file = $("#csvFile").files?.[0];
-          if (file) { try { text = await reportText(file); } catch (e) { fail(e.message === "xlsx-missing" ? t("perf_xlsx_off") : t("perf_file_err")); } }
-          const isNew = /assessment violation/i.test(text), isLvl = !isNew && /estimated level|ranking percentile/i.test(text), kind = isNew ? "new" : "old";
-          const rowsIn = isNew ? parseRankNew(text) : isLvl ? parseRankLevel(text) : parseJahez(text);
-          if (!rowsIn.length) fail(t("perf_nothing"));
+          const texts = [];
+          for (const id of ["csvFile1", "csvFile2"]) { const file = $("#" + id).files?.[0]; if (file) { try { texts.push(await reportText(file)); } catch (e) { fail(e.message === "xlsx-missing" ? t("perf_xlsx_off") : t("perf_file_err")); } } }
+          if ((fd.csv || "").trim()) texts.push(fd.csv);
+          const parts = texts.map(text => { const isNew = /assessment violation/i.test(text), isLvl = !isNew && /estimated level|ranking percentile/i.test(text);
+            return { kind: isNew ? "new" : "old", rowsIn: isNew ? parseRankNew(text) : isLvl ? parseRankLevel(text) : parseJahez(text) }; }).filter(x => x.rowsIn.length);
+          if (!parts.length) fail(t("perf_nothing"));
+          const rowsIn = parts.flatMap(x => x.rowsIn), kinds = [...new Set(parts.map(x => x.kind))];
           const byJ = {}, byN = {};
           Object.assign(byJ, jMap(/^\d{4}-\d{2}-\d{2}$/.test(fd.day || "") ? cycleOf(fd.day) : "")); for (const [id, e] of Object.entries(state.emp)) { byN[normName(e.fullName)] = id; }
           const day = fd.day, rows = { ...(state.perf[day]?.rows ?? {}) }, missing = [];
@@ -4850,10 +4856,11 @@ document.addEventListener("click", async e => {
           }
           const touched = rowsIn.map(r => (r.id && byJ[r.id]) || byN[normName(r.name)]).filter(Boolean);
           // stage as a draft (test mode) — nothing saved and no driver notified until Submit
-          state.perfDraft = { day, rows, touched, missing, tot, nVol, volMonth, setJahez, kind, n: rowsIn.length - missing.length };
+          const missU = [...new Set(missing)], touchedU = [...new Set(touched)];
+          state.perfDraft = { day, rows, touched: touchedU, missing: missU, tot, nVol, volMonth, setJahez, kinds, n: touchedU.length };
           render();
-          toast(`${t("fu_staged")}: ${rowsIn.length - missing.length}${nVol ? ` · ${t("totalOrders")}: ${nVol}` : ""}${missing.length ? ` · ${t("perf_unmatched")}: ${missing.length}` : ""}`);
-          if (missing.length) setTimeout(() => openDialog({ title: t("perf_unmatched"), body: `<p class="full">${t("perf_unmatched_help")}</p><p class="full mono sub">${missing.map(esc).join("<br>")}</p>`, footer: `<button type="button" class="btn" data-close>${t("close")}</button>` }), 60);
+          toast(`${t("fu_staged")}: ${touchedU.length}${nVol ? ` · ${t("totalOrders")}: ${nVol}` : ""}${missU.length ? ` · ${t("perf_unmatched")}: ${missU.length}` : ""}`);
+          if (missU.length) setTimeout(() => openDialog({ title: t("perf_unmatched"), body: `<p class="full">${t("perf_unmatched_help")}</p><p class="full mono sub">${missU.map(esc).join("<br>")}</p>`, footer: `<button type="button" class="btn" data-close>${t("close")}</button>` }), 60);
         }});
       return;
     }
