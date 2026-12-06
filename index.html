@@ -5041,6 +5041,7 @@ document.addEventListener("click", async e => {
         await giveBackDues(m, null, "payroll unpublished");
         const d = payDoc();
         await db.doc("payroll/" + m).set({ month: m, status: "DRAFT", adj: d?.adj ?? {}, ...(d?.extra ? { extra: d.extra } : {}), updatedAt: Date.now() });
+        try { await db.doc("vehcheck/" + m).delete(); } catch (e) { console.warn(e); }   // unpublish = no vehicle check for that month
         toast(t("pay_reopened"));
       }});
       return;
