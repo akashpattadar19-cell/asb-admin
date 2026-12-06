@@ -3785,6 +3785,21 @@ function parseRankNew(text){
     out.push({ id, name: "", vol: vol != null ? Math.round(vol) : null, row }); });
   return out;
 }
+/* Keeta "Rank Plan Process" sheet 1: Courier ID · estimated level (A-D / -) · ranking percentile · (forced-assignment column = order count, ignored) · order volume */
+function parseRankLevel(text){
+  const lines = text.replace(/^﻿/, "").split(/\r?\n/).map(l => l.split(/\t|,|;/).map(c => c.trim().replace(/^"|"$/g, "")));
+  const hi = lines.findIndex(c => c.some(x => /courier id/i.test(x)));
+  const col = {};
+  if (hi >= 0) lines[hi].forEach((h, i) => { h = h.toLowerCase(); const k = /courier id/.test(h) ? "id" : /level/.test(h) ? "g" : /percentile/.test(h) ? "rp" : /volume/.test(h) ? "vol" : null; if (k && col[k] == null) col[k] = i; });
+  if (col.id == null) col.id = 0;
+  const num = v => { const n = parseFloat(String(v ?? "").replace(/[^\d.\-]/g, "")); return isNaN(n) ? undefined : n; };
+  const out = [];
+  lines.forEach((c, r) => { if (r === hi) return; const id = c[col.id]; if (!/^\d{12,20}$/.test(id || "")) return;
+    const gr = String(c[col.g] ?? "").trim().toUpperCase().replace(/[–—]/, "-"), rp = num(c[col.rp]), vol = col.vol != null ? num(c[col.vol]) : undefined;
+    const row = { g: /^[A-D]$/.test(gr) ? gr : "-" }; if (rp != null) row.rp = rp <= 1 ? Math.round(rp * 10000) / 100 : rp;
+    out.push({ id, name: "", vol: vol != null ? Math.round(vol) : null, row }); });
+  return out;
+}
 const normName = n => String(n || "").toLowerCase().replace(/\s+/g, " ").trim();
 /* read an uploaded report: Excel (.xlsx/.xls) via SheetJS, or plain CSV/TSV text */
 async function reportText(file){
@@ -4816,8 +4831,8 @@ document.addEventListener("click", async e => {
         onSubmit: async fd => {
           let text = fd.csv || ""; const file = $("#csvFile").files?.[0];
           if (file) { try { text = await reportText(file); } catch (e) { fail(e.message === "xlsx-missing" ? t("perf_xlsx_off") : t("perf_file_err")); } }
-          const isNew = /assessment violation/i.test(text), kind = isNew ? "new" : "old";
-          const rowsIn = isNew ? parseRankNew(text) : parseJahez(text);
+          const isNew = /assessment violation/i.test(text), isLvl = !isNew && /estimated level|ranking percentile/i.test(text), kind = isNew ? "new" : "old";
+          const rowsIn = isNew ? parseRankNew(text) : isLvl ? parseRankLevel(text) : parseJahez(text);
           if (!rowsIn.length) fail(t("perf_nothing"));
           const byJ = {}, byN = {};
           Object.assign(byJ, jMap(/^\d{4}-\d{2}-\d{2}$/.test(fd.day || "") ? cycleOf(fd.day) : "")); for (const [id, e] of Object.entries(state.emp)) { byN[normName(e.fullName)] = id; }
