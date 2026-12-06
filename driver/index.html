@@ -293,6 +293,26 @@ main{flex:1;padding:14px max(14px,env(safe-area-inset-right,0px)) 96px max(14px,
 .tg-mypos b{font:700 20px var(--f-display)} .tg-mypos small{font-weight:600;opacity:.7}
 .pinw{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;padding:14px 14px;border-radius:18px;color:#4A1208;
   background:linear-gradient(135deg,#FFE3DC,#FFC9BC 60%,#FFB4A3);border:1.5px solid rgba(190,50,30,.35);box-shadow:0 8px 20px rgba(190,50,30,.22)}
+
+.vk-ban{margin:0 0 14px;border-radius:20px;overflow:hidden;background:#fff;border:1.5px solid rgba(190,50,30,.28);box-shadow:0 10px 26px -12px rgba(190,50,30,.45)}
+.vk-hd{display:flex;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(135deg,#C62A12,#E8553A);color:#fff}
+.vk-hd span{font-size:30px;line-height:1}.vk-hd b{font:800 18px/1.25 var(--f-display,inherit);letter-spacing:.2px}
+.vk-bd{padding:14px 16px}
+.vk-li{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;font-size:15px;line-height:1.5;font-weight:600;color:#3A1A14}
+.vk-li i{font-style:normal;flex:none;width:26px;height:26px;border-radius:9px;background:#FFE3DC;display:grid;place-items:center;font-size:15px}
+.vk-due{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.vk-chip{padding:7px 12px;border-radius:999px;font:800 13.5px var(--f-display,inherit);background:#FFF1C9;color:#7A4A00;border:1px solid #F2C14E}
+.vk-chip.bad{background:#FFE3DC;color:#8A1C0A;border-color:#E8553A}.vk-chip.ok{background:#DDF7E6;color:#0B6B33;border-color:#6CCB93}
+.vk-gal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 12px}
+.vk-gal figure{margin:0}.vk-gal img{width:100%;height:120px;object-fit:cover;border-radius:12px;display:block}.vk-gal figcaption{font:700 11.5px var(--f-display,inherit);margin-top:4px;color:#6B3A30}
+.vk-go{display:block;width:100%;border:0;border-radius:14px;padding:13px;font:800 16px var(--f-display,inherit);background:linear-gradient(135deg,var(--gold-2),var(--gold));color:var(--gold-ink);box-shadow:0 8px 18px -8px rgba(255,175,26,.7)}
+.vk-row{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 0 8px;border-radius:14px;background:#fff;border:1px solid rgba(80,60,140,.16)}
+.vk-th{width:46px;height:46px;border-radius:10px;flex:none;background:#EEEAF8;display:grid;place-items:center;font-size:20px;overflow:hidden}
+.vk-th img{width:100%;height:100%;object-fit:cover;display:block}
+.vk-lb{flex:1;min-width:0;font:700 14px/1.3 var(--f-display,inherit);color:#241B4A}.vk-lb em{display:block;font-style:normal;color:#0B8A45;font-size:12px;margin-top:2px}
+.vk-bt{flex:none;width:auto;border:1.5px solid #7B5CE0;background:#F4F0FF;color:#4B2FB5;border-radius:11px;padding:8px 12px;font:800 13px var(--f-display,inherit);display:flex;gap:5px;align-items:center;white-space:nowrap;box-shadow:none}
+.vk-bt.done{border-color:#6CCB93;background:#EAFBF1;color:#0B6B33}
+.vk-bt svg{width:15px;height:15px}
 .ntc-fig{margin:8px 0 0}.ntc-fig img{width:100%;border-radius:12px;display:block}.ntc-fig figcaption{font:700 12px var(--f-display,inherit);margin-top:5px;opacity:.85}
 .pinw-ic{font-size:26px;flex:none;line-height:1}
 .pinw-t{min-width:0}.pinw-t b{display:block;font:800 16px var(--f-display,inherit);margin-bottom:4px;color:#8A1C0A}
@@ -2035,28 +2055,34 @@ function vProfile(m){
 /* ── Monthly vehicle check: after payroll is published the driver uploads 6 outside photos + 1 video + 2 inside photos; locked after the deadline until the office approves ── */
 const VEH_SLOTS = [["o1", "vk_o1", "img"], ["o2", "vk_o2", "img"], ["o3", "vk_o3", "img"], ["o4", "vk_o4", "img"], ["o5", "vk_o5", "img"], ["o6", "vk_o6", "img"], ["ov", "vk_ov", "vid"], ["i1", "vk_i1", "img"], ["i2", "vk_i2", "img"]];
 const VEH = { f: {}, up: 0, busy: false, err: "", pick: null };
+Object.assign(T.en, {"vk_l1": "Within 10 days of salary: upload 6 outside photos, 1 outside video and 2 inside photos (front seats, rear seats).", "vk_l2": "Scratches, dents or damage like the example must be repaired.", "vk_l3": "Dirty interior or damaged seat cover = fine.", "vk_l4": "Not uploaded in time: app is locked until the office approves."});
 Object.assign(T.en, { vk_t: "Monthly vehicle check", vk_b: "After salary is published you have 10 days to upload clear photos of your car: 6 photos outside, 1 video outside and 2 photos inside (front seats, rear seats).\n\nAny scratch, dent or damage like this example must be repaired. A dirty interior or a damaged seat cover will be fined.\n\nIf nothing is uploaded within 10 days, the app is locked until the office approves your photos.", vk_c1: "Must be repaired", vk_c2: "Must be clean and undamaged", vk_due: "Deadline: {d}", vk_s_none: "Not uploaded yet", vk_s_submitted: "Sent. Waiting for the office to review.", vk_s_rejected: "🔧 Repair needed: {n}. Repair the car, then upload the photos and video again.", vk_up: "Upload photos", vk_o1: "Outside: front", vk_o2: "Outside: back", vk_o3: "Outside: right side", vk_o4: "Outside: left side", vk_o5: "Outside: front-right corner", vk_o6: "Outside: back-left corner", vk_ov: "Outside video: walk around the car (max 30 MB)", vk_i1: "Inside: front seats", vk_i2: "Inside: rear seats", vk_add: "Add", vk_send: "Send to office", vk_busy: "Uploading…", vk_miss: "Please add all 9 files.", vk_fail: "Could not send. Try again.", vk_big: "File is too big.", vk_sent: "Sent to the office", vk_lock_t: "App locked", vk_lock_b: "You did not upload your vehicle photos in time. Upload them now. The app opens again after the office approves.", vk_late: "Deadline passed", vk_retake: "Retake" });
+Object.assign(T.bn, {"vk_l1": "বেতনের ১০ দিনের মধ্যে আপলোড করুন: বাইরে ৬টি ছবি, ১টি ভিডিও, ভেতরে ২টি ছবি (সামনের সিট, পেছনের সিট)।", "vk_l2": "ছবির মতো দাগ, ঘষা বা আঘাত থাকলে মেরামত করতেই হবে।", "vk_l3": "ভেতর অপরিষ্কার বা সিটের কভার নষ্ট হলে জরিমানা।", "vk_l4": "সময়মতো আপলোড না করলে অফিস অনুমোদন না দেওয়া পর্যন্ত অ্যাপ বন্ধ।"});
 Object.assign(T.bn, { vk_t: "মাসিক গাড়ি পরীক্ষা", vk_b: "বেতন প্রকাশের পর ১০ দিনের মধ্যে গাড়ির পরিষ্কার ছবি আপলোড করতে হবে: বাইরে ৬টি ছবি, বাইরে ১টি ভিডিও এবং ভেতরে ২টি ছবি (সামনের সিট, পেছনের সিট)।\n\nএই ছবির মতো কোনো দাগ, ঘষা বা আঘাত থাকলে অবশ্যই মেরামত করতে হবে। ভেতর অপরিষ্কার বা সিটের কভার নষ্ট থাকলে জরিমানা হবে।\n\n১০ দিনের মধ্যে আপলোড না করলে অফিস ছবি অনুমোদন না করা পর্যন্ত অ্যাপ বন্ধ থাকবে।", vk_c1: "অবশ্যই মেরামত করতে হবে", vk_c2: "পরিষ্কার ও অক্ষত থাকতে হবে", vk_due: "শেষ তারিখ: {d}", vk_s_none: "এখনও আপলোড হয়নি", vk_s_submitted: "পাঠানো হয়েছে। অফিসের যাচাইয়ের অপেক্ষায়।", vk_s_rejected: "🔧 মেরামত দরকার: {n}। গাড়ি মেরামত করে আবার ছবি ও ভিডিও আপলোড করুন।", vk_up: "ছবি আপলোড করুন", vk_o1: "বাইরে: সামনে", vk_o2: "বাইরে: পেছনে", vk_o3: "বাইরে: ডান পাশ", vk_o4: "বাইরে: বাম পাশ", vk_o5: "বাইরে: সামনের ডান কোণ", vk_o6: "বাইরে: পেছনের বাম কোণ", vk_ov: "বাইরের ভিডিও: গাড়ির চারপাশ ঘুরে (সর্বোচ্চ ৩০ MB)", vk_i1: "ভেতরে: সামনের সিট", vk_i2: "ভেতরে: পেছনের সিট", vk_add: "যোগ করুন", vk_send: "অফিসে পাঠান", vk_busy: "আপলোড হচ্ছে…", vk_miss: "৯টি ফাইলই যোগ করুন।", vk_fail: "পাঠানো যায়নি। আবার চেষ্টা করুন।", vk_big: "ফাইল অনেক বড়।", vk_sent: "অফিসে পাঠানো হয়েছে", vk_lock_t: "অ্যাপ বন্ধ", vk_lock_b: "আপনি সময়মতো গাড়ির ছবি আপলোড করেননি। এখনই আপলোড করুন। অফিস অনুমোদন করলে অ্যাপ আবার খুলবে।", vk_late: "সময় শেষ", vk_retake: "আবার তুলুন" });
+Object.assign(T.ar, {"vk_l1": "خلال 10 أيام من الراتب: ارفع 6 صور خارجية وفيديو خارجي واحد وصورتين من الداخل (المقاعد الأمامية والخلفية).", "vk_l2": "يجب إصلاح الخدوش أو الضربات أو التلف كما في المثال.", "vk_l3": "الداخل المتسخ أو غطاء المقعد التالف = غرامة.", "vk_l4": "عدم الرفع في الوقت: يُقفل التطبيق حتى توافق الإدارة."});
 Object.assign(T.ar, { vk_t: "فحص المركبة الشهري", vk_b: "بعد نشر الراتب لديك 10 أيام لرفع صور واضحة لسيارتك: 6 صور من الخارج وفيديو واحد من الخارج وصورتان من الداخل (المقاعد الأمامية والخلفية).\n\nأي خدش أو ضربة أو تلف مثل هذا المثال يجب إصلاحه. سيتم فرض غرامة على الداخل المتسخ أو غطاء المقعد التالف.\n\nإذا لم ترفع الصور خلال 10 أيام يتم قفل التطبيق حتى يوافق المكتب على صورك.", vk_c1: "يجب إصلاحه", vk_c2: "يجب أن تكون نظيفة وسليمة", vk_due: "الموعد النهائي: {d}", vk_s_none: "لم يتم الرفع بعد", vk_s_submitted: "تم الإرسال. بانتظار مراجعة المكتب.", vk_s_rejected: "🔧 مطلوب إصلاح: {n}. أصلح السيارة ثم ارفع الصور والفيديو مرة أخرى.", vk_up: "رفع الصور", vk_o1: "الخارج: الأمام", vk_o2: "الخارج: الخلف", vk_o3: "الخارج: الجانب الأيمن", vk_o4: "الخارج: الجانب الأيسر", vk_o5: "الخارج: الزاوية الأمامية اليمنى", vk_o6: "الخارج: الزاوية الخلفية اليسرى", vk_ov: "فيديو الخارج: التجول حول السيارة (حد أقصى 30 ميغابايت)", vk_i1: "الداخل: المقاعد الأمامية", vk_i2: "الداخل: المقاعد الخلفية", vk_add: "إضافة", vk_send: "إرسال إلى المكتب", vk_busy: "جارٍ الرفع…", vk_miss: "يرجى إضافة الملفات التسعة كلها.", vk_fail: "تعذر الإرسال. حاول مرة أخرى.", vk_big: "الملف كبير جداً.", vk_sent: "تم الإرسال إلى المكتب", vk_lock_t: "التطبيق مقفل", vk_lock_b: "لم ترفع صور المركبة في الوقت المحدد. ارفعها الآن. يفتح التطبيق بعد موافقة المكتب.", vk_late: "انتهى الموعد", vk_retake: "إعادة" });
 const vehDue = m => new Date(+m.veh.due).toLocaleDateString(lang === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : "en-GB", { timeZone: "Asia/Riyadh", day: "numeric", month: "short" });
 function vehStatusLine(v){ return v.state === "rejected" ? t("vk_s_rejected", { n: esc(v.note || "") }) : t("vk_s_" + (v.state || "none")); }
 function vehBanner(m){
   const v = m.veh; if (!v || !v.active) return "";
-  const fig = (s, c) => `<figure class="ntc-fig"><img src="img/${s}" loading="lazy" alt=""><figcaption>${t(c)}</figcaption></figure>`;
-  return `<div class="pinw" style="display:block"><div style="display:flex;gap:12px;align-items:flex-start"><span class="pinw-ic">🚗</span><div class="pinw-t"><b>${t("vk_t")}</b><p>${esc(t("vk_b"))}</p>
-    <p style="margin-top:8px"><b>${t("vk_due", { d: vehDue(m) })}</b><br>${vehStatusLine(v)}</p></div></div>
-    ${fig("car-damage.jpg", "vk_c1")}${fig("car-interior.jpg", "vk_c2")}
-    ${v.state === "submitted" ? "" : `<button class="btn gold" data-sub="veh" style="width:100%;margin-top:12px">📷 ${t("vk_up")}</button>`}</div>`;
+  const st = v.state || "none", sub = st === "submitted";
+  const li = (ic, k) => `<div class="vk-li"><i>${ic}</i><div>${t(k)}</div></div>`;
+  return `<div class="vk-ban"><div class="vk-hd"><span>🚗</span><b>${t("vk_t")}</b></div><div class="vk-bd">
+    ${li("📸", "vk_l1")}${li("🔧", "vk_l2")}${li("🧼", "vk_l3")}${li("🔒", "vk_l4")}
+    <div class="vk-gal"><figure><img src="img/car-damage.jpg" loading="lazy" alt=""><figcaption>${t("vk_c1")}</figcaption></figure><figure><img src="img/car-interior.jpg" loading="lazy" alt=""><figcaption>${t("vk_c2")}</figcaption></figure></div>
+    <div class="vk-due"><span class="vk-chip ${st === "rejected" ? "bad" : sub ? "ok" : ""}">⏰ ${t("vk_due", { d: vehDue(m) })}</span></div>
+    <div style="font-size:14.5px;font-weight:700;margin:0 0 12px;color:#3A1A14">${vehStatusLine(v)}</div>
+    ${sub ? "" : `<button class="vk-go" data-sub="veh">📷 ${t("vk_up")}</button>`}</div></div>`;
 }
 function vehForm(m){
   const v = m.veh, ok = VEH_SLOTS.every(([k]) => VEH.f[k]);
-  const cell = ([k, lbl, kind]) => { const f = VEH.f[k]; return `<div class="card" style="padding:10px;margin:0 0 8px"><div style="display:flex;gap:10px;align-items:center">
-    ${f ? (f.thumb ? `<img src="${f.thumb}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid var(--line)">` : `<div style="width:64px;height:64px;border-radius:10px;background:var(--sunk);display:grid;place-items:center;font-size:26px">🎥</div>`) : `<div style="width:64px;height:64px;border-radius:10px;background:var(--sunk);display:grid;place-items:center;font-size:26px;opacity:.5">${kind === "vid" ? "🎥" : "📷"}</div>`}
-    <div style="flex:1;min-width:0"><b style="font-size:14px">${t(lbl)}</b>${f ? `<div style="color:var(--good);font-weight:700;font-size:13px">✓</div>` : ""}</div>
-    <button type="button" class="btn ghost" data-veh="${kind}" data-k="${k}" style="padding:8px 12px">${kind === "vid" ? "🎥" : "📷"} ${f ? t("vk_retake") : t("vk_add")}</button></div></div>`; };
-  return `<p class="muted" style="font-size:13.5px;margin:0 4px 10px">${esc(t("vk_b"))}</p><p style="margin:0 4px 10px"><b>${t("vk_due", { d: vehDue(m) })}</b> · ${vehStatusLine(v)}</p>
+  const cell = ([k, lbl, kind]) => { const f = VEH.f[k], isV = kind === "vid";
+    const th = f && f.thumb ? `<img src="${f.thumb}" alt="">` : (isV ? "🎥" : "📷");
+    return `<div class="vk-row"><div class="vk-th" style="${f ? "" : "opacity:.55"}">${th}</div><div class="vk-lb">${t(lbl)}${f ? `<em>✓</em>` : ""}</div>
+    <button type="button" class="vk-bt ${f ? "done" : ""}" data-veh="${kind}" data-k="${k}">${f ? "↻ " + t("vk_retake") : "＋ " + t("vk_add")}</button></div>`; };
+  return `<p style="margin:0 4px 12px;font-size:14px;font-weight:700;line-height:1.5">⏰ ${t("vk_due", { d: vehDue(m) })}<br>${vehStatusLine(v)}</p>
     ${VEH_SLOTS.map(cell).join("")}
-    <button class="btn gold" data-veh="send" style="width:100%;margin-top:6px" ${VEH.busy || VEH.up || !ok ? "disabled" : ""}>${VEH.busy || VEH.up ? "⏳ " + t("vk_busy") : "📨 " + t("vk_send")}</button>
+    <button class="vk-go" data-veh="send" style="margin-top:8px;font-size:15px;padding:12px" ${VEH.busy || VEH.up || !ok ? "disabled" : ""}>${VEH.busy || VEH.up ? "⏳ " + t("vk_busy") : "📨 " + t("vk_send")}</button>
     ${VEH.err ? `<div class="neg" style="margin-top:10px;font-size:14px">${esc(VEH.err)}</div>` : ""}`;
 }
 function vVehPage(m){ return m.veh && m.veh.active ? subHead("🚗 " + t("vk_t")) + vehForm(m) : subHead("🚗 " + t("vk_t")) + `<section class="card"><div class="empty">✓</div></section>`; }
