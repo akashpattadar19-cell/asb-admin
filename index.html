@@ -2220,11 +2220,16 @@ async function commitOrdd(from, to, rows){
 }
 // commit a staged daily performance import
 async function commitPerf(d){
-  if (Object.keys(d.rows).length) await db.doc("perf/" + d.day).set({ date: d.day, rows: d.rows, updatedAt: Date.now() });
-  if (d.touched.length) await sendNotice("perf", d.touched, { day: d.day });
+  const prev = state.perf[d.day] ?? {};
+  // two sheets are uploaded per day (old format + "Rank Plan Process" new format); an earlier doc without the flag counts as the old sheet
+  const kinds = { ...(prev.kinds ?? (prev.rows && Object.keys(prev.rows).length ? { old: true } : {})), [d.kind || "old"]: true };
+  const both = !!(kinds.old && kinds.new), notify = both && !prev.notified;
+  if (Object.keys(d.rows).length) await db.doc("perf/" + d.day).set({ date: d.day, rows: d.rows, kinds, notified: !!(prev.notified || notify), updatedAt: Date.now() });
+  if (notify) await sendNotice("perf", Object.keys(d.rows).filter(id => state.emp[id] && !state.emp[id].isDemo), { day: d.day });
   if (d.nVol) await db.doc("totals/" + d.volMonth).set({ ...(state.totals[d.volMonth] ?? {}), month: d.volMonth, rows: d.tot, asOf: d.day, updatedAt: Date.now() });
   for (const [eid, jid] of Object.entries(d.setJahez || {})) if (state.emp[eid] && !state.emp[eid].jahezId) await db.doc("employees/" + eid).update({ jahezId: jid });
   await cleanupPerf();
+  return { kinds, both, notify };
 }
 /* read a Keeta order report (Excel/CSV): map columns by header, keyed by Courier ID (column A) */
 function parseOrderDetails(text){
@@ -3764,6 +3769,22 @@ function parseJahez(text){
   }
   return out;
 }
+/* Keeta "Rank Plan Process" sheet (new format): Courier ID · forced-assignment score · on-time · completion · not-early-drop-off · assessment violation rate · order volume */
+function parseRankNew(text){
+  const lines = text.replace(/^﻿/, "").split(/\r?\n/).map(l => l.split(/\t|,|;/).map(c => c.trim().replace(/^"|"$/g, "")));
+  const hi = lines.findIndex(c => c.some(x => /courier id/i.test(x)));
+  const col = {};
+  if (hi >= 0) lines[hi].forEach((h, i) => { h = h.toLowerCase(); const k = /courier id/.test(h) ? "id" : /forced/.test(h) ? "fa" : /violation/.test(h) ? "av" : /drop-?off/.test(h) ? "ne" : /on-?time/.test(h) ? "ot" : /completion/.test(h) ? "cr" : /volume/.test(h) ? "vol" : null; if (k && col[k] == null) col[k] = i; });
+  if (col.id == null) col.id = 0;
+  const num = v => { const n = parseFloat(String(v ?? "").replace(/[^\d.\-]/g, "")); return isNaN(n) ? undefined : n; };
+  const pct = v => { v = num(v); return v == null ? undefined : (v <= 1 ? Math.round(v * 10000) / 100 : v); };
+  const out = [];
+  lines.forEach((c, r) => { if (r === hi) return; const id = c[col.id]; if (!/^\d{12,20}$/.test(id || "")) return;
+    const row = {}; for (const k of ["fa", "ot", "cr", "ne", "av"]) { const v = col[k] != null ? pct(c[col[k]]) : undefined; if (v != null) row[k] = v; }
+    const vol = col.vol != null ? num(c[col.vol]) : undefined;
+    out.push({ id, name: "", vol: vol != null ? Math.round(vol) : null, row }); });
+  return out;
+}
 const normName = n => String(n || "").toLowerCase().replace(/\s+/g, " ").trim();
 /* read an uploaded report: Excel (.xlsx/.xls) via SheetJS, or plain CSV/TSV text */
 async function reportText(file){
@@ -4308,6 +4329,9 @@ Object.assign(I18N.ar, { dm_btn: "اختبار العرض", dm_send: "إرسال
 Object.assign(I18N.en, { vc_repair_btn: "Repair needed", nav_vehchk: "Vehicle check", vc_hint: "After payroll is published every driver has 10 days to upload car photos. Past the deadline the driver app is locked until you approve the photos.", vc_mode: "Who gets the check", vc_m_off: "Off", vc_m_demo: "Demo account only", vc_m_all: "All drivers", vc_all_q: "Switch ON for ALL drivers? Drivers who miss the deadline will be locked out of the app.", vc_cur: "Current check", vc_due: "deadline", vc_late: "deadline passed", vc_nocheck: "No check yet. It starts when you publish a payroll.", vc_start: "Start a test check now", vc_make_late: "Make the deadline pass (test)", vc_reset: "Clear demo upload (test)", vc_status: "Status", vc_sent_at: "Sent", vc_none: "Nothing here.", vc_note: "What must be repaired (required for Repair)", vc_note_ph: "e.g. rear bumper is broken", vc_note_req: "Write what must be repaired", vc_s_none: "Not uploaded", vc_s_submitted: "Waiting for review", vc_s_rejected: "Repair needed", vc_s_approved: "Approved", vc_o1: "Outside: front", vc_o2: "Outside: back", vc_o3: "Outside: right side", vc_o4: "Outside: left side", vc_o5: "Outside: front-right corner", vc_o6: "Outside: back-left corner", vc_ov: "Outside video", vc_i1: "Inside: front seats", vc_i2: "Inside: rear seats" });
 Object.assign(I18N.bn, { vc_repair_btn: "মেরামত দরকার", nav_vehchk: "গাড়ি পরীক্ষা", vc_hint: "বেতন প্রকাশের পর প্রত্যেক কর্মীর ১০ দিন সময় গাড়ির ছবি আপলোড করার। সময় শেষ হলে আপনি ছবি অনুমোদন না করা পর্যন্ত অ্যাপ বন্ধ থাকবে।", vc_mode: "কাদের জন্য চালু", vc_m_off: "বন্ধ", vc_m_demo: "শুধু ডেমো অ্যাকাউন্ট", vc_m_all: "সব কর্মী", vc_all_q: "সব কর্মীর জন্য চালু করবেন? সময়মতো ছবি না দিলে তাঁদের অ্যাপ বন্ধ হয়ে যাবে।", vc_cur: "চলতি পরীক্ষা", vc_due: "শেষ সময়", vc_late: "সময় শেষ", vc_nocheck: "এখনও কোনো পরীক্ষা নেই। payroll পাবলিশ করলে শুরু হবে।", vc_start: "এখনই টেস্ট পরীক্ষা শুরু করুন", vc_make_late: "সময় শেষ করে দিন (টেস্ট)", vc_reset: "ডেমোর আপলোড মুছুন (টেস্ট)", vc_status: "অবস্থা", vc_sent_at: "পাঠানো", vc_none: "কিছু নেই।", vc_note: "কী মেরামত করতে হবে (লিখতে হবে)", vc_note_ph: "যেমন: পেছনের বাম্পার ভাঙা", vc_note_req: "কী মেরামত করতে হবে লিখুন", vc_s_none: "আপলোড হয়নি", vc_s_submitted: "যাচাইয়ের অপেক্ষায়", vc_s_rejected: "মেরামত দরকার", vc_s_approved: "অনুমোদিত", vc_o1: "বাইরে: সামনে", vc_o2: "বাইরে: পেছনে", vc_o3: "বাইরে: ডান পাশ", vc_o4: "বাইরে: বাম পাশ", vc_o5: "বাইরে: সামনের ডান কোণ", vc_o6: "বাইরে: পেছনের বাম কোণ", vc_ov: "বাইরের ভিডিও", vc_i1: "ভেতরে: সামনের সিট", vc_i2: "ভেতরে: পেছনের সিট" });
 Object.assign(I18N.ar, { vc_repair_btn: "مطلوب إصلاح", nav_vehchk: "فحص المركبة", vc_hint: "بعد نشر الرواتب لكل سائق 10 أيام لرفع صور السيارة. بعد انتهاء الموعد يُقفل التطبيق حتى توافق على الصور.", vc_mode: "لمن يعمل الفحص", vc_m_off: "متوقف", vc_m_demo: "الحساب التجريبي فقط", vc_m_all: "كل السائقين", vc_all_q: "تفعيله لكل السائقين؟ من لا يرفع الصور في الوقت سيُقفل تطبيقه.", vc_cur: "الفحص الحالي", vc_due: "الموعد", vc_late: "انتهى الموعد", vc_nocheck: "لا يوجد فحص بعد. يبدأ عند نشر الرواتب.", vc_start: "بدء فحص تجريبي الآن", vc_make_late: "إنهاء الموعد (تجربة)", vc_reset: "مسح رفع الحساب التجريبي (تجربة)", vc_status: "الحالة", vc_sent_at: "أُرسل", vc_none: "لا يوجد شيء.", vc_note: "المطلوب إصلاحه (إلزامي)", vc_note_ph: "مثال: الصدام الخلفي مكسور", vc_note_req: "اكتب المطلوب إصلاحه", vc_s_none: "لم يُرفع", vc_s_submitted: "بانتظار المراجعة", vc_s_rejected: "مطلوب إصلاح", vc_s_approved: "تمت الموافقة", vc_o1: "الخارج: الأمام", vc_o2: "الخارج: الخلف", vc_o3: "الخارج: الجانب الأيمن", vc_o4: "الخارج: الجانب الأيسر", vc_o5: "الخارج: الزاوية الأمامية اليمنى", vc_o6: "الخارج: الزاوية الخلفية اليسرى", vc_ov: "فيديو الخارج", vc_i1: "الداخل: المقاعد الأمامية", vc_i2: "الداخل: المقاعد الخلفية" });
+Object.assign(I18N.en, { perf_sent_both: "Both sheets uploaded — drivers notified", perf_wait_other: "Saved. Drivers get the notice after BOTH performance sheets are uploaded for this day." });
+Object.assign(I18N.bn, { perf_sent_both: "দুটি শীটই আপলোড হয়েছে — কর্মীদের জানানো হয়েছে", perf_wait_other: "সেভ হয়েছে। এই দিনের দুটি পারফরমেন্স শীটই আপলোড হলে তবেই কর্মীদের নোটিশ যাবে।" });
+Object.assign(I18N.ar, { perf_sent_both: "تم رفع الملفين — تم إشعار السائقين", perf_wait_other: "تم الحفظ. يصل الإشعار للسائقين بعد رفع ملفي الأداء لهذا اليوم." });
 /* ───────── actions ───────── */
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
@@ -4792,7 +4816,8 @@ document.addEventListener("click", async e => {
         onSubmit: async fd => {
           let text = fd.csv || ""; const file = $("#csvFile").files?.[0];
           if (file) { try { text = await reportText(file); } catch (e) { fail(e.message === "xlsx-missing" ? t("perf_xlsx_off") : t("perf_file_err")); } }
-          const rowsIn = parseJahez(text);
+          const isNew = /assessment violation/i.test(text), kind = isNew ? "new" : "old";
+          const rowsIn = isNew ? parseRankNew(text) : parseJahez(text);
           if (!rowsIn.length) fail(t("perf_nothing"));
           const byJ = {}, byN = {};
           Object.assign(byJ, jMap(/^\d{4}-\d{2}-\d{2}$/.test(fd.day || "") ? cycleOf(fd.day) : "")); for (const [id, e] of Object.entries(state.emp)) { byN[normName(e.fullName)] = id; }
@@ -4804,13 +4829,13 @@ document.addEventListener("click", async e => {
           for (const r of rowsIn) {
             const eid = (r.id && byJ[r.id]) || byN[normName(r.name)];
             if (!eid) { missing.push(r.name || r.id); continue; }
-            rows[eid] = { ...r.row, at: Date.now() };
+            rows[eid] = { ...(rows[eid] ?? {}), ...r.row, at: Date.now() };   // merge: the two sheets fill different fields (grade/rank stay from the old sheet)
             if (r.vol != null) { tot[eid] = { o: r.vol, f: tot[eid]?.f ?? monthRows(volMonth)[eid]?.f ?? 0, at: Date.now() }; nVol++; }
             if (r.id && !state.emp[eid].jahezId) setJahez[eid] = r.id;
           }
           const touched = rowsIn.map(r => (r.id && byJ[r.id]) || byN[normName(r.name)]).filter(Boolean);
           // stage as a draft (test mode) — nothing saved and no driver notified until Submit
-          state.perfDraft = { day, rows, touched, missing, tot, nVol, volMonth, setJahez, n: rowsIn.length - missing.length };
+          state.perfDraft = { day, rows, touched, missing, tot, nVol, volMonth, setJahez, kind, n: rowsIn.length - missing.length };
           render();
           toast(`${t("fu_staged")}: ${rowsIn.length - missing.length}${nVol ? ` · ${t("totalOrders")}: ${nVol}` : ""}${missing.length ? ` · ${t("perf_unmatched")}: ${missing.length}` : ""}`);
           if (missing.length) setTimeout(() => openDialog({ title: t("perf_unmatched"), body: `<p class="full">${t("perf_unmatched_help")}</p><p class="full mono sub">${missing.map(esc).join("<br>")}</p>`, footer: `<button type="button" class="btn" data-close>${t("close")}</button>` }), 60);
@@ -4821,7 +4846,7 @@ document.addEventListener("click", async e => {
       const d = state.perfDraft; if (!d?.day) return;
       openDialog({ title: t("submit"), submit: t("submit"),
         body: `<p class="full">${t("perf_submit_q", { n: d.n })}</p>`,
-        onSubmit: async () => { await commitPerf(d); state.perfDraft = {}; toast(t("imported")); } });
+        onSubmit: async () => { const r = await commitPerf(d); state.perfDraft = {}; toast(r.notify ? t("perf_sent_both") : r.both ? t("imported") : t("perf_wait_other")); } });
       return;
     }
     if (act === "perf-reset") {
