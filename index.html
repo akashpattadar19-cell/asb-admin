@@ -1490,7 +1490,7 @@ function vEmployees(){
       </div></td></tr>`;
   return `
   <div class="head"><div><h1>${t("nav_employees")}</h1><p>${all.length} · ${act.length} ${t("ACTIVE")}</p></div>
-    <div class="tools"><button class="btn ghost" data-act="gc-open">👥 ${t("gc_title")}</button><button class="btn ghost" data-act="notice-new" data-needs-write>📣 ${t("nt_send")}</button><button class="btn ghost" data-act="emp-import" data-needs-write>📥 ${t("ei_btn")}</button><button class="btn" data-act="emp-new" data-needs-write>+ ${t("addEmp")}</button></div></div>
+    <div class="tools"><button class="btn ghost" data-act="gc-open">👥 ${t("gc_title")}</button><button class="btn ghost" data-act="notice-new" data-needs-write>📣 ${t("nt_send")}</button><button class="btn ghost" data-act="demo-test" data-needs-write>🧪 ${t("dm_btn")}</button><button class="btn ghost" data-act="emp-import" data-needs-write>📥 ${t("ei_btn")}</button><button class="btn" data-act="emp-new" data-needs-write>+ ${t("addEmp")}</button></div></div>
   ${(()=>{const req=all.filter(([id,e])=>(state.pinreq[id]?.at||0)>(e.pinResetAt||0));return req.length?`<div class="note warn"><b>${t("pin_req")}:</b> ${req.map(([id,e])=>`<button class="btn ghost sm" data-act="emp-pin" data-id="${id}" data-needs-write style="margin:4px 4px 0 0">${esc(e.fullName)} · ${t("pin_change")}</button>`).join("")}</div>`:""})()}
   <div class="chips"><b>${t("wk_on")}: ${act.filter(([, e]) => e.isActive !== false).length} | ${t("wk_off")}: ${act.filter(([, e]) => e.isActive === false).length}</b>
     ${[["", t("all")], ["1", t("wk_on")], ["0", t("wk_off")]].map(([v, l]) => `<button class="chip ${(state.qWork || "") === v ? "on" : ""}" data-act="emp-chip" data-k="qWork" data-v="${v}">${l}</button>`).join("")}</div>
@@ -3327,6 +3327,24 @@ const DUE_TYPES = ["ADVANCE", ...CATS];
 async function sendNotice(kind, to, extra = {}){
   try { await db.doc("notices/n" + uid()).set({ kind, to: to && to.length ? [...new Set(to)] : null, at: Date.now(), ...extra }); } catch (e) { console.warn(e); }
 }
+/* Demo account: send sample notices to it only (never to real drivers), as often as needed */
+const DEMO_SAMPLES = {
+  veh: () => ({ kind: "msg", pin: true, until: Date.now() + 7 * 864e5, title: "Monthly vehicle photo rule", body: "", imgs: [{ src: "img/car-damage.jpg", c: { en: "Must be repaired", bn: "অবশ্যই মেরামত করতে হবে", ar: "يجب إصلاحه" } }, { src: "img/car-interior.jpg", c: { en: "Must be clean and undamaged", bn: "পরিষ্কার ও অক্ষত থাকতে হবে", ar: "يجب أن تكون نظيفة وسليمة" } }], i18n: {
+    en: { title: "🚗 Monthly vehicle photo rule", body: "After salary is published each month, by the 30th, send the office clear photos of ALL sides of your car: outside (front, back, left, right) and inside.\n\n1) Outside: any scratch, dent or damage like this example must be repaired. Until it is repaired, next month's salary will be held.\n\n2) Inside: the car must be clean like this example. A dirty interior or a damaged seat cover will be fined." },
+    bn: { title: "🚗 মাসিক গাড়ির ছবি নিয়ম", body: "প্রতি মাসে বেতন প্রকাশের পর ৩০ তারিখের মধ্যে গাড়ির সব পাশের পরিষ্কার ছবি অফিসে পাঠানো বাধ্যতামূলক: বাইরে (সামনে, পেছনে, ডান, বাম) এবং ভেতরে।\n\n১) বাইরে: এই ছবির মতো কোনো দাগ, ঘষা বা আঘাত থাকলে অবশ্যই মেরামত করতে হবে। মেরামত না হওয়া পর্যন্ত পরের মাসের বেতন আটকে থাকবে।\n\n২) ভেতরে: গাড়ি এই ছবির মতো পরিষ্কার থাকতে হবে। ভেতর অপরিষ্কার বা সিটের কভার নষ্ট থাকলে জরিমানা হবে।" },
+    ar: { title: "🚗 قاعدة تصوير المركبة الشهرية", body: "بعد نشر الراتب كل شهر، وقبل يوم 30، أرسل إلى المكتب صوراً واضحة لجميع جوانب سيارتك: من الخارج (الأمام، الخلف، اليمين، اليسار) ومن الداخل.\n\n1) الخارج: أي خدش أو ضربة أو تلف مثل هذا المثال يجب إصلاحه. وإلى حين الإصلاح سيتم إيقاف راتب الشهر التالي.\n\n2) الداخل: يجب أن تكون السيارة نظيفة مثل هذا المثال. سيتم فرض غرامة على الداخل المتسخ أو غطاء المقعد التالف." } } }),
+  ord: () => { const tt = { en: ["📦 Great work: 36 delivered", "Accepted 39 · Delivered 36 (1 Dec). Thank you! Please don't cancel accepted orders."], bn: ["📦 দারুণ কাজ: ৩৬টি ডেলিভারি", "গ্রহণ ৩৯টি · ডেলিভারি ৩৬টি (১ ডিসেম্বর)। ধন্যবাদ! অনুগ্রহ করে গ্রহণ করা অর্ডার ক্যান্সেল করবেন না।"], ar: ["📦 عمل رائع: تم توصيل 36", "قبلت 39 طلباً · تم توصيل 36 (1 ديسمبر). شكراً لك! يرجى عدم إلغاء الطلبات المقبولة."] };
+    return { kind: "orders_rep", title: tt.en[0], body: tt.en[1], i18n: Object.fromEntries(Object.entries(tt).map(([k, v]) => [k, { title: v[0], body: v[1] }])) }; },
+  txt: () => ({ kind: "msg", title: "Test message", body: "This is a test message.", i18n: { en: { title: "Test message", body: "This is a test message for the demo account." }, bn: { title: "টেস্ট বার্তা", body: "এটি ডেমো অ্যাকাউন্টের জন্য একটি টেস্ট বার্তা।" }, ar: { title: "رسالة تجريبية", body: "هذه رسالة تجريبية لحساب العرض." } } }),
+};
+function demoTestDialog(){
+  const demo = Object.entries(state.emp).find(([, e]) => e.isDemo);
+  if (!demo) return fail(t("dm_none"));
+  openDialog({ title: "🧪 " + t("dm_btn"), submit: t("dm_send"),
+    body: `<p class="sub">${t("dm_hint", { n: esc(demo[1].fullName || "") })}</p>
+      <label class="f">${t("dm_pick")}<select class="input" name="s"><option value="veh">${t("dm_s_veh")}</option><option value="ord">${t("dm_s_ord")}</option><option value="txt">${t("dm_s_txt")}</option></select></label>`,
+    onSubmit: async fd => { const mk = DEMO_SAMPLES[fd.s]; if (!mk) return false; await sendNotice(fd.s === "ord" ? "orders_rep" : "msg", [demo[0]], { ...mk(), demo: true }); toast(t("dm_sent")); return false; } });
+}
 /* Super-admin only: list the manual notices/SMS sent to drivers and delete any of them */
 async function noticeManageDialog(){
   let rows = [];
@@ -4221,6 +4239,9 @@ function eiPreview(plan){
 Object.assign(I18N.en, { pc_cid: "Courier ID", pc_valid: "Validity", pc_class: "Class", pc_orders: "Total orders", pc_xo: "Additional orders", pc_xr: "Additional order rate", pc_reason: "Invalid reason", pc_rank: "Rank / Unrank", pc_ok: "Valid", pc_inv: "Invalid" });
 Object.assign(I18N.bn, { pc_cid: "কুরিয়ার আইডি", pc_valid: "বৈধতা", pc_class: "শ্রেণি", pc_orders: "মোট অর্ডার", pc_xo: "অতিরিক্ত অর্ডার", pc_xr: "অতিরিক্ত অর্ডারের রেট", pc_reason: "অবৈধ হওয়ার কারণ", pc_rank: "Rank / Unrank", pc_ok: "বৈধ", pc_inv: "অবৈধ" });
 Object.assign(I18N.ar, { pc_cid: "رقم المندوب", pc_valid: "تقييم الصلاحية", pc_class: "التصنيف", pc_orders: "اجمالي الطلبات", pc_xo: "الطلبات الاضافية", pc_xr: "قيمة الطلب الاضافي", pc_reason: "سبب عدم الصلاحية", pc_rank: "نوع المندوب", pc_ok: "صالح", pc_inv: "غير صالح" });
+Object.assign(I18N.en, { dm_btn: "Demo test", dm_send: "Send to demo", dm_none: "No demo account found", dm_pick: "Sample notice", dm_hint: "Sent only to {n}. Open the driver app with that account to see it. You can send as many times as you like.", dm_s_veh: "Vehicle photo rule (with pictures)", dm_s_ord: "Orders update (Accepted / Delivered)", dm_s_txt: "Plain test message", dm_sent: "Sent to the demo account" });
+Object.assign(I18N.bn, { dm_btn: "ডেমো টেস্ট", dm_send: "ডেমোতে পাঠান", dm_none: "ডেমো অ্যাকাউন্ট পাওয়া যায়নি", dm_pick: "নমুনা নোটিশ", dm_hint: "শুধু {n}-কে যাবে। ঐ অ্যাকাউন্ট দিয়ে ড্রাইভার অ্যাপ খুলে দেখুন। যতবার খুশি পাঠাতে পারবেন।", dm_s_veh: "গাড়ির ছবির নিয়ম (ছবিসহ)", dm_s_ord: "অর্ডার আপডেট (Accepted / Delivered)", dm_s_txt: "সাধারণ টেস্ট বার্তা", dm_sent: "ডেমো অ্যাকাউন্টে পাঠানো হয়েছে" });
+Object.assign(I18N.ar, { dm_btn: "اختبار العرض", dm_send: "إرسال للحساب التجريبي", dm_none: "لا يوجد حساب تجريبي", dm_pick: "إشعار تجريبي", dm_hint: "يُرسل فقط إلى {n}. افتح تطبيق السائق بهذا الحساب لرؤيته. يمكنك الإرسال مرات عديدة.", dm_s_veh: "قاعدة صور المركبة (مع الصور)", dm_s_ord: "تحديث الطلبات (المقبولة / المسلمة)", dm_s_txt: "رسالة تجريبية بسيطة", dm_sent: "تم الإرسال إلى الحساب التجريبي" });
 /* ───────── actions ───────── */
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
@@ -4229,6 +4250,7 @@ document.addEventListener("click", async e => {
     if (act === "tab") { state.finesTab = b.dataset.v; render(); }
 
     if (act === "emp-import") { eiPickDialog(); return; }
+    if (act === "demo-test") { demoTestDialog(); return; }
     if (act === "emp-new" || act === "emp-edit") {
       photoCrop = null;
       const cur = id ? state.emp[id] : {};

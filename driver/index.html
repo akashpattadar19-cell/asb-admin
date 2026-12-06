@@ -293,6 +293,7 @@ main{flex:1;padding:14px max(14px,env(safe-area-inset-right,0px)) 96px max(14px,
 .tg-mypos b{font:700 20px var(--f-display)} .tg-mypos small{font-weight:600;opacity:.7}
 .pinw{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;padding:14px 14px;border-radius:18px;color:#4A1208;
   background:linear-gradient(135deg,#FFE3DC,#FFC9BC 60%,#FFB4A3);border:1.5px solid rgba(190,50,30,.35);box-shadow:0 8px 20px rgba(190,50,30,.22)}
+.ntc-fig{margin:8px 0 0}.ntc-fig img{width:100%;border-radius:12px;display:block}.ntc-fig figcaption{font:700 12px var(--f-display,inherit);margin-top:5px;opacity:.85}
 .pinw-ic{font-size:26px;flex:none;line-height:1}
 .pinw-t{min-width:0}.pinw-t b{display:block;font:800 16px var(--f-display,inherit);margin-bottom:4px;color:#8A1C0A}
 .pinw-t p{margin:0;white-space:pre-line;font-size:14px;line-height:1.55;font-weight:600}
@@ -918,10 +919,11 @@ function noticeText(n){
 }
 const noticeGo = n => ({ report: 'data-sub="reports"', answer: 'data-sub="changes"', fuel: 'data-sub="fuel"', perf: 'data-sub="perf"', orders: 'data-sub="target"', orders_rep: 'data-sub="target"', salary: 'data-tab="salary"', due_new: 'data-tab="fines"', due_edit: 'data-tab="fines"', due_paid: 'data-tab="fines"', due_cut: 'data-tab="fines"' }[n.kind] || "");
 const whenTxt = at => new Date(+at).toLocaleString(lang === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : "en-GB", { timeZone: "Asia/Riyadh", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const noticeImgs = n => (n.imgs || []).filter(x => x && /^img\/[\w.-]+$/.test(x.src || "")).map(x => `<figure class="ntc-fig"><img src="${esc(x.src)}" loading="lazy" alt=""><figcaption>${esc((x.c && (x.c[lang] || x.c.en)) || "")}</figcaption></figure>`).join("");
 function noticeRow(n, unread){
   const [ti, bo] = noticeText(n), go = noticeGo(n);
   return `<${go ? "button" : "div"} class="ntc ${unread ? "unread" : ""}" ${go}><span class="ntc-ic k-${esc(String(n.kind || "msg").split("_")[0])}">${icon(n.kind === "fuel" ? "salary" : n.kind === "perf" ? "chart" : (n.kind === "orders" || n.kind === "orders_rep") ? "target" : n.kind === "salary" ? "salary" : n.kind?.startsWith("due") ? "fines" : "bell")}</span>
-    <span class="ntc-t"><b>${ti}</b>${bo ? `<small>${bo}</small>` : ""}<em>${whenTxt(n.at)}</em></span>${go ? `<span class="tile-go">›</span>` : ""}</${go ? "button" : "div"}>`;
+    <span class="ntc-t"><b>${ti}</b>${bo ? `<small style="white-space:pre-line">${bo}</small>` : ""}${noticeImgs(n)}<em>${whenTxt(n.at)}</em></span>${go ? `<span class="tile-go">›</span>` : ""}</${go ? "button" : "div"}>`;
 }
 function vNotices(m){
   const list = m.notices || [], seen = seenAt();
@@ -1092,7 +1094,7 @@ function headlineNotice(m){
 /* a warning the office pins on home until its "until" time — stays for every open, no close button */
 function pinBanner(m){
   const L = (m.notices || []).filter(n => n.pin && +n.until > Date.now()).sort((a, b) => +b.at - +a.at);
-  return L.map(n => { const [ti, bo] = noticeText(n); return `<div class="pinw"><span class="pinw-ic">⚠️</span><div class="pinw-t"><b>${ti}</b>${bo ? `<p>${bo}</p>` : ""}</div></div>`; }).join("");
+  return L.map(n => { const [ti, bo] = noticeText(n); return `<div class="pinw"><span class="pinw-ic">⚠️</span><div class="pinw-t"><b>${ti}</b>${bo ? `<p>${bo}</p>` : ""}${noticeImgs(n)}</div></div>`; }).join("");
 }
 function headlineBanner(m){
   const n = headlineNotice(m); if (!n) return "";
