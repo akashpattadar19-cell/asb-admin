@@ -2484,14 +2484,14 @@ function vList(){
   const cnt = k => all.filter(x => x.st === k).length;
   return `
   <div class="head"><div><h1>🚗 ${t("nav_vehicles")}</h1><p>${t("v_hint")}</p></div>
-    <div class="tools"><button class="btn ghost" data-act="veh-fine" data-needs-write>⚙ ${t("v_fine_set")}: ${fmt0(vFineRate())} ${t("sar")}</button><button class="btn" data-act="veh-new" data-needs-write>+ ${t("v_add")}</button></div></div>
+    <div class="tools"><button class="btn ghost" data-act="veh-fine" data-needs-write>⚙ ${t("v_fine_set")}: ${fmt0(vFineRate())} ${t("sar")}</button><button class="btn ghost" data-act="vdoc-bulk" data-needs-write>📄 ${t("vd_bulk")}</button><button class="btn" data-act="veh-new" data-needs-write>+ ${t("v_add")}</button></div></div>
   <div class="kpis kc"><div class="kpi"><span>${t("v_total")}</span><b>${all.length}</b></div><div class="kpi"><span>${t("v_st_service")}</span><b>${cnt("service")}</b></div><div class="kpi"><span>${t("v_st_repair")}</span><b class="${cnt("repair") ? "neg" : ""}">${cnt("repair")}</b></div><div class="kpi"><span>${t("v_st_sub")}</span><b>${cnt("sub")}</b></div></div>
   <div class="filters"><input class="input" id="vq" placeholder="${t("v_search")}" value="${esc(state.vq || "")}">
     <select class="input" id="vst"><option value="">${t("v_all")}</option>${Object.keys(VST).map(k => `<option value="${k}" ${state.vst === k ? "selected" : ""}>${t(VST[k])}</option>`).join("")}</select></div>
   <section class="panel">${list.length ? `<div class="scroll"><table>
     <thead><tr><th>${t("v_plate")}</th><th>${t("v_type")}</th><th>${t("v_driver")}</th><th>${t("v_status")}</th></tr></thead>
     <tbody>${list.map(x => `<tr class="clk" data-act="veh-open" data-id="${esc(x.id)}">
-      <td class="nowrap"><b class="num">${esc(x.plate || "—")}</b></td><td>${esc(x.type || "—")}</td>
+      <td class="nowrap"><b class="num">${esc(x.plate || "—")}</b>${(x.regDocs || []).length ? " 📄" : ""}</td><td>${esc(x.type || "—")}</td>
       <td>${x.empId ? `<div style="display:flex;gap:8px;align-items:center">${avatarHtml(state.emp[x.empId]?.photoUrl, x.drv, 26)}<div class="name">${esc(x.drv || "—")}</div></div>` : `<span class="sub">${t("v_unassigned")}</span>`}</td>
       <td>${vPill(x.st)}${x.st === "sub" && x.sub?.plate ? ` <span class="sub num">${esc(x.sub.plate)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty"><b>${t("v_none")}</b></div>`}</section>`;
 }
@@ -2525,6 +2525,8 @@ function vDetail(v){
     ${row(t("v_service_sent"), yn(sv.sent) + (sv.sent && sv.date ? " · " + esc(dmy(sv.date)) : "") + (sv.sent && sv.doneDate ? " → " + esc(dmy(sv.doneDate)) : ""))}
     ${row(t("v_repair_sent"), r.sentDate ? esc(dmy(r.sentDate)) : "—")}${row(t("v_repair_done"), r.doneDate ? esc(dmy(r.doneDate)) : "—")}
     ${row(t("v_sub_given"), yn(b.given))}${b.given ? row(t("v_sub_plate"), `<b class="num">${esc(b.plate || "—")}</b>`) + row(t("v_sub_given_date"), b.givenDate ? esc(dmy(b.givenDate)) : "—") + row(t("v_sub_return"), b.returnDate ? esc(dmy(b.returnDate)) : "—") : ""}</div></section>
+  <section class="panel"><h2>📄 ${t("vd_title")} <label class="btn sm" style="margin-inline-start:auto;cursor:pointer" data-needs-write>+ ${t("vd_add")}<input type="file" accept="application/pdf,image/*" hidden data-vdoc-add="${esc(v.id)}"></label></h2>
+    ${(v.regDocs || []).length ? `<div class="list">${v.regDocs.map((d, i) => `<div class="li"><span>📄 <a href="#" data-act="vdoc-open" data-p="${esc(d.path)}">${esc(d.name || "PDF")}</a>${d.at ? ` <span class="sub">${esc(dmy(new Date(d.at).toISOString().slice(0, 10)))}</span>` : ""}</span><button class="btn ghost sm danger-t" data-act="vdoc-del" data-id="${esc(v.id)}" data-i="${i}" data-needs-write>${t("delete")}</button></div>`).join("")}</div>` : `<div class="empty"><b>${t("vd_none")}</b></div>`}</section>
   <section class="panel"><h2>📸 ${t("v_cond")}</h2>
     ${(v.conds || []).length ? [...v.conds].sort((a, c) => String(c.date).localeCompare(String(a.date))).map(c => { const st = c.status || "legacy", stc = { draft: "vp-sub", submitted: "vp-service", approved: "vp-ok", reset: "vp-repair" }[st];
       return `<div class="vcond"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="vpill ${c.kind === "out" ? "vp-sub" : "vp-ok"}">${t(c.kind === "out" ? "v_cond_out" : "v_cond_in")}</span><b>${esc(dmy(c.date))}</b><span class="sub">${esc(state.emp[c.empId]?.fullName || "")}</span>${stc ? `<span class="vpill ${stc}">${t("pc_st_" + ({ draft: "draft", submitted: "sub", approved: "ok", reset: "reset" })[st])}</span>` : ""}
@@ -2716,6 +2718,43 @@ document.addEventListener("click", async e => {
         : { en: ["🔧 Vehicle repair needed", "Repair: " + note + ". After repairing, upload the photos and video again."], bn: ["🔧 গাড়ি মেরামত দরকার", "মেরামত: " + note + "। মেরামতের পর আবার ছবি ও ভিডিও আপলোড করুন।"], ar: ["🔧 مطلوب إصلاح المركبة", "الإصلاح: " + note + ". بعد الإصلاح ارفع الصور والفيديو مرة أخرى."] };
       await sendNotice("msg", [eid], { title: tt.en[0], body: tt.en[1], i18n: Object.fromEntries(Object.entries(tt).map(([k, v]) => [k, { title: v[0], body: v[1] }])) });
       dlg.close(); toast(ok ? t("ac_done_ok") : t("ac_done_no"));
+    }
+  } catch (err) { console.error(err); toast(t("dbErr")); }
+});
+/* ───────── Vehicle registration cards (Istemarah PDFs): private bucket "vehicle-docs", links stored on vehicle/<id>.regDocs ───────── */
+const IST_SERIAL_PLATE = {"31083320": "5135 Z T A", "112083320": "4644 Z T A", "741083320": "5175 Z T A", "381083320": "5195 Z T A", "491083320": "5198 Z T A", "51083320": "5176 Z T A", "222083320": "9602 T E A", "412083320": "4645 Z T A", "802083320": "4643 Z T A", "91083320": "5197 Z T A", "141083320": "5174 Z T A", "631083320": "5173 Z T A", "302083320": "5200 Z T A", "551083320": "5177 Z T A", "612083320": "4646 Z T A", "812083320": "9601 T E A", "681083320": "5196 Z T A", "891083320": "5199 Z T A", "822083320": "9603 T E A", "132083320": "9604 T E A"};   // one-time map: serial in the file name -> plate (read from the PDFs)
+const vdocName = f => String(f.name || "doc").replace(/[^\w.\-]+/g, "_");
+async function vdocUpload(vid, file){
+  const path = vid + "/" + Date.now().toString(36) + "-" + vdocName(file);
+  const { error } = await sb.storage.from("vehicle-docs").upload(path, file, { contentType: file.type || "application/pdf" }); if (error) throw error;
+  const cur = state.vehicles[vid]?.regDocs || [];
+  await db.doc("vehicle/" + vid).update({ regDocs: [...cur, { path, name: file.name, at: Date.now() }] });
+}
+document.addEventListener("change", async e => {
+  const inp = e.target.closest("[data-vdoc-add]"); if (!inp || !inp.files?.[0]) return;
+  try { await vdocUpload(inp.dataset.vdocAdd, inp.files[0]); toast(t("saved")); } catch (err) { console.error(err); toast(t("dbErr")); }
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act^='vdoc-']"); if (!b) return;
+  const act = b.dataset.act;
+  try {
+    if (act === "vdoc-open") { e.preventDefault(); const { data, error } = await sb.storage.from("vehicle-docs").createSignedUrl(b.dataset.p, 600); if (error || !data?.signedUrl) throw error || new Error("url"); window.open(data.signedUrl, "_blank", "noopener"); }
+    else if (act === "vdoc-del") { const v = state.vehicles[b.dataset.id], i = +b.dataset.i, d = v?.regDocs?.[i]; if (!d || !confirm(t("vd_del_q"))) return;
+      await db.doc("vehicle/" + b.dataset.id).update({ regDocs: v.regDocs.filter((_, j) => j !== i) }); sb.storage.from("vehicle-docs").remove([d.path]).catch(() => {}); toast(t("saved")); }
+    else if (act === "vdoc-bulk") {
+      const plates = Object.fromEntries(Object.entries(state.vehicles).map(([id, v]) => [String(v.plate || "").replace(/\s+/g, "").toUpperCase(), id]));
+      openDialog({ title: "📄 " + t("vd_bulk"), submit: t("vd_upload"), body: `<p class="full sub">${t("vd_bulk_help")}</p><label class="f full"><input class="input" type="file" accept="application/pdf" multiple id="vdFiles"></label><div class="full" id="vdList"></div>`,
+        onSubmit: async () => {
+          const rows = [...document.querySelectorAll("#vdList [data-vd]")].filter(r => r.dataset.vid); let n = 0;
+          for (const r of rows) { try { await vdocUpload(r.dataset.vid, r._file); n++; } catch (err) { console.error(err); } }
+          toast(t("vd_done") + ": " + n);
+        } });
+      setTimeout(() => { const fi = document.getElementById("vdFiles"); if (!fi) return; fi.addEventListener("change", () => {
+        const out = document.getElementById("vdList"); out.innerHTML = "";
+        [...fi.files].forEach(f => { const ser = (f.name.match(/istemarah_(\d+)/i) || [])[1], pl = IST_SERIAL_PLATE[ser] || "", vid = plates[pl.replace(/\s+/g, "").toUpperCase()] || "";
+          const d = document.createElement("div"); d.dataset.vd = "1"; d.dataset.vid = vid; d._file = f; d.className = "li";
+          d.innerHTML = `<span class="sub" style="min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(f.name)}</span><b class="num ${vid ? "" : "neg"}">${pl ? esc(pl) : "?"} ${vid ? "✓" : "— " + esc(t("vd_nomatch"))}</b>`; out.append(d); });
+      }); }, 50);
     }
   } catch (err) { console.error(err); toast(t("dbErr")); }
 });
@@ -4353,6 +4392,9 @@ Object.assign(I18N.ar, { perf_file1: "الملف 1 — المستوى والتر
 Object.assign(I18N.en, { pf_viol: "Assessment violations", pf_vol: "Order volume" });
 Object.assign(I18N.bn, { pf_viol: "অ্যাসেসমেন্ট ভায়োলেশন", pf_vol: "অর্ডার সংখ্যা" });
 Object.assign(I18N.ar, { pf_viol: "مخالفات التقييم", pf_vol: "عدد الطلبات" });
+Object.assign(I18N.en, { vd_title: "Registration card (Istemarah)", vd_add: "Add PDF", vd_none: "No registration card added yet.", vd_bulk: "Add registration PDFs", vd_upload: "Upload", vd_bulk_help: "Select the Istemarah PDFs. Each one is matched to its vehicle by plate number. Unmatched files are skipped.", vd_nomatch: "no vehicle with this plate", vd_done: "Added", vd_del_q: "Delete this document?" });
+Object.assign(I18N.bn, { vd_title: "গাড়ির কার্ড (ইস্তিমারা)", vd_add: "PDF যোগ করুন", vd_none: "এখনও কোনো কার্ড যোগ করা হয়নি।", vd_bulk: "ইস্তিমারা PDF যোগ করুন", vd_upload: "আপলোড", vd_bulk_help: "ইস্তিমারা PDF গুলো বেছে নিন। প্রতিটি প্লেট নম্বর মিলিয়ে নিজে গাড়ির সাথে যুক্ত হবে। যেটার গাড়ি পাওয়া যাবে না সেটা বাদ যাবে।", vd_nomatch: "এই প্লেটের গাড়ি নেই", vd_done: "যোগ হয়েছে", vd_del_q: "এই ডকুমেন্ট মুছবেন?" });
+Object.assign(I18N.ar, { vd_title: "استمارة المركبة", vd_add: "إضافة PDF", vd_none: "لم تتم إضافة استمارة بعد.", vd_bulk: "إضافة ملفات الاستمارة", vd_upload: "رفع", vd_bulk_help: "اختر ملفات الاستمارة. يُربط كل ملف بالمركبة حسب رقم اللوحة. الملفات غير المطابقة تُتجاهل.", vd_nomatch: "لا توجد مركبة بهذه اللوحة", vd_done: "تمت الإضافة", vd_del_q: "حذف هذا المستند؟" });
 /* ───────── actions ───────── */
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
