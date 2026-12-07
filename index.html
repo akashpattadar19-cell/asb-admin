@@ -2220,16 +2220,11 @@ async function commitOrdd(from, to, rows){
 }
 // commit a staged daily performance import
 async function commitPerf(d){
-  const prev = state.perf[d.day] ?? {};
-  // two sheets are uploaded per day (old format + "Rank Plan Process" new format); an earlier doc without the flag counts as the old sheet
-  const kinds = { ...(prev.kinds ?? (prev.rows && Object.keys(prev.rows).length ? { old: true } : {})), ...Object.fromEntries((d.kinds || [d.kind || "old"]).map(k => [k, true])) };
-  const both = !!(kinds.old && kinds.new), notify = both && !prev.notified;
-  if (Object.keys(d.rows).length) await db.doc("perf/" + d.day).set({ date: d.day, rows: d.rows, kinds, notified: !!(prev.notified || notify), updatedAt: Date.now() });
-  if (notify) await sendNotice("perf", Object.keys(d.rows).filter(id => state.emp[id] && !state.emp[id].isDemo), { day: d.day });
+  if (Object.keys(d.rows).length) await db.doc("perf/" + d.day).set({ date: d.day, rows: d.rows, updatedAt: Date.now() });
+  await sendNotice("perf", d.touched.filter(id => state.emp[id] && !state.emp[id].isDemo), { day: d.day });
   if (d.nVol) await db.doc("totals/" + d.volMonth).set({ ...(state.totals[d.volMonth] ?? {}), month: d.volMonth, rows: d.tot, asOf: d.day, updatedAt: Date.now() });
   for (const [eid, jid] of Object.entries(d.setJahez || {})) if (state.emp[eid] && !state.emp[eid].jahezId) await db.doc("employees/" + eid).update({ jahezId: jid });
   await cleanupPerf();
-  return { kinds, both, notify };
 }
 /* read a Keeta order report (Excel/CSV): map columns by header, keyed by Courier ID (column A) */
 function parseOrderDetails(text){
@@ -3691,7 +3686,7 @@ document.addEventListener("change", e => { if (e.target.dataset?.tgt) render(); 
 const yesterdayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh" }).format(new Date(Date.now() - 864e5));
 /* Keeta daily driver report: g grade (A best … D, "-" not graded), rp ranking % (lower is better),
    fa forced-assignment score, ot on-time, cr completion (not delivery related), ne "Delivered" not pressed too early. */
-const PERF_F = [["g", "pf_grade"], ["rp", "pf_rank"], ["fa", "pf_forced"], ["ot", "pf_ontime"], ["cr", "pf_complete"], ["ne", "pf_early"], ["av", "pf_viol"], ["ov", "pf_vol"]];
+const PERF_F = [["g", "pf_grade"], ["rp", "pf_rank"], ["fa", "pf_forced"], ["ot", "pf_ontime"], ["cr", "pf_complete"], ["ne", "pf_early"]];
 const GRADES = ["A", "B", "C", "D", "-"];
 const gradeCls = g => ({ A: "g-a", B: "g-b", C: "g-c", D: "g-d" }[g] || "g-x");
 function perfDelta(k, y, v){
@@ -3766,7 +3761,7 @@ function parseJahez(text){
     if (nums.length >= 6 && five.slice(0, 4).every(v => v <= 1) && nums[nums.length - 1] > 1) { vol = Math.round(nums[nums.length - 1]); five = nums.slice(-6, -1); }
     if (!line.includes("%") && five.every(v => v <= 1)) five = five.map(v => Math.round(v * 10000) / 100);
     const [rp, fa, ot, cr, ne] = five;
-    out.push({ id, name, vol, row: { g: grade || "-", rp, fa, ot, cr, ne, ...(vol != null ? { ov: vol } : {}) } });
+    out.push({ id, name, vol, row: { g: grade || "-", rp, fa, ot, cr, ne, } });
   }
   return out;
 }
@@ -3782,7 +3777,7 @@ function parseRankNew(text){
   const out = [];
   lines.forEach((c, r) => { if (r === hi) return; const id = c[col.id]; if (!/^\d{12,20}$/.test(id || "")) return;
     const row = {}; for (const k of ["fa", "ot", "cr", "ne", "av"]) { const v = col[k] != null ? pct(c[col[k]]) : undefined; if (v != null) row[k] = v; }
-    const vol = col.vol != null ? num(c[col.vol]) : undefined; if (vol != null) row.ov = Math.round(vol);
+    const vol = col.vol != null ? num(c[col.vol]) : undefined; 
     out.push({ id, name: "", vol: vol != null ? Math.round(vol) : null, row }); });
   return out;
 }
@@ -3797,7 +3792,7 @@ function parseRankLevel(text){
   const out = [];
   lines.forEach((c, r) => { if (r === hi) return; const id = c[col.id]; if (!/^\d{12,20}$/.test(id || "")) return;
     const gr = String(c[col.g] ?? "").trim().toUpperCase().replace(/[–—]/, "-"), rp = num(c[col.rp]), vol = col.vol != null ? num(c[col.vol]) : undefined;
-    const row = { g: /^[A-D]$/.test(gr) ? gr : "-" }; if (rp != null) row.rp = rp <= 1 ? Math.round(rp * 10000) / 100 : rp; if (vol != null) row.ov = Math.round(vol);
+    const row = { g: /^[A-D]$/.test(gr) ? gr : "-" }; if (rp != null) row.rp = rp <= 1 ? Math.round(rp * 10000) / 100 : rp; 
     out.push({ id, name: "", vol: vol != null ? Math.round(vol) : null, row }); });
   return out;
 }
@@ -4832,18 +4827,15 @@ document.addEventListener("click", async e => {
       openDialog({ title: t("perf_import"), submit: t("csvImport"),
         body: `<p class="full sub">${t("perf_import_help")}</p>
           <label class="f full">${t("perf_day")}<input class="input" type="date" name="day" value="${yesterdayKey()}" max="${todayKey()}" required><span class="sub">${t("perf_day_help")}</span></label>
-          <label class="f full">${t("perf_file1")}<input class="input" type="file" accept=".csv,.txt,.xlsx,.xlsm,.xls,text/csv" id="csvFile1"></label>
-          <label class="f full">${t("perf_file2")}<input class="input" type="file" accept=".csv,.txt,.xlsx,.xlsm,.xls,text/csv" id="csvFile2"></label>
-          <p class="full sub" style="margin:-4px 0 0">${t("perf_files_help")}</p>
-          <label class="f full">${t("perf_paste")}<textarea class="input mono" name="csv" rows="3" placeholder="1788197599088722\tA\t0.0145\t1\t1.0\t1\t1.0\t584.0"></textarea></label>`,
+          <label class="f full">${t("perf_file")}<input class="input" type="file" accept=".csv,.txt,.xlsx,.xlsm,.xls,text/csv" id="csvFile"></label>
+          <p class="full sub" style="margin:-4px 0 0">${t("perf_file_help")}</p>
+          <label class="f full">${t("perf_paste")}<textarea class="input mono" name="csv" rows="6" placeholder="1788197599088722\tA\t0.0145\t1\t1.0\t1\t1.0\t584.0"></textarea></label>`,
         onSubmit: async fd => {
-          const texts = [];
-          for (const id of ["csvFile1", "csvFile2"]) { const file = $("#" + id).files?.[0]; if (file) { try { texts.push(await reportText(file)); } catch (e) { fail(e.message === "xlsx-missing" ? t("perf_xlsx_off") : t("perf_file_err")); } } }
-          if ((fd.csv || "").trim()) texts.push(fd.csv);
-          const parts = texts.map(text => { const isNew = /assessment violation/i.test(text), isLvl = !isNew && /estimated level|ranking percentile/i.test(text);
-            return { kind: isNew ? "new" : "old", rowsIn: isNew ? parseRankNew(text) : isLvl ? parseRankLevel(text) : parseJahez(text) }; }).filter(x => x.rowsIn.length);
-          if (!parts.length) fail(t("perf_nothing"));
-          const rowsIn = parts.flatMap(x => x.rowsIn), kinds = [...new Set(parts.map(x => x.kind))];
+          let text = fd.csv || ""; const file = $("#csvFile").files?.[0];
+          if (file) { try { text = await reportText(file); } catch (e) { fail(e.message === "xlsx-missing" ? t("perf_xlsx_off") : t("perf_file_err")); } }
+          const isNew = /assessment violation/i.test(text), isLvl = !isNew && /estimated level|ranking percentile/i.test(text);
+          const rowsIn = isNew ? parseRankNew(text) : isLvl ? parseRankLevel(text) : parseJahez(text);
+          if (!rowsIn.length) fail(t("perf_nothing"));
           const byJ = {}, byN = {};
           Object.assign(byJ, jMap(/^\d{4}-\d{2}-\d{2}$/.test(fd.day || "") ? cycleOf(fd.day) : "")); for (const [id, e] of Object.entries(state.emp)) { byN[normName(e.fullName)] = id; }
           const day = fd.day, rows = { ...(state.perf[day]?.rows ?? {}) }, missing = [];
@@ -4854,14 +4846,14 @@ document.addEventListener("click", async e => {
           for (const r of rowsIn) {
             const eid = (r.id && byJ[r.id]) || byN[normName(r.name)];
             if (!eid) { missing.push(r.name || r.id); continue; }
-            rows[eid] = { ...(rows[eid] ?? {}), ...r.row, at: Date.now() };   // merge: the two sheets fill different fields (grade/rank stay from the old sheet)
+            rows[eid] = { ...r.row, at: Date.now() };
             if (r.vol != null) { tot[eid] = { o: r.vol, f: tot[eid]?.f ?? monthRows(volMonth)[eid]?.f ?? 0, at: Date.now() }; nVol++; }
             if (r.id && !state.emp[eid].jahezId) setJahez[eid] = r.id;
           }
           const touched = rowsIn.map(r => (r.id && byJ[r.id]) || byN[normName(r.name)]).filter(Boolean);
           // stage as a draft (test mode) — nothing saved and no driver notified until Submit
           const missU = [...new Set(missing)], touchedU = [...new Set(touched)];
-          state.perfDraft = { day, rows, touched: touchedU, missing: missU, tot, nVol, volMonth, setJahez, kinds, n: touchedU.length };
+          state.perfDraft = { day, rows, touched: touchedU, missing: missU, tot, nVol, volMonth, setJahez, n: touchedU.length };
           render();
           toast(`${t("fu_staged")}: ${touchedU.length}${nVol ? ` · ${t("totalOrders")}: ${nVol}` : ""}${missU.length ? ` · ${t("perf_unmatched")}: ${missU.length}` : ""}`);
           if (missU.length) setTimeout(() => openDialog({ title: t("perf_unmatched"), body: `<p class="full">${t("perf_unmatched_help")}</p><p class="full mono sub">${missU.map(esc).join("<br>")}</p>`, footer: `<button type="button" class="btn" data-close>${t("close")}</button>` }), 60);
@@ -4872,7 +4864,7 @@ document.addEventListener("click", async e => {
       const d = state.perfDraft; if (!d?.day) return;
       openDialog({ title: t("submit"), submit: t("submit"),
         body: `<p class="full">${t("perf_submit_q", { n: d.n })}</p>`,
-        onSubmit: async () => { const r = await commitPerf(d); state.perfDraft = {}; toast(r.notify ? t("perf_sent_both") : r.both ? t("imported") : t("perf_wait_other")); } });
+        onSubmit: async () => { await commitPerf(d); state.perfDraft = {}; toast(t("imported")); } });
       return;
     }
     if (act === "perf-reset") {
