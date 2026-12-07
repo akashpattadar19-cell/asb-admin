@@ -2723,8 +2723,32 @@ document.addEventListener("click", async e => {
 });
 /* ───────── Vehicle registration cards (Istemarah PDFs): private bucket "vehicle-docs", links stored on vehicle/<id>.regDocs ───────── */
 const IST_SERIAL_PLATE = {"31083320": "5135 Z T A", "112083320": "4644 Z T A", "741083320": "5175 Z T A", "381083320": "5195 Z T A", "491083320": "5198 Z T A", "51083320": "5176 Z T A", "222083320": "9602 T E A", "412083320": "4645 Z T A", "802083320": "4643 Z T A", "91083320": "5197 Z T A", "141083320": "5174 Z T A", "631083320": "5173 Z T A", "302083320": "5200 Z T A", "551083320": "5177 Z T A", "612083320": "4646 Z T A", "812083320": "9601 T E A", "681083320": "5196 Z T A", "891083320": "5199 Z T A", "822083320": "9603 T E A", "132083320": "9604 T E A", "871083320": "5194 Z T A", "261083320": "5179 Z T A", "951083320": "5178 Z T A", "171083320": "5191 Z T A", "371083320": "5192 Z T A", "561083320": "5189 Z T A", "571083320": "5193 Z T A", "761083320": "5190 Z T A"};   // one-time map: serial in the file name -> plate (read from the PDFs)
+/* Clean up a photographed card: upscale, stretch the levels, sharpen. Runs in the browser before upload; PDFs are left untouched. */
+async function enhanceCard(file){
+  if (!/^image\//.test(file.type || "")) return file;
+  try {
+    const bmp = await createImageBitmap(file), k = Math.max(1, Math.min(3, 1800 / bmp.width)), W = Math.round(bmp.width * k), H = Math.round(bmp.height * k);
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const cx = cv.getContext("2d", { willReadFrequently: true });
+    cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = "high"; cx.drawImage(bmp, 0, 0, W, H);
+    const im = cx.getImageData(0, 0, W, H), d = im.data, n = W * H, hist = new Uint32Array(256);
+    for (let i = 0; i < n; i++) hist[(d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8]++;
+    let lo = 0, hi = 255, c = 0; for (; lo < 255; lo++) { c += hist[lo]; if (c > n * 0.01) break; } c = 0; for (; hi > 0; hi--) { c += hist[hi]; if (c > n * 0.01) break; }
+    const sc = 255 / Math.max(40, hi - lo), lut = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) lut[v] = Math.pow(Math.max(0, (v - lo) * sc) / 255, 0.92) * 255;
+    for (let i = 0; i < n * 4; i += 4) { d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]]; }
+    // unsharp mask: original + 1.1 × (original − box blur)
+    const src = new Uint8ClampedArray(d), tmp = new Uint8ClampedArray(d.length), r = 2, w = 2 * r + 1;
+    for (let y = 0; y < H; y++) for (let ch = 0; ch < 3; ch++) { let sum = 0; for (let x = -r; x <= r; x++) sum += src[(y * W + Math.min(W - 1, Math.max(0, x))) * 4 + ch];
+      for (let x = 0; x < W; x++) { tmp[(y * W + x) * 4 + ch] = sum / w; sum += src[(y * W + Math.min(W - 1, x + r + 1)) * 4 + ch] - src[(y * W + Math.max(0, x - r)) * 4 + ch]; } }
+    for (let x = 0; x < W; x++) for (let ch = 0; ch < 3; ch++) { let sum = 0; for (let y = -r; y <= r; y++) sum += tmp[(Math.min(H - 1, Math.max(0, y)) * W + x) * 4 + ch];
+      for (let y = 0; y < H; y++) { const o = (y * W + x) * 4 + ch, bl = sum / w; d[o] = src[o] + 1.1 * (src[o] - bl); sum += tmp[(Math.min(H - 1, y + r + 1) * W + x) * 4 + ch] - tmp[(Math.max(0, y - r) * W + x) * 4 + ch]; } }
+    cx.putImageData(im, 0, 0);
+    const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.92)); if (!blob) return file;
+    return new File([blob], String(file.name || "card").replace(/\.\w+$/, "") + "-clean.jpg", { type: "image/jpeg" });
+  } catch (e) { console.warn(e); return file; }
+}
 const vdocName = f => String(f.name || "doc").replace(/[^\w.\-]+/g, "_");
 async function vdocUpload(vid, file){
+  file = await enhanceCard(file);
   const path = vid + "/" + Date.now().toString(36) + "-" + vdocName(file);
   const { error } = await sb.storage.from("vehicle-docs").upload(path, file, { contentType: file.type || "application/pdf" }); if (error) throw error;
   const cur = state.vehicles[vid]?.regDocs || [];
@@ -2743,7 +2767,7 @@ document.addEventListener("click", async e => {
       await db.doc("vehicle/" + b.dataset.id).update({ regDocs: v.regDocs.filter((_, j) => j !== i) }); sb.storage.from("vehicle-docs").remove([d.path]).catch(() => {}); toast(t("saved")); }
     else if (act === "vdoc-bulk") {
       const norm = x => String(x || "").replace(/\s+/g, "").toUpperCase();
-      openDialog({ title: "📄 " + t("vd_bulk"), submit: t("vd_upload"), body: `<p class="full sub">${t("vd_bulk_help")}</p><label class="f full"><input class="input" type="file" accept="application/pdf" multiple id="vdFiles"></label><div class="full" id="vdList"></div>`,
+      openDialog({ title: "📄 " + t("vd_bulk"), submit: t("vd_upload"), body: `<p class="full sub">${t("vd_bulk_help")}</p><label class="f full"><input class="input" type="file" accept="application/pdf,image/*" multiple id="vdFiles"></label><div class="full" id="vdList"></div>`,
         onSubmit: async () => {
           const rows = [...document.querySelectorAll("#vdList [data-vd]")]; let n = 0, made = 0;
           for (const r of rows) { const pl = r.querySelector("input").value.trim().toUpperCase().replace(/\s+/g, " "); if (!pl) continue;
@@ -2759,7 +2783,8 @@ document.addEventListener("click", async e => {
         const base = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
         await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = base + "pdf.min.js"; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
         const w = await (await fetch(base + "pdf.worker.min.js")).text(); window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([w], { type: "text/javascript" })); pdfjs = window.pdfjsLib; } catch (e) { pdfjs = false; } return pdfjs; };
-      const plateOf = async f => { const ser = (f.name.match(/istemarah_(\d+)/i) || [])[1]; if (IST_SERIAL_PLATE[ser]) return IST_SERIAL_PLATE[ser];
+      const IMG_NAME_PLATE = {"374873": "7019 B T A", "374874": "7046 B T A", "374875": "6983 A T A", "374869": "7186 B T A", "374870": "7085 B T A", "374871": "7053 B T A", "374872": "6955 A T A", "374866": "7179 B T A", "374867": "7069 B T A", "374868": "6902 A T A"};   // photos named by the phone: plate read from the picture
+      const plateOf = async f => { const bn = String(f.name).replace(/\.\w+$/, ""); if (IMG_NAME_PLATE[bn]) return IMG_NAME_PLATE[bn]; if (/^image\//.test(f.type)) return ""; const ser = (f.name.match(/istemarah_(\d+)/i) || [])[1]; if (IST_SERIAL_PLATE[ser]) return IST_SERIAL_PLATE[ser];
         try { const L = await loadPdf(); if (!L) return ""; const d = await L.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise, c = await (await d.getPage(1)).getTextContent();
           const mm = c.items.map(i => i.str).join(" ").match(/(\d{4})\s+([A-Z])\s+([A-Z])\s+([A-Z])/); return mm ? mm[0] : ""; } catch (e) { return ""; } };
       setTimeout(() => { const fi = document.getElementById("vdFiles"); if (!fi) return; fi.addEventListener("change", async () => {
