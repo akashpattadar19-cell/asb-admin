@@ -3686,13 +3686,14 @@ document.addEventListener("change", e => { if (e.target.dataset?.tgt) render(); 
 const yesterdayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh" }).format(new Date(Date.now() - 864e5));
 /* Keeta daily driver report: g grade (A best … D, "-" not graded), rp ranking % (lower is better),
    fa forced-assignment score, ot on-time, cr completion (not delivery related), ne "Delivered" not pressed too early. */
-const PERF_F = [["g", "pf_grade"], ["rp", "pf_rank"], ["fa", "pf_forced"], ["ot", "pf_ontime"], ["cr", "pf_complete"], ["ne", "pf_early"]];
+const PERF_F = [["g", "pf_grade"], ["rp", "pf_rank"], ["fa", "pf_forced"], ["ot", "pf_ontime"], ["cr", "pf_complete"], ["ne", "pf_early"], ["av", "pf_viol"]];
 const GRADES = ["A", "B", "C", "D", "-"];
 const gradeCls = g => ({ A: "g-a", B: "g-b", C: "g-c", D: "g-d" }[g] || "g-x");
 function perfDelta(k, y, v){
   if (y === undefined || y === null || v === undefined || v === null || y === "" || v === "") return 0;
   if (k === "g") return GRADES.indexOf(y) - GRADES.indexOf(v);            // A after B = better
   if (k === "rp") { if (+v === 0 || +y === 0) return 0; return +y - +v; }   // lower % is better
+  if (k === "av") return +y - +v;   // fewer violations is better
   if (k === "av") return +y - +v;   // fewer violations is better
   return +v - +y;
 }
@@ -3786,13 +3787,16 @@ function parseRankLevel(text){
   const lines = text.replace(/^﻿/, "").split(/\r?\n/).map(l => l.split(/\t|,|;/).map(c => c.trim().replace(/^"|"$/g, "")));
   const hi = lines.findIndex(c => c.some(x => /courier id/i.test(x)));
   const col = {};
-  if (hi >= 0) lines[hi].forEach((h, i) => { h = h.toLowerCase(); const k = /courier id/.test(h) ? "id" : /level/.test(h) ? "g" : /percentile/.test(h) ? "rp" : /volume/.test(h) ? "vol" : null; if (k && col[k] == null) col[k] = i; });
+  if (hi >= 0) lines[hi].forEach((h, i) => { h = h.toLowerCase(); const k = /courier id/.test(h) ? "id" : /level/.test(h) ? "g" : /percentile/.test(h) ? "rp" : /forced/.test(h) ? "fa" : /violation/.test(h) ? "av" : /drop-?off/.test(h) ? "ne" : /on-?time/.test(h) ? "ot" : /completion/.test(h) ? "cr" : /volume/.test(h) ? "vol" : null; if (k && col[k] == null) col[k] = i; });
   if (col.id == null) col.id = 0;
   const num = v => { const n = parseFloat(String(v ?? "").replace(/[^\d.\-]/g, "")); return isNaN(n) ? undefined : n; };
   const out = [];
   lines.forEach((c, r) => { if (r === hi) return; const id = c[col.id]; if (!/^\d{12,20}$/.test(id || "")) return;
     const gr = String(c[col.g] ?? "").trim().toUpperCase().replace(/[–—]/, "-"), rp = num(c[col.rp]), vol = col.vol != null ? num(c[col.vol]) : undefined;
-    const row = { g: /^[A-D]$/.test(gr) ? gr : "-" }; if (rp != null) row.rp = rp <= 1 ? Math.round(rp * 10000) / 100 : rp; 
+    const row = { g: /^[A-D]$/.test(gr) ? gr : "-" };
+    const pct = v => { v = num(v); return v == null ? undefined : (v <= 1 ? Math.round(v * 10000) / 100 : v); };
+    // the all-in-one file (Rank7) has the real rates; in the older level-only file the "forced assignment" column is just an order count
+    if (col.ot != null) for (const k of ["fa", "ot", "cr", "ne", "av"]) { const v = col[k] != null ? pct(c[col[k]]) : undefined; if (v != null) row[k] = v; } if (rp != null) row.rp = rp <= 1 ? Math.round(rp * 10000) / 100 : rp; 
     out.push({ id, name: "", vol: vol != null ? Math.round(vol) : null, row }); });
   return out;
 }
