@@ -4837,7 +4837,7 @@ document.addEventListener("click", async e => {
         onSubmit: async fd => {
           let text = fd.csv || ""; const file = $("#csvFile").files?.[0];
           if (file) { try { text = await reportText(file); } catch (e) { fail(e.message === "xlsx-missing" ? t("perf_xlsx_off") : t("perf_file_err")); } }
-          const isNew = /assessment violation/i.test(text), isLvl = !isNew && /estimated level|ranking percentile/i.test(text);
+          const isLvl = /estimated level|ranking percentile/i.test(text), isNew = !isLvl && /assessment violation/i.test(text);
           const rowsIn = isNew ? parseRankNew(text) : isLvl ? parseRankLevel(text) : parseJahez(text);
           if (!rowsIn.length) fail(t("perf_nothing"));
           const byJ = {}, byN = {};
