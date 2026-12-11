@@ -4877,11 +4877,11 @@ document.addEventListener("click", async e => {
     if (act === "fneed-done" || act === "fneed-na") { const at = +state.fuelneed[id]?.at || Date.now(); await db.doc("fuelneed/" + id).set({ on: false, at, res: act === "fneed-na" ? "na" : "approved", resAt: Date.now() }); return; }
     if (act === "tbl-scroll") { const sc = document.querySelector(".panel .scroll"); if (sc) sc.scrollBy({ left: (+b.dataset.dir) * Math.max(240, sc.clientWidth * 0.7), behavior: "smooth" }); return; }
     if (act === "pay-add") {
-      const left = activeEmps().filter(([id, e]) => e.inPayroll === false && !payExtra().includes(id));
+      const inPay = new Set(payEmps().map(([i]) => i)), left = activeEmps().filter(([id]) => !inPay.has(id));
       if (!left.length) { toast(t("pay_add_none")); return; }
       openDialog({ title: t("pay_add_t"), submit: t("pay_add"),
         body: `<label class="f full">${t("pay_add_pick")} *<select class="input" name="eid" required><option value="">${t("selectEmp")}</option>${left.map(([id, e]) => `<option value="${id}">${esc(e.fullName)} — ${esc(e.residentId)}</option>`).join("")}</select></label>`,
-        onSubmit: async fd => { if (!fd.eid) fail(t("required")); await db.doc("payroll/" + state.payMonth).set({ ...(payDoc() ?? {}), month: state.payMonth, status: "DRAFT", extra: [...payExtra(), fd.eid], updatedAt: Date.now() }); } });
+        onSubmit: async fd => { if (!fd.eid) fail(t("required")); await db.doc("payroll/" + state.payMonth).set({ ...(payDoc() ?? {}), month: state.payMonth, status: "DRAFT", extra: [...new Set([...payExtra(), fd.eid])], out: payOut().filter(x => x !== fd.eid), updatedAt: Date.now() }); } });
       return;
     }
     if (act === "pay-out" || act === "pay-in") {
