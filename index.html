@@ -4171,7 +4171,7 @@ function vPayroll(){
       <span class="pill ${published?"p-good":"p-warn"}">${published?t("published"):t("draft")}</span>
       <button class="btn ghost" data-act="pay-export">⬇ ${t("exportCsv")}</button>
       <button class="btn ghost" data-act="pay-import" data-needs-write>⬆ ${t("pay_import")}</button>
-      ${published?`<button class="btn ghost" data-act="pay-reopen" data-needs-write>${t("pay_reopen")}</button>`:""}
+      ${published?`<button class="btn ghost" data-act="pay-add" data-needs-write>+ ${t("pay_add")}</button><button class="btn ghost" data-act="pay-reopen" data-needs-write>${t("pay_reopen")}</button>`:""}
       ${payDoc()?`<button class="btn ghost danger-t" data-act="pay-delete" data-needs-write>${t("pay_del")}</button>`:""}
       ${published?"":`<button class="btn ghost" data-act="pay-add" data-needs-write>+ ${t("pay_add")}</button><button class="btn ghost" data-act="adj-save" data-needs-write>${t("saveAdj")}</button><button class="btn gold" data-act="pay-publish" data-needs-write ${slips.length?"":"disabled"}>${t("publish")}</button>`}
     </div></div>
@@ -4881,7 +4881,16 @@ document.addEventListener("click", async e => {
       if (!left.length) { toast(t("pay_add_none")); return; }
       openDialog({ title: t("pay_add_t"), submit: t("pay_add"),
         body: `<label class="f full">${t("pay_add_pick")} *<select class="input" name="eid" required><option value="">${t("selectEmp")}</option>${left.map(([id, e]) => `<option value="${id}">${esc(e.fullName)} — ${esc(e.residentId)}</option>`).join("")}</select></label>`,
-        onSubmit: async fd => { if (!fd.eid) fail(t("required")); await db.doc("payroll/" + state.payMonth).set({ ...(payDoc() ?? {}), month: state.payMonth, status: "DRAFT", extra: [...new Set([...payExtra(), fd.eid])], out: payOut().filter(x => x !== fd.eid), updatedAt: Date.now() }); } });
+        onSubmit: async fd => { if (!fd.eid) fail(t("required"));
+          const m = state.payMonth, d = payDoc(), extra = [...new Set([...payExtra(), fd.eid])], out = payOut().filter(x => x !== fd.eid);
+          if (d?.status === "PUBLISHED") {   // already published month: add just this driver's slip, nothing else changes, no notice is sent
+            const nd = { ...d, extra, out }, keep = state.payroll[m]; let sl;
+            state.payroll[m] = nd; try { sl = computePayroll().find(x => x.id === fd.eid); } finally { state.payroll[m] = keep; }
+            if (!sl) fail(t("required"));
+            const { adj: sa, planned, lk, ...rest } = sl;
+            await db.doc("payroll/" + m).set({ ...nd, adj: { ...(d.adj ?? {}), [fd.eid]: sa }, slips: [...(d.slips ?? []).filter(x => x.id !== fd.eid), { ...rest, adj: sa, planned }], updatedAt: Date.now() });
+            return; }
+          await db.doc("payroll/" + m).set({ ...(d ?? {}), month: m, status: "DRAFT", extra, out, updatedAt: Date.now() }); } });
       return;
     }
     if (act === "pay-out" || act === "pay-in") {
