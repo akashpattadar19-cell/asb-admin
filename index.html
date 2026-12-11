@@ -2202,9 +2202,12 @@ async function commitOrdd(from, to, rows){
   const inMonth = Object.values(allDocs).filter(d => cycleOf(d.to) === mkey).sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
   const latest = inMonth[inMonth.length - 1], sumByEid = {};
   if (latest) for (const [cid, row] of Object.entries(latest.rows || {})) { const eid = byJ[cid]; if (eid) sumByEid[eid] = (+row.d || 0); }
-  const tot = { ...(state.totals[mkey]?.rows ?? {}) };
-  for (const [eid, oo] of Object.entries(sumByEid)) tot[eid] = { ...(tot[eid] ?? {}), o: Math.round(oo), at: Date.now() };
-  await db.doc("totals/" + mkey).set({ ...(state.totals[mkey] ?? {}), month: mkey, rows: tot, updatedAt: Date.now() });
+  // only a report that starts on/before the cycle start covers the whole pay month; a short report (e.g. just the 1st) must not overwrite the month's totals
+  if (String(from).slice(0, 10) <= cycleBounds(mkey)[0]) {
+    const tot = { ...(state.totals[mkey]?.rows ?? {}) };
+    for (const [eid, oo] of Object.entries(sumByEid)) tot[eid] = { ...(tot[eid] ?? {}), o: Math.round(oo), at: Date.now() };
+    await db.doc("totals/" + mkey).set({ ...(state.totals[mkey] ?? {}), month: mkey, rows: tot, updatedAt: Date.now() });
+  }
   // one personal notice per driver (own Accepted / Delivered), in all three languages
   const MN = { en: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], bn: ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"], ar: ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"] };
   const bd = v => String(v).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
