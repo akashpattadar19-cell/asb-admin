@@ -3955,7 +3955,7 @@ function computePayroll(){
   return payEmps().map(([id, e]) => {
     const orders = tot[id]?.o ?? 0, fuelSpent = r2(tot[id]?.f ?? 0);
     const a = { ...(savedAdj[id] ?? {}), ...(state.adjDraft[id] ?? {}) };
-    const pg = payGrade(id, e, state.payMonth), pay = payFor(e, orders, pg.g);
+    const pg0 = payGrade(id, e, state.payMonth), pg = ["A", "B", "C", "D"].includes(a.cls) ? { g: a.cls, src: "keeta" } : pg0, pay = payFor(e, orders, pg.g);
     let { base, bonus, shortfall } = pay;
     if (pay.manual) base = +a.man || 0;
     const incent = +a.incent || 0, overtime = +a.overtime || 0, other = +a.other || 0;
@@ -4225,6 +4225,7 @@ async function saveAdjDraft(){
     for (const [k, v] of Object.entries(a)) {
       if (k === "fuelSet") { if (v === "" || v == null) delete cur.fuelSet; else cur.fuelSet = r2(v); }
       else if (k === "reason") cur.reason = String(v || "");
+      else if (k === "cls") { if (["A", "B", "C", "D"].includes(v)) cur.cls = v; else delete cur.cls; }
       else if (k === "valid") cur.valid = v !== false;
       else if (k === "sh") cur.sh = v;
       else cur[k] = (v === "" || v == null) ? 0 : r2(v);
