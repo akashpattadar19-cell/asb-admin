@@ -213,6 +213,18 @@ Object.assign(L.ar, { bf_need:"صور «قبل» مطلوبة قبل بدء ال
 Object.assign(L.bn, { drep_t:"ড্রাইভারদের জানানো সমস্যা", drep_fwd:"সার্ভিস সেন্টারে পাঠান", drep_rej:"গ্রহণ হয়নি", drep_none:"কোনো নতুন রিপোর্ট নেই", drep_by:"ড্রাইভার", drep_st_new:"নতুন", drep_st_forwarded:"পাঠানো হয়েছে", drep_st_rejected:"বাতিল" });
 Object.assign(L.en, { drep_t:"Problems reported by drivers", drep_fwd:"Send to service center", drep_rej:"Not accepted", drep_none:"No new reports", drep_by:"Driver", drep_st_new:"New", drep_st_forwarded:"Sent", drep_st_rejected:"Rejected" });
 Object.assign(L.ar, { drep_t:"المشاكل التي أبلغ عنها السائقون", drep_fwd:"إرسال إلى مركز الخدمة", drep_rej:"غير مقبول", drep_none:"لا توجد بلاغات جديدة", drep_by:"السائق", drep_st_new:"جديد", drep_st_forwarded:"أُرسل", drep_st_rejected:"مرفوض" });
+Object.assign(L.bn, { price_t:"দামের তালিকা (অনুমোদিত সর্বোচ্চ)", price_tile:"দামের তালিকা", price_hint:"প্রতিটি সার্ভিসের সর্বোচ্চ অনুমোদিত দাম (SAR) লিখুন। ফাঁকা = সীমা নেই। বেশি দাম লিখলে সার্ভিস সেন্টার সতর্কতা দেখবে এবং আপনাকে জানানো হবে।", price_apv:"মোট এর বেশি হলে আগাম অনুমোদন লাগবে (SAR, 0 = বন্ধ)", over_l:"দাম অনুমোদিতের চেয়ে বেশি", over_to:"অনুমোদিত সর্বোচ্চ", over_warn:"{n}টি সার্ভিসের দাম অনুমোদিত সর্বোচ্চের চেয়ে বেশি — ASB পর্যালোচনা করবে।", over_adm:"দাম বেশি — সতর্কতা",
+  quote_t:"আগাম অনুমোদন (এস্টিমেট)", quote_btn:"এস্টিমেট পাঠান", quote_apv_hint:"মোট {a} SAR-এর বেশি হলে অনুমোদন ছাড়া কাজ শেষ করা যাবে না।", quote_sel:"আগে নিচ থেকে সার্ভিস বাছুন, তারপর এস্টিমেট পাঠান।", quote_send:"পাঠান", quote_sent:"এস্টিমেট পাঠানো হয়েছে", q_pending:"ASB-র অনুমোদনের অপেক্ষায়", q_ok:"অনুমোদিত", q_no:"প্রত্যাখ্যাত", q_reason:"ASB-র মন্তব্য", need_est:"মোট টাকা অনুমোদন সীমার বেশি — আগে এস্টিমেট পাঠিয়ে ASB-র অনুমোদন নিন।",
+  est_adm:"অনুমোদনের অপেক্ষায় এস্টিমেট", approve:"অনুমোদন", reject:"প্রত্যাখ্যান", rej_reason:"কারণ (ঐচ্ছিক)", est_done:"সিদ্ধান্ত সংরক্ষিত হয়েছে",
+  mo_tile:"মাসিক হিসাব", mo_t:"সার্ভিস সেন্টারের মাসিক হিসাব", mo_month:"মাস", mo_center:"সার্ভিস সেন্টার", mo_visits:"ভিজিট", mo_total:"মোট টাকা", mo_over:"দাম বেশি", mo_paid:"পরিশোধিত", mo_unpaid:"বাকি", mo_markpaid:"পরিশোধ হয়েছে — চিহ্নিত করুন", mo_undo:"পরিশোধ বাতিল", mo_pdf:"PDF", mo_xlsx:"Excel", mo_none:"এই মাসে কোনো কাজ নেই", mo_nocenter:"কোনো সার্ভিস সেন্টার পাওয়া যায়নি", mo_inv:"ইনভয়েস" });
+Object.assign(L.en, { price_t:"Approved price list", price_tile:"Price list", price_hint:"Enter the maximum approved price (SAR) for each service. Empty = no limit. A higher price shows a warning to the service center and alerts you.", price_apv:"Require approval in advance when the total exceeds (SAR, 0 = off)", over_l:"Above approved price", over_to:"Approved max", over_warn:"{n} service(s) priced above the approved maximum — ASB will review.", over_adm:"Price alerts",
+  quote_t:"Estimate for approval", quote_btn:"Send estimate", quote_apv_hint:"Work cannot be finished without approval when the total is above {a} SAR.", quote_sel:"Select the services below first, then send the estimate.", quote_send:"Send", quote_sent:"Estimate sent", q_pending:"Awaiting ASB approval", q_ok:"Approved", q_no:"Rejected", q_reason:"ASB comment", need_est:"The total is above the approval limit — send an estimate and get ASB approval first.",
+  est_adm:"Estimates awaiting approval", approve:"Approve", reject:"Reject", rej_reason:"Reason (optional)", est_done:"Decision saved",
+  mo_tile:"Monthly statement", mo_t:"Service center monthly statement", mo_month:"Month", mo_center:"Service center", mo_visits:"Visits", mo_total:"Total (SAR)", mo_over:"Over price", mo_paid:"Paid", mo_unpaid:"Unpaid", mo_markpaid:"Mark as paid", mo_undo:"Undo paid", mo_pdf:"PDF", mo_xlsx:"Excel", mo_none:"No work this month", mo_nocenter:"No service center found", mo_inv:"Invoice" });
+Object.assign(L.ar, { price_t:"قائمة الأسعار المعتمدة", price_tile:"قائمة الأسعار", price_hint:"أدخل الحد الأقصى المعتمد لسعر كل خدمة (ريال). الفارغ = بلا حد. إذا زاد السعر يظهر تنبيه لمركز الخدمة ويصلك إشعار.", price_apv:"اشتراط الموافقة المسبقة إذا تجاوز الإجمالي (ريال، 0 = معطّل)", over_l:"أعلى من السعر المعتمد", over_to:"الحد المعتمد", over_warn:"سعر {n} خدمة أعلى من الحد المعتمد — ستراجعه ASB.", over_adm:"تنبيهات الأسعار",
+  quote_t:"تقدير للموافقة", quote_btn:"إرسال التقدير", quote_apv_hint:"لا يمكن إنهاء العمل بدون موافقة إذا تجاوز الإجمالي {a} ريال.", quote_sel:"اختر الخدمات من الأسفل أولًا ثم أرسل التقدير.", quote_send:"إرسال", quote_sent:"تم إرسال التقدير", q_pending:"بانتظار موافقة ASB", q_ok:"تمت الموافقة", q_no:"مرفوض", q_reason:"ملاحظة ASB", need_est:"الإجمالي يتجاوز حد الموافقة — أرسل تقديرًا واحصل على موافقة ASB أولًا.",
+  est_adm:"تقديرات بانتظار الموافقة", approve:"موافقة", reject:"رفض", rej_reason:"السبب (اختياري)", est_done:"تم حفظ القرار",
+  mo_tile:"الكشف الشهري", mo_t:"الكشف الشهري لمركز الخدمة", mo_month:"الشهر", mo_center:"مركز الخدمة", mo_visits:"الزيارات", mo_total:"الإجمالي (ريال)", mo_over:"أعلى من المعتمد", mo_paid:"مدفوع", mo_unpaid:"غير مدفوع", mo_markpaid:"تأشير كمدفوع", mo_undo:"إلغاء الدفع", mo_pdf:"PDF", mo_xlsx:"Excel", mo_none:"لا توجد أعمال هذا الشهر", mo_nocenter:"لم يتم العثور على مركز خدمة", mo_inv:"الفاتورة" });
 /* ───────── icons (inline SVG, stroke style) ───────── */
 const gearPath = (() => { const pts = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, d = r => [(r[1] * Math.cos(a + r[0] * Math.PI / 180) + 12).toFixed(2), (r[1] * Math.sin(a + r[0] * Math.PI / 180) + 12).toFixed(2)].join(","); pts.push(d([-17, 7.6]), d([-10, 10]), d([10, 10]), d([17, 7.6])); } return "M" + pts.join("L") + "Z"; })();
 const IC = {
@@ -326,7 +338,7 @@ const svcIc = (k, s) => svg(k === "other" ? "pencil" : BYK[k] ? CAT[BYK[k].cat].
 const keyName = k => k.startsWith("other:") ? (k.slice(6) || t("other_tag")) : svcName(k);
 
 /* ───────── state ───────── */
-const S = { role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, cat: "", sel: [], ws: false, uid: "", center: "", found: [], showAll: false, users: null, wsHist: {}, mq: {}, md: {}, fromRep: "", reqs: [], rsel: [], pre: {}, req: null, centers: null, seenP: new Set(), jobs: [], job: null, mj: {}, month: "", q: "", series: "", urls: {}, email: "" };
+const S = { cfg: {}, mp: {}, mo: {}, role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, cat: "", sel: [], ws: false, uid: "", center: "", found: [], showAll: false, users: null, wsHist: {}, mq: {}, md: {}, fromRep: "", reqs: [], rsel: [], pre: {}, req: null, centers: null, seenP: new Set(), jobs: [], job: null, mj: {}, month: "", q: "", series: "", urls: {}, email: "" };
 const ready = () => !!S.role;
 function toast(m) { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2400); }
 
@@ -341,7 +353,7 @@ async function loadColl(coll) {
   }
   return m;
 }
-async function loadAll() { [S.emp, S.veh, S.mt, S.mj, S.mq, S.md] = await Promise.all([loadColl("employees"), loadColl("vehicle"), loadColl("maint"), loadColl("mjob"), loadColl("mreq"), loadColl("mdrv")]); }
+async function loadAll() { let cf; [S.emp, S.veh, S.mt, S.mj, S.mq, S.md, cf, S.mp] = await Promise.all([loadColl("employees"), loadColl("vehicle"), loadColl("maint"), loadColl("mjob"), loadColl("mreq"), loadColl("mdrv"), loadColl("mcfg"), loadColl("mpay")]); S.cfg = cf.main || {}; }
 async function saveDoc(coll, id, data) { const { error } = await sb.from("docs").upsert({ coll, id, data }, { onConflict: "coll,id" }); if (error) throw error; }
 async function delDoc(coll, id) { const { error } = await sb.from("docs").delete().eq("coll", coll).eq("id", id); if (error) throw error; }
 async function signed(path) {
@@ -356,11 +368,19 @@ async function decodeImg(file) {
     return await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error("decode")); im.src = u; });
   } finally { setTimeout(() => URL.revokeObjectURL(u), 5000); }
 }
-async function shrink(file) {
+function stampCanvas(c, stamp, file) {
+  const g = c.getContext("2d"), lm = file && file.lastModified > 0 ? file.lastModified : Date.now(), d = new Date(lm), p2 = n => String(n).padStart(2, "0");
+  const when = d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+  const old = Date.now() - lm > 36 * 36e5, sz = Math.max(16, Math.round(c.width / 38)), h = Math.round(sz * 1.9);
+  g.fillStyle = old ? "rgba(185,28,28,.9)" : "rgba(10,20,40,.72)"; g.fillRect(0, c.height - h, c.width, h);
+  g.fillStyle = "#fff"; g.font = "700 " + sz + "px sans-serif"; g.textBaseline = "middle"; g.direction = "ltr"; g.textAlign = "left";
+  g.fillText([stamp.plate, when, stamp.by].filter(Boolean).join("  ·  ") + (old ? "  ·  OLD PHOTO" : ""), Math.round(sz * 0.6), c.height - h / 2);
+}
+async function shrink(file, stamp) {
   try {
     const bmp = await decodeImg(file), w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight, k = Math.min(1, 1600 / Math.max(w, h));
     const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
-    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); if (stamp) stampCanvas(c, stamp, file);
     const bl = await new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
     if (bl && bl.size > 0) return { blob: bl, type: "image/jpeg", ext: "jpg" };
   } catch (e) { console.warn("shrink failed, uploading original", e); }
@@ -371,7 +391,7 @@ async function shrink(file) {
 async function uploadPhotos(files, vid) {
   const out = [];
   for (const f of files) {
-    const sh = await shrink(f), path = (S.ws ? "ws/" + S.uid + "/" : "maint/") + vid + "/" + Date.now() + "-" + out.length + "." + sh.ext;
+    const sh = await shrink(f, { plate: (S.veh[vid] || {}).plate || "", by: S.ws ? (S.center || "") : (S.email || "") }), path = (S.ws ? "ws/" + S.uid + "/" : "maint/") + vid + "/" + Date.now() + "-" + out.length + "." + sh.ext;
     const { error } = await sb.storage.from("vehicle-docs").upload(path, sh.blob, { contentType: sh.type });
     if (error) throw error; out.push(path);
   }
@@ -488,6 +508,7 @@ function vJobWs() {
     + ((j.reqItems || []).length || j.reqNote ? `<div class="card reqc"><h3>${svg("bell", 16)} ${t("job_req_t")}${j.reqUrgent === "true" ? ` <span class="pill p-bad">${t("req_urgent")}</span>` : ""}</h3>${reqChips({ items: j.reqItems })}${j.reqNote ? `<div style="font-weight:600;margin-top:6px">${esc(j.reqNote)}</div>` : ""}</div>` : "")
     + ((j.before || []).length ? `<div class="card"><h3>${t("before_l")}</h3><div class="thumbs">${j.before.map(x => `<img data-p="${esc(x)}" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`).join("")}</div></div>` : "")
     + `<div class="card"><h3>${t("complaint_l")}</h3><div style="font-weight:600;line-height:1.5">${esc(j.complaint) || "—"}</div><div class="kv kvi" style="margin-top:8px">${svg("user", 14)} ${t("rep_l")}: <b>${esc(j.rep || "")}</b> · ${t("km_in")}: <b>${j.kmIn ? money(j.kmIn) : "—"}</b></div></div>`
+    + quoteCard(j)
     + `<div class="card"><h2>${t("fin_t")}</h2><div class="hint">${t("fin_hint")}</div><div class="cats">${CATS.map(catTile).join("")}<button class="cat wide" data-act="cat" data-c="o" style="--c1:#64748b;--c2:#334155">${no ? `<span class="bd">${no}</span>` : ""}<span class="ci">${svg("pencil", 24)}</span><b>${t("cat_o")}</b></button></div></div>`
     + `<div class="short" style="grid-template-columns:1fr"><button class="sc" data-act="go" data-p="hist"><i>${svg("history", 20)}</i>${t("ws_hist_t")}</button></div>`
     + `<div style="text-align:center;margin:16px 0"><button class="btn bad sm" data-act="canceljob">${t("cancel_job")}</button></div>`;
@@ -540,8 +561,8 @@ function chips() {
   return `<div class="chips" id="chips"><button class="chip ${S.series ? "" : "on"}" data-act="ser" data-s="">${t("all")} · ${vehList().length}</button>${Object.entries(m).sort().map(([s, n]) => `<button class="chip ${S.series === s ? "on" : ""}" data-act="ser" data-s="${esc(s)}">${esc(s.split("").join(" "))} · ${n}</button>`).join("")}</div>`;
 }
 function picker() {
-  return (S.ws ? "" : drepCard() + reqAdminCard() + jobsAdminCard()) + `<div class="card hero"><h2>${t("find_car")}</h2><p>${t("find_sub")}</p><button class="scanbtn" data-act="scan">${svg("camera", 22)}${t("scan_plate")}</button></div>
-    ${S.ws ? "" : `<div class="short" style="margin-bottom:12px"><button class="sc" data-act="go" data-p="cost"><i>${svg("cash", 20)}</i>${t("tab_cost")}</button><button class="sc" data-act="go" data-p="rem"><i>${svg("bell", 20)}</i>${t("tab_rem")}</button><button class="sc" data-act="go" data-p="users"><i>${svg("users", 20)}</i>${t("users_tile")}</button></div>`}
+  return (S.ws ? "" : drepCard() + estAdminCard() + reqAdminCard() + jobsAdminCard() + overAdminCard()) + `<div class="card hero"><h2>${t("find_car")}</h2><p>${t("find_sub")}</p><button class="scanbtn" data-act="scan">${svg("camera", 22)}${t("scan_plate")}</button></div>
+    ${S.ws ? "" : `<div class="short" style="margin-bottom:12px"><button class="sc" data-act="go" data-p="cost"><i>${svg("cash", 20)}</i>${t("tab_cost")}</button><button class="sc" data-act="go" data-p="rem"><i>${svg("bell", 20)}</i>${t("tab_rem")}</button><button class="sc" data-act="go" data-p="users"><i>${svg("users", 20)}</i>${t("users_tile")}</button></div><div class="short" style="margin-bottom:12px;grid-template-columns:1fr 1fr"><button class="sc" data-act="go" data-p="prices"><i>${svg("cash", 20)}</i>${t("price_tile")}</button><button class="sc" data-act="go" data-p="month"><i>${svg("history", 20)}</i>${t("mo_tile")}</button></div>`}
     <div class="card"><input id="q" placeholder="${esc(t("search_ph"))}" value="${esc(S.q)}" autocomplete="off" style="margin-bottom:10px">${S.ws ? "" : (S.showAll ? chips() : "")}<div id="plist">${S.ws ? plist(S.found.filter(id => S.veh[id]).map(id => ({ id, ...S.veh[id] }))) : (S.showAll || S.q.trim() ? plist(filtered()) : `<div class="empty">${t("find_hint")}</div>`)}</div>
     ${S.ws ? "" : `<div style="text-align:center;margin-top:8px"><button class="btn sec sm" data-act="showall">${S.showAll ? t("hide_all") : t("show_all")}</button></div>`}</div>`;
 }
@@ -575,7 +596,7 @@ function recHtml(r, withPlate) {
   const ex = r.extra || {}, fl = JOBS[r.type]?.fields || [];
   const bits = Object.entries(ex).filter(([, x]) => x && x !== false).map(([k, x]) => { const f = fl.find(z => z.k === k); return x === true ? "✔ " + esc(t(f?.l || k)) : esc(f?.t === "sel" ? t(x) : x); });
   const ph = (arr0, tag) => { const arr = (arr0 || []).filter(x => !S.seenP.has(x)); arr.forEach(x => S.seenP.add(x)); return arr.length ? `<div class="sub" style="margin-top:5px">${tag}</div><div class="thumbs">${arr.map(p => `<img data-p="${esc(p)}" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`).join("")}</div>` : ""; };
-  return `<div class="rec"><div class="top"><span class="rt">${svcIc(r.type, 18)} ${esc(svcName(r.type, r))}${withPlate ? " " + plateHtml(r.plate, "sm") : ""}</span><span>${r.cost ? money(r.cost) + " SAR" : ""}</span></div>
+  return `<div class="rec"><div class="top"><span class="rt">${svcIc(r.type, 18)} ${esc(svcName(r.type, r))}${withPlate ? " " + plateHtml(r.plate, "sm") : ""}</span><span>${r.cost ? money(r.cost) + " SAR" : ""}${r.over ? ` <span class="pill p-bad nodot">${t("over_l")}</span>` : ""}</span></div>
     <div class="sub">${fmtDate(r.date)}${r.km ? " · " + money(r.km) + " " + t("kmu") : ""}${r.workshop ? " · " + esc(r.workshop) : ""}${r.rep ? " · " + esc(r.rep) : ""}</div>
     ${r.complaint ? `<div class="sub">${t("complaint_s")}: ${esc(r.complaint)}</div>` : ""}
     ${bits.length ? `<div class="sub">${bits.join(" · ")}</div>` : ""}${r.note ? `<div class="sub">${esc(r.note)}</div>` : ""}
@@ -677,8 +698,8 @@ function render() {
   $("#back").classList.toggle("hide", p === "home");
   const sb = $("#selbar"), showSel = S.sel.length && (p === "dash" || p === "cat");
   sb.classList.toggle("hide", !showSel);
-  if (showSel) sb.innerHTML = `<button class="btn acc" data-act="cont">${svg("check", 18)} ${t("cont")} (${S.sel.length})</button>`;
-  app.innerHTML = p === "home" ? (S.ws ? vWsHome() : picker()) : p === "find" ? picker() : p === "verify" ? vVerify() : p === "dash" ? vDash() : p === "cat" ? vCat() : p === "hist" ? vHist() : p === "cost" ? vCost() : p === "users" ? vUsers() : vRem();
+  if (showSel) sb.innerHTML = (S.ws ? `<button class="btn sec" data-act="quote">${t("quote_btn")}</button>` : "") + `<button class="btn acc" data-act="cont">${svg("check", 18)} ${t("cont")} (${S.sel.length})</button>`;
+  app.innerHTML = p === "home" ? (S.ws ? vWsHome() : picker()) : p === "find" ? picker() : p === "verify" ? vVerify() : p === "dash" ? vDash() : p === "cat" ? vCat() : p === "hist" ? vHist() : p === "cost" ? vCost() : p === "users" ? vUsers() : p === "prices" ? vPrices() : p === "month" ? vMonth() : vRem();
   hydrateThumbs();
 }
 function goBack() {
@@ -690,7 +711,7 @@ function goBack() {
   }
   else if (p === "cat" || p === "hist") S.page = "dash";
   else if (p === "cost" || p === "rem") S.page = S.cur ? "dash" : "home";
-  else if (p === "users") S.page = "home";
+  else if (p === "users" || p === "prices" || p === "month") S.page = "home";
   else { S.cur = null; S.sel = []; S.q = ""; S.page = "home"; }
   render(); window.scrollTo(0, 0);
 }
@@ -710,7 +731,7 @@ async function start(session) {
   S.role = role; S.ws = role === "WORKSHOP"; S.canWrite = role === "SUPER_ADMIN"; S.email = session.user?.email || ""; S.uid = session.user?.id || ""; S.center = (me && me.center) || "";
   $("#who").textContent = S.ws ? (S.center || S.email) : S.email;
   try {
-    if (S.ws) { S.mt = {}; S.emp = {}; S.veh = {}; S.name = (me && me.name) || ""; await refreshJobs(); }
+    if (S.ws) { S.mt = {}; S.emp = {}; S.veh = {}; S.name = (me && me.name) || ""; await refreshJobs(); try { const cr = await sb.rpc("ws_config"); S.cfg = cr.data || {}; } catch (e) { S.cfg = {}; } }
     else await loadAll();
   } catch (e) { console.warn(e); $("#app").innerHTML = `<div class="card err">${t("load_err")}: ${esc(e.message || e)}</div>`; return; }
   render();
@@ -728,17 +749,133 @@ document.addEventListener("submit", async e => {
 function sheet(html) { closeSheet(); const d = document.createElement("div"); d.className = "sheet"; d.id = "sheet"; d.innerHTML = `<div>${html}</div>`; d.addEventListener("click", e => { if (e.target === d) closeSheet(); }); document.body.appendChild(d); }
 function closeSheet() { $("#sheet")?.remove(); }
 function addDays(n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); }
+
+/* ───────── price list / estimates / monthly statement ───────── */
+const stdMax = k => { const p = S.cfg && S.cfg.prices && S.cfg.prices[k]; return (p && +p.max) || 0; };
+const tn = (k, o) => String(t(k)).replace(/\{(\w+)\}/g, (_, q) => o[q]);
+function quoteCard(j) {
+  const q = j.quote, apv = +(S.cfg && S.cfg.approveOver) || 0, cls = q ? (q.status === "approved" ? "p-ok" : q.status === "rejected" ? "p-bad" : "p-warn") : "";
+  return `<div class="card"><h3 style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">${svg("cash", 16)} ${t("quote_t")}${q ? ` <span class="pill ${cls}">${t(q.status === "approved" ? "q_ok" : q.status === "rejected" ? "q_no" : "q_pending")}</span>` : ""}</h3>
+  ${apv ? `<div class="hint">${tn("quote_apv_hint", { a: money(apv) })}</div>` : ""}
+  ${q ? `<div style="margin:6px 0">${(q.items || []).map(i => `<div class="sub">${esc(svcName(i.k, i))} — <b>${money(i.cost)}</b> SAR</div>`).join("")}<div style="font-weight:800;margin-top:4px">${t("mo_total")}: ${money(q.total)}</div>${q.note ? `<div class="sub">${esc(q.note)}</div>` : ""}${q.reason ? `<div class="sub warn">${t("q_reason")}: ${esc(q.reason)}</div>` : ""}</div>` : ""}
+  <button class="btn sec sm" data-act="quote">${t("quote_btn")}</button></div>`;
+}
+function quoteSheet() {
+  if (!S.sel.length) return toast(t("quote_sel"));
+  const prev = (S.job && S.job.quote && S.job.quote.items) || [];
+  sheet(`<h2 style="display:flex;gap:8px;align-items:center">${svg("cash", 20)} ${t("quote_t")}</h2><form id="qtf"><div class="card" style="padding:8px 12px">${S.sel.map((s0, i) => `<div class="srow"><span>${svcIc(s0.k, 18)}<span>${esc(svcName(s0.k, s0))}${stdMax(s0.k) ? `<small class="kv" style="display:block">${t("over_to")} ${money(stdMax(s0.k))}</small>` : ""}</span></span><input type="number" name="c_${i}" inputmode="decimal" min="0" step="0.01" required placeholder="SAR" value="${(prev.find(x => x.k === s0.k && (s0.k !== "other" || x.title === s0.title)) || {}).cost ?? ""}"></div>`).join("")}</div>
+  <div id="ovw" class="err" style="color:#b45309"></div><label class="f">${t("note")}<textarea name="note" rows="2"></textarea></label><div id="qerr" class="err"></div>
+  <div class="row"><button type="button" class="btn sec" data-act="closesheet">${t("cancel")}</button><button class="btn" type="submit">${t("quote_send")}</button></div></form>`);
+}
+function overWarn(f) {
+  const o = document.getElementById("ovw"); if (!o) return; let n = 0;
+  S.sel.forEach((s0, i) => { const m = stdMax(s0.k), el = f.querySelector(`[name=c_${i}]`); const bad = !!(m && el && +el.value > m); if (bad) n++; if (el) el.style.borderColor = bad ? "#d92d20" : ""; });
+  o.textContent = n ? tn("over_warn", { n }) : "";
+}
+document.addEventListener("input", e => { const f = e.target.closest && e.target.closest("#rf,#qtf"); if (f && /^c_\d+$/.test(e.target.name || "")) overWarn(f); });
+const quotesPending = () => Object.entries(S.mj || {}).map(([id, j]) => ({ id, ...j })).filter(j => j.status === "working" && j.quote && j.quote.status === "pending");
+function estAdminCard() {
+  const l = quotesPending(); if (!l.length) return "";
+  return `<div class="card reqc" id="estAdm"><h2 style="display:flex;gap:7px;align-items:center">${svg("cash", 20)} ${t("est_adm")} <span class="pill p-warn">${l.length}</span></h2>${l.map(j => `<div class="rec"><div class="top"><span>${plateHtml(j.plate, "sm")}</span><span class="pill p-warn">${money(j.quote.total)} SAR</span></div><div class="sub">${esc(j.center || "")} · ${esc(j.quote.by || "")}</div>
+    ${(j.quote.items || []).map(i => `<div class="sub ${i.over ? "warn" : ""}">${esc(svcName(i.k, i))} — <b>${money(i.cost)}</b>${i.over ? ` ⚠ ${t("over_to")} ${money(i.std)}` : ""}</div>`).join("")}${j.quote.note ? `<div class="sub">${esc(j.quote.note)}</div>` : ""}
+    <div class="row" style="margin-top:8px"><button class="btn acc sm" data-act="qok" data-id="${esc(j.id)}">${t("approve")}</button><button class="btn bad sm" data-act="qno" data-id="${esc(j.id)}">${t("reject")}</button></div></div>`).join("")}</div>`;
+}
+async function decideQuote(id, status, reason) {
+  const { data, error } = await sb.from("docs").select("data").eq("coll", "mjob").eq("id", id).single(); if (error) throw error;
+  const j = data.data; if (!j || !j.quote) throw new Error("no estimate");
+  const n = { ...j, quote: { ...j.quote, status, reason: reason || "", decidedAt: Date.now(), decidedBy: S.email } };
+  await saveDoc("mjob", id, n); S.mj[id] = n;
+}
+function overAdminCard() {
+  const l = recs().filter(r => r.over && (r.date || "") >= addDays(-60)).slice(0, 6); if (!l.length) return "";
+  return `<div class="card" id="ovAdm"><h2 style="display:flex;gap:7px;align-items:center">⚠ ${t("over_adm")} <span class="pill p-bad">${l.length}</span></h2>${l.map(r => `<div class="rec"><div class="top"><span>${plateHtml(r.plate, "sm")}</span><span class="pill p-bad">${money(r.cost)} / ${money(r.std)}</span></div><div class="sub">${esc(svcName(r.type, r))} · ${esc(r.workshop || "")} · ${fmtDate(r.date)}</div></div>`).join("")}</div>`;
+}
+function vPrices() {
+  const c = S.cfg || {}, pr = c.prices || {};
+  return `<div class="card"><h2 style="display:flex;gap:7px;align-items:center">${svg("cash", 20)} ${t("price_t")}</h2><div class="hint">${t("price_hint")}</div>
+  <label class="f">${t("price_apv")}<input type="number" id="pr_apv" inputmode="decimal" min="0" step="1" value="${c.approveOver || ""}" placeholder="0"></label><button class="btn acc full" data-act="pricesave">${t("save")}</button></div>
+  ${CATS.map(cat => `<details class="card" style="padding:10px 12px"><summary style="font-weight:800;cursor:pointer">${esc(t("cat_" + cat.id))} <small>(${cat.items.filter(i => pr[i.k] && pr[i.k].max).length}/${cat.items.length})</small></summary>${cat.items.map(it => `<div class="srow"><span>${esc(it.n[LANG])}</span><input type="number" data-pk="${it.k}" inputmode="decimal" min="0" step="0.01" placeholder="—" value="${pr[it.k] && pr[it.k].max ? pr[it.k].max : ""}"></div>`).join("")}</details>`).join("")}
+  <button class="btn acc full" data-act="pricesave">${t("save")}</button>`;
+}
+const payId = (c, m) => String(c).replace(/[^A-Za-z0-9؀-ۿ]+/g, "_") + "_" + m;
+function moCenters() { const st = new Set(); Object.values(S.mj || {}).forEach(j => j.center && st.add(j.center)); recs().forEach(r => r.src === "workshop" && r.workshop && st.add(r.workshop)); return [...st].sort(); }
+function moData() {
+  const m = S.mo.m || todayKey().slice(0, 7), cs = moCenters(), c = S.mo.c && cs.includes(S.mo.c) ? S.mo.c : (cs[0] || "");
+  const list = recs().filter(r => r.workshop === c && (r.date || "").slice(0, 7) === m), vis = visitsOf(list);
+  return { m, cs, c, list, vis, total: list.reduce((a, r) => a + (+r.cost || 0), 0), over: list.filter(r => r.over).length, pay: S.mp[payId(c, m)] };
+}
+function vMonth() {
+  const d = moData(), pay = d.pay;
+  return `<div class="card"><h2 style="display:flex;gap:7px;align-items:center">${svg("cash", 20)} ${t("mo_t")}</h2>
+  <div class="grid2"><label class="f">${t("mo_month")}<input type="month" id="mo_m" value="${d.m}"></label><label class="f">${t("mo_center")}<select id="mo_c">${d.cs.map(c => `<option ${c === d.c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>
+  ${d.cs.length ? "" : `<div class="empty">${t("mo_nocenter")}</div>`}
+  <div class="kpis"><div><small>${t("mo_visits")}</small><b>${d.vis.length}</b></div><div><small>${t("mo_total")}</small><b>${money(d.total)}</b></div><div><small>${t("mo_over")}</small><b style="color:${d.over ? "#b42318" : "inherit"}">${d.over}</b></div></div>
+  <div style="margin:10px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill ${pay && pay.paid ? "p-ok" : "p-warn"}">${pay && pay.paid ? "✓ " + t("mo_paid") + (pay.paidAt ? " · " + fmtDate(pay.paidAt) : "") : t("mo_unpaid")}</span>${S.canWrite && d.vis.length ? `<button class="btn sec sm" data-act="mopaid">${pay && pay.paid ? t("mo_undo") : t("mo_markpaid")}</button>` : ""}</div>
+  ${d.vis.length ? `<div class="row"><button class="btn" data-act="mopdf">${t("mo_pdf")}</button><button class="btn sec" data-act="moxlsx">${t("mo_xlsx")}</button></div>` : ""}</div>
+  ${d.vis.length ? d.vis.map(v => `<div class="card"><div class="top" style="display:flex;justify-content:space-between;align-items:center;gap:8px">${plateHtml(v.plate, "sm")}<b>${fmtDate(v.date)}</b></div>${v.invoiceNo ? `<div class="sub">${t("mo_inv")}: <b>${esc(v.invoiceNo)}</b></div>` : ""}${v.items.map(r => `<div class="srow"><span>${esc(svcName(r.type, r))}${r.over ? ` <span class="pill p-bad nodot">${t("over_l")} (${money(r.std)})</span>` : ""}</span><b>${money(r.cost || 0)}</b></div>`).join("")}<div style="text-align:end;font-weight:800;margin-top:6px">${money(v.items.reduce((a, r) => a + (+r.cost || 0), 0))} SAR</div></div>`).join("") : `<div class="card"><div class="empty">${t("mo_none")}</div></div>`}`;
+}
+const svcBi = r => r.type === "other" ? (r.title || "") : BYK[r.type] ? BYK[r.type].n.en + " / " + BYK[r.type].n.ar : String(r.type);
+async function ensureXlsx() { if (window.XLSX) return; await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("xlsx")); document.head.appendChild(sc); }); }
+async function moXlsx() {
+  const d = moData(); await ensureXlsx(); const wb = XLSX.utils.book_new();
+  const v = [["Date", "Plate", "Driver", "Invoice", "Services", "Amount (SAR)", "Over price"], ...d.vis.map(x => [x.date, x.plate, x.driver, x.invoiceNo, x.items.map(svcBi).join(" + "), r2(x.items.reduce((a, r) => a + (+r.cost || 0), 0)), x.items.some(r => r.over) ? "YES" : ""]), ["", "", "", "", "TOTAL", r2(d.total), ""]];
+  const sv = [["Date", "Plate", "Service", "Amount (SAR)", "Approved max", "Over price", "Invoice"], ...d.list.slice().sort((a, b) => (a.date || "").localeCompare(b.date || "")).map(r => [r.date, r.plate, svcBi(r), r2(r.cost), r.std || "", r.over ? "YES" : "", r.invoiceNo || ""])];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(v), "Visits"); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sv), "Services");
+  const buf = XLSX.write(wb, { type: "array", bookType: "xlsx" }); dlBlob(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), "ASB-" + d.c.replace(/\s+/g, "-") + "-" + d.m + ".xlsx");
+}
+async function moPdf() {
+  const d = moData(), logo = await loadImg("../logo.png"), pages = []; let c, x, y, no = 0;
+  const pad = n => String(n).padStart(2, "0"), now = new Date(), nowS = pad(now.getDate()) + "/" + pad(now.getMonth() + 1) + "/" + now.getFullYear();
+  const txt = (s0, px, py, o) => { o = o || {}; x.font = `${o.w || 400} ${o.s || 12}px ${SF}`; x.fillStyle = o.c || "#0f1c33"; x.textAlign = o.a || "left"; x.direction = o.r ? "rtl" : "ltr"; x.fillText(String(s0), px, py); };
+  const rr = (px, py, w, h, r, fill) => { x.beginPath(); x.roundRect(px, py, w, h, r); x.fillStyle = fill; x.fill(); };
+  const LIM = PH - 70;
+  const newPage = () => { c = document.createElement("canvas"); c.width = PW * KS; c.height = PH * KS; x = c.getContext("2d"); x.scale(KS, KS); x.fillStyle = "#fff"; x.fillRect(0, 0, PW, PH); pages.push(c); no++;
+    if (no === 1) { const g = x.createLinearGradient(0, 0, PW, 104); g.addColorStop(0, "#0f2a4d"); g.addColorStop(1, "#1d4f91"); x.fillStyle = g; x.fillRect(0, 0, PW, 104);
+      if (logo) { rr(30, 22, 60, 60, 14, "#fff"); x.drawImage(logo, 35, 27, 50, 50); }
+      txt("ASB LOGISTICS", 104, 46, { s: 22, w: 800, c: "#fff" }); txt("Service Center Monthly Statement · كشف شهري لمركز الخدمة", 104, 70, { s: 11, c: "rgba(255,255,255,.85)" }); txt(d.m, PW - 30, 52, { s: 24, w: 800, c: "#f6b72e", a: "right" }); y = 122; }
+    else { x.fillStyle = "#0f2a4d"; x.fillRect(0, 0, PW, 40); txt("ASB LOGISTICS · " + d.c + " · " + d.m, 30, 25, { s: 11, w: 700, c: "#fff" }); y = 58; } };
+  newPage();
+  [["CENTER · المركز", d.c], ["VISITS · الزيارات", String(d.vis.length)], ["TOTAL · الإجمالي", money(d.total) + " SAR"], ["OVER PRICE · أعلى من المعتمد", String(d.over)]].forEach((m, i) => { const bx = 30 + i * 187, bw = 173; rr(bx, y, bw, 46, 10, "#f2f6fc"); txt(m[0], bx + 11, y + 17, { s: 8.5, c: "#64748b", w: 600 }); txt(m[1], bx + 11, y + 36, { s: 13, w: 700 }); });
+  y += 60; const paid = d.pay && d.pay.paid;
+  rr(30, y, 200, 26, 13, paid ? "#e3f6ec" : "#fff3da"); txt(paid ? "PAID · مدفوع" + (d.pay.paidAt ? "  " + fmtDate(d.pay.paidAt) : "") : "UNPAID · غير مدفوع", 44, y + 18, { s: 11, w: 800, c: paid ? "#1a7f4b" : "#b45309" }); y += 44;
+  const head = () => { x.fillStyle = "#0f2a4d"; x.fillRect(30, y, PW - 60, 26); txt("DATE · PLATE · INVOICE", 36, y + 17, { s: 10, w: 700, c: "#fff" }); txt("AMOUNT (SAR)", PW - 36, y + 17, { s: 10, w: 700, c: "#fff", a: "right" }); y += 26; };
+  head();
+  for (const v of d.vis) {
+    const bh = 30 + v.items.length * 20 + 24; if (y + bh > LIM) { newPage(); head(); }
+    rr(30, y, PW - 60, 26, 8, "#eaf1fb"); txt(fmtDate(v.date) + "   ·   " + String(v.plate).replace(/\s+/g, " ") + (v.invoiceNo ? "   ·   Inv " + v.invoiceNo : ""), 36, y + 17, { s: 11.5, w: 800, c: "#0f2a4d" }); y += 26;
+    for (const r of v.items) { y += 20; const nm = svcBi(r); txt(nm.length > 78 ? nm.slice(0, 77) + "…" : nm, 40, y - 5, { s: 11, c: r.over ? "#b42318" : "#0f1c33" }); txt(money(r.cost || 0) + (r.over ? "  ⚠ max " + money(r.std) : ""), PW - 36, y - 5, { s: 11, w: 600, a: "right", c: r.over ? "#b42318" : "#0f1c33" }); x.strokeStyle = "#e8edf4"; x.beginPath(); x.moveTo(36, y); x.lineTo(PW - 36, y); x.stroke(); }
+    txt("Visit total: " + money(v.items.reduce((a, r) => a + (+r.cost || 0), 0)) + " SAR", PW - 36, y + 17, { s: 11, w: 700, a: "right" }); y += 28;
+  }
+  if (y + 60 > LIM) newPage();
+  const g2 = x.createLinearGradient(PW - 300, y, PW - 30, y + 42); g2.addColorStop(0, "#f6b72e"); g2.addColorStop(1, "#ec9a0b"); rr(PW - 300, y, 270, 42, 12, g2); txt("TOTAL · الإجمالي", PW - 284, y + 26, { s: 13, w: 800, c: "#2b1d00" }); txt(money(d.total) + " SAR", PW - 46, y + 27, { s: 16, w: 800, c: "#2b1d00", a: "right" });
+  pages.forEach((pc, i) => { const cx = pc.getContext("2d"); cx.setTransform(KS, 0, 0, KS, 0, 0); cx.font = `400 9.5px ${SF}`; cx.fillStyle = "#94a3b8"; cx.direction = "ltr"; cx.textAlign = "left"; cx.fillText("ASB Maintenance · generated " + nowS, 30, PH - 22); cx.textAlign = "right"; cx.fillText("Page " + (i + 1) + " / " + pages.length, PW - 30, PH - 22); });
+  dlBlob(pdfFromPages(pages), "ASB-" + d.c.replace(/\s+/g, "-") + "-" + d.m + ".pdf");
+}
+document.addEventListener("change", e => { const id = e.target.id; if (id === "mo_m") { S.mo.m = e.target.value; render(); } else if (id === "mo_c") { S.mo.c = e.target.value; render(); } });
+document.addEventListener("submit", async e => {
+  if (e.target.id === "qtf") {
+    e.preventDefault(); const f = e.target, fd = new FormData(f), btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+    try {
+      const items = S.sel.map((s0, i) => ({ k: s0.k, title: s0.title, cost: r2(fd.get("c_" + i)) }));
+      const { error } = await sb.rpc("ws_job_quote", { p: { job: S.job.id, items, note: String(fd.get("note") || "").trim() } }); if (error) throw error;
+      await refreshJobs(); closeSheet(); render(); toast(t("quote_sent"));
+    } catch (er) { $("#qerr").textContent = t("save_fail") + ": " + (er.message || er); btn.disabled = false; }
+  } else if (e.target.id === "qrf") {
+    e.preventDefault(); const f = e.target, fd = new FormData(f);
+    try { await decideQuote(f.dataset.id, "rejected", String(fd.get("reason") || "").trim()); closeSheet(); render(); toast(t("est_done")); } catch (er) { toast(t("save_fail") + ": " + (er.message || er)); }
+  }
+});
 function newRecord() {
   if (!S.sel.length) return;
   const v = S.veh[S.cur], km0 = lastKm(S.cur), one = S.sel.length === 1, df = one && DEF[S.sel[0].k];
   sheet(`<h2 style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${svg("wrench", 20)} ${S.ws ? t("finish_btn") : t("new_rec")} ${plateHtml(v.plate, "sm")}</h2>
-  <form id="rf"><div class="card" style="padding:8px 12px">${S.sel.map((s, i) => `<div class="srow"><span>${svcIc(s.k, 18)}<span>${esc(svcName(s.k, s))}</span></span><input type="number" name="c_${i}" inputmode="decimal" min="0" step="0.01" placeholder="${esc(t("cost_ph"))} SAR"></div>`).join("")}<div class="kv" style="margin-top:6px">${t("cost_note")}</div></div>
+  <form id="rf"><div class="card" style="padding:8px 12px">${S.sel.map((s, i) => `<div class="srow"><span>${svcIc(s.k, 18)}<span>${esc(svcName(s.k, s))}${stdMax(s.k) ? `<small class="kv" style="display:block">${t("over_to")} ${money(stdMax(s.k))}</small>` : ""}</span></span><input type="number" name="c_${i}" inputmode="decimal" min="0" step="0.01" placeholder="${esc(t("cost_ph"))} SAR" value="${(S.ws && S.job && S.job.quote && S.job.quote.status === "approved" ? ((S.job.quote.items || []).find(x => x.k === s.k && (s.k !== "other" || x.title === s.title)) || {}).cost : "") ?? ""}"></div>`).join("")}<div class="kv" style="margin-top:6px">${t("cost_note")}</div></div><div id="ovw" class="err" style="color:#b45309"></div>
   <div class="grid2"><label class="f">${t("date")}<input type="date" name="date" value="${todayKey()}" required></label>
   <label class="f">${t("km")}<input type="number" name="km" inputmode="numeric" min="0" value="${S.ws && S.job && S.job.kmIn ? S.job.kmIn : ""}" placeholder="${km0 ? t("km_last") + " " + km0 : ""}"></label></div>
   ${S.ws ? "" : `<label class="f">${t("workshop")}<input name="workshop"></label>`}
-  <label class="f">${t("plate_img")}${S.ws ? " *" : ""}<input type="file" name="plateImg" accept="image/*" ${S.ws ? "required" : ""}></label>
+  <label class="f">${t("plate_img")}${S.ws ? " *" : ""}<input type="file" name="plateImg" accept="image/*" ${S.ws ? "required capture=environment" : ""}></label>
   ${S.sel.some(x => x.k === "m01") ? `<div class="card oilbox"><h3 style="margin:0 0 8px">${svg("wrench", 18)} ${t("oil_next_t")}</h3>
-    <label class="f">${t("odo_img")}${S.ws ? " *" : ""}<input type="file" name="odoImg" accept="image/*" ${S.ws ? "required" : ""}></label>
+    <label class="f">${t("odo_img")}${S.ws ? " *" : ""}<input type="file" name="odoImg" accept="image/*" ${S.ws ? "required capture=environment" : ""}></label>
     <div class="oilopts"><label class="oo"><input type="radio" name="oil" value="5000"><span>5,000 ${t("kmu")}</span></label><label class="oo"><input type="radio" name="oil" value="10000"><span>10,000 ${t("kmu")}</span></label></div>
     <div id="oilnext" class="oilnext">${t("oil_next_l")}: —</div></div>` : ""}
   <label class="f">${t("invoice_no")}<input name="invoiceNo" maxlength="60"></label>
@@ -781,7 +918,7 @@ document.addEventListener("submit", async e => {
       }
     }
     S.sel = []; closeSheet(); S.page = "dash"; render(); window.scrollTo(0, 0); toast(t("saved"));
-  } catch (err) { console.warn(err); $("#rerr").textContent = t("save_fail") + ": " + (err.message || err); btn.disabled = false; btn.textContent = t("save"); }
+  } catch (err) { console.warn(err); $("#rerr").textContent = /estimate approval required/.test(String(err.message || err)) ? t("need_est") : t("save_fail") + ": " + (err.message || err); btn.disabled = false; btn.textContent = t("save"); }
 });
 
 document.addEventListener("submit", async e => {
@@ -803,7 +940,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prot
 const loadImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 function visitsOf(list) {
   const m = new Map();
-  list.forEach(r => { const key = [r.date || "", r.workshop || "", r.invoiceNo || "", (r.drv && r.drv.name) || "", r.by || ""].join("|"); if (!m.has(key)) m.set(key, { complaint: r.complaint || "", date: r.date || "", workshop: r.workshop || "", invoiceNo: r.invoiceNo || "", driver: (r.drv && r.drv.name) || "", km: 0, items: [] }); const v = m.get(key); v.km = Math.max(v.km, +r.km || 0); v.items.push(r); });
+  list.forEach(r => { const key = [r.date || "", r.plate || "", r.workshop || "", r.invoiceNo || "", (r.drv && r.drv.name) || "", r.by || ""].join("|"); if (!m.has(key)) m.set(key, { plate: r.plate || "", complaint: r.complaint || "", date: r.date || "", workshop: r.workshop || "", invoiceNo: r.invoiceNo || "", driver: (r.drv && r.drv.name) || "", km: 0, items: [] }); const v = m.get(key); v.km = Math.max(v.km, +r.km || 0); v.items.push(r); });
   return [...m.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 async function renderStatement(v, list, opt) {
@@ -1035,6 +1172,16 @@ document.addEventListener("click", async e => {
   else if (a === "rm") { const i = selIdx(b.dataset.id); if (i >= 0) S.sel.splice(i, 1); render(); }
   else if (a === "addo") { const inp = $("#oth"), v = (inp?.value || "").trim(); if (!v) { inp?.focus(); return; } S.sel.push({ id: "o" + uid(), k: "other", title: v }); render(); toast(t("add") + ": " + v); }
   else if (a === "cont") newRecord();
+  else if (a === "quote") quoteSheet();
+  else if (a === "qok") { try { await decideQuote(b.dataset.id, "approved", ""); render(); toast(t("est_done")); } catch (er) { toast(t("save_fail") + ": " + (er.message || er)); } }
+  else if (a === "qno") sheet(`<h2>${t("reject")}</h2><form id="qrf" data-id="${esc(b.dataset.id)}"><label class="f">${t("rej_reason")}<textarea name="reason" rows="3"></textarea></label><div class="row"><button type="button" class="btn sec" data-act="closesheet">${t("cancel")}</button><button class="btn bad" type="submit">${t("reject")}</button></div></form>`);
+  else if (a === "pricesave") {
+    try { const prices = {}; document.querySelectorAll("[data-pk]").forEach(i => { const v = r2(i.value); if (v > 0) prices[i.dataset.pk] = { max: v }; }); const data = { prices, approveOver: r2(($("#pr_apv") || {}).value), updatedAt: Date.now(), by: S.email };
+      await saveDoc("mcfg", "main", data); S.cfg = data; toast(t("saved")); } catch (er) { toast(t("save_fail") + ": " + (er.message || er)); }
+  }
+  else if (a === "mopaid") { try { const d = moData(), cur = d.pay && d.pay.paid, id = payId(d.c, d.m), n = { center: d.c, m: d.m, paid: !cur, paidAt: cur ? "" : todayKey(), amount: r2(d.total), by: S.email }; await saveDoc("mpay", id, n); S.mp[id] = n; render(); } catch (er) { toast(t("save_fail") + ": " + (er.message || er)); } }
+  else if (a === "mopdf") { try { await moPdf(); } catch (er) { toast(t("save_fail") + ": " + (er.message || er)); } }
+  else if (a === "moxlsx") { try { await moXlsx(); } catch (er) { toast(t("save_fail") + ": " + (er.message || er)); } }
   else if (a === "stmt") stmtSheet();
   else if (a === "dlpdf" && STM) dlBlob(pdfFromPages(STM.pages), STM.stNo + ".pdf");
   else if (a === "dlimg" && STM) { for (let i = 0; i < STM.pages.length; i++) { const bl = await canvasBlob(STM.pages[i], "image/png"); dlBlob(bl, STM.stNo + (STM.pages.length > 1 ? "-p" + (i + 1) : "") + ".png"); await new Promise(r => setTimeout(r, 600)); } }
