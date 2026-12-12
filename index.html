@@ -528,6 +528,20 @@ dialog{border-radius:16px;box-shadow:0 20px 60px rgba(20,24,50,.25)}
 .topbar .tb-date{display:none}
 @media (min-width:1180px){.topbar .tb-date{display:block}}
 /* grouped KPI cards */
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-bottom:18px}
+.ov-card{display:block;color:inherit;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 2px 10px rgba(20,24,50,.06);transition:transform .12s,box-shadow .12s}
+.ov-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,24,50,.10)}
+.ov-top{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.ov-ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:var(--brand);color:var(--brand-ink);flex:none}
+.ov-top h3{margin:0;font:600 14px var(--f-body);opacity:.75}
+.ov-big{font:700 38px/1.1 var(--f-display,var(--f-body))}
+.ov-big small{font:500 13px var(--f-body);opacity:.6;margin-inline-start:8px}
+.ov-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--line);gap:2px}
+.ov-bar i{display:block;min-width:6px}
+.ov-sts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.ov-st{text-align:center;background:var(--bg,rgba(0,0,0,.03));border-radius:12px;padding:10px 4px}
+.ov-st b{display:block;font:700 24px/1.2 var(--f-display,var(--f-body))}
+.ov-st span{font-size:12px;opacity:.75}
 .kgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;margin-bottom:18px}
 .kgrp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px 18px;box-shadow:0 1px 2px rgba(20,24,50,.03)}
 .kgrp h3{margin:0 0 12px;font:600 15px var(--f-body)}
@@ -1312,6 +1326,20 @@ function vDashboard(){
   const net = netByEmp(m), salaries = r2(Object.values(net).reduce((a,b)=>a+(+b||0),0));
   const invTotal = r2(Object.values(state.invoice[m]?.rows || {}).reduce((a,r)=>a+(+r.total||0),0) + Object.values(state.invoice[m]?.extra || {}).reduce((a,r)=>a+(+r.total||0),0)), hasInv = invTotal > 0, profit = r2(invTotal - salaries);
   const onlineN = actE.filter(([id])=>isOnline(id)).length;
+  const ovE = Object.values(state.emp).filter(e => e.status !== "DELETED" && !e.isDemo), ovWork = ovE.filter(e => e.status === "ACTIVE" && e.isActive !== false).length,
+    ovNot = ovE.filter(e => e.status === "ACTIVE" && e.isActive === false).length, ovPend = ovE.filter(e => e.status === "PENDING").length, ovOth = Math.max(0, ovE.length - ovWork - ovNot - ovPend);
+  const ovV = Object.values(state.vehicles || {}), ovUse = ovV.filter(v => v.empId && state.emp[v.empId] && state.emp[v.empId].status !== "DELETED").length, ovFree = ovV.length - ovUse,
+    ovShop = ovV.filter(v => { const st = vStatus(v); return st === "service" || st === "repair"; }).length;
+  const ovBar = parts => { const tot = parts.reduce((a, x) => a + x[0], 0) || 1; return `<div class="ov-bar">${parts.filter(x => x[0] > 0).map(x => `<i style="width:${(x[0] / tot * 100).toFixed(1)}%;background:${x[1]}"></i>`).join("")}</div>`; };
+  const ovSt = (n, l, c) => `<div class="ov-st"><b style="color:${c}">${n}</b><span>${l}</span></div>`;
+  const overview = `<div class="ov-grid">
+    <a class="ov-card" href="#employees"><div class="ov-top"><span class="ov-ic">👥</span><div><h3>${t("ov_emp")}</h3><div class="ov-big">${ovE.length}<small>${t("ov_total")}</small></div></div></div>
+      ${ovBar([[ovWork, "#1F9D63"], [ovNot, "#98A2B3"], [ovPend, "#E8A317"], [ovOth, "#C9CED8"]])}
+      <div class="ov-sts">${ovSt(ovWork, t("ov_working"), "#1F9D63")}${ovSt(ovNot, t("ov_notwork"), "#667085")}${ovSt(ovPend, t("ov_pending"), "#B9830F")}</div></a>
+    <a class="ov-card" href="#vehicles"><div class="ov-top"><span class="ov-ic">🚗</span><div><h3>${t("ov_veh")}</h3><div class="ov-big">${ovV.length}<small>${t("ov_total")}</small></div></div></div>
+      ${ovBar([[ovUse, "#2F6FDE"], [ovFree, "#1F9D63"]])}
+      <div class="ov-sts">${ovSt(ovUse, t("ov_inuse"), "#2F6FDE")}${ovSt(ovFree, t("ov_free"), "#1F9D63")}${ovSt(ovShop, t("ov_shop"), "#B42318")}</div></a>
+  </div>`;
   const target = +state.rules.targetOrders || 450, hit = allRows.filter(r=>(+r.o||0) >= target).length;
   if (!RPT.loaded) loadReports(); const newRp = RPT.newN || 0;
   // work-experience snapshot from the latest order-details report
@@ -1361,6 +1389,7 @@ function vDashboard(){
   <div class="monthbar"><div class="mb-txt"><span class="sub">${t("mc_open")}</span><b>${esc(monthLabel(m))}</b><span class="sub">· ${cycleRange(m)}${state.curMonth ? "" : ` · <i>${t("mc_auto")}</i>`}</span></div>
     <button class="btn gold" data-act="month-close" data-needs-write>📦 ${t("mc_btn", { n: esc(monthLabel(nextMonthKey(m))) })}</button></div>
   ${dmPicker(m)}
+  ${overview}
   <div class="kgroups">
     <section class="kgrp"><h3>${t("nav_employees")}</h3><div class="kbox">
       <a class="km" href="#employees"><span>${t("activeEmp")}</span><b>${active}</b><small>${onlineN} ${t("dash_online_s")} · ${pend} ${t("pending")}</small></a>
@@ -6689,6 +6718,10 @@ async function boot(){
   setTimeout(() => { if (data.session && !state.ready) { let n = 0; try { n = +sessionStorage.getItem("asb-wd") || 0; sessionStorage.setItem("asb-wd", n + 1); } catch {} if (n < 2) location.reload(); } else { try { sessionStorage.removeItem("asb-wd"); } catch {} } }, 12000);
 }
 boot();
+
+Object.assign(I18N.en, { ov_emp:"Employees", ov_total:"total", ov_working:"Working", ov_notwork:"Not working", ov_pending:"Pending", ov_veh:"Vehicles", ov_inuse:"In use", ov_free:"Free", ov_shop:"In workshop" });
+Object.assign(I18N.bn, { ov_emp:"কর্মী", ov_total:"মোট", ov_working:"কাজ করছে", ov_notwork:"কাজ করছে না", ov_pending:"অপেক্ষায়", ov_veh:"গাড়ি", ov_inuse:"ব্যবহার হচ্ছে", ov_free:"ফাঁকা", ov_shop:"মেরামতে" });
+Object.assign(I18N.ar, { ov_emp:"الموظفون", ov_total:"الإجمالي", ov_working:"يعمل", ov_notwork:"لا يعمل", ov_pending:"قيد الانتظار", ov_veh:"المركبات", ov_inuse:"قيد الاستخدام", ov_free:"متاحة", ov_shop:"في الورشة" });
 </script>
 
 </body></html>
