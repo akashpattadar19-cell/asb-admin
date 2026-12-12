@@ -74,11 +74,40 @@ label.f{display:block;margin:0 0 10px;font-size:12px;color:var(--mut);font-weigh
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:80;display:grid;place-items:center}.lb img{max-width:96vw;max-height:92vh}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1a2540;color:#fff;padding:9px 16px;border-radius:22px;font-size:13px;z-index:90;opacity:0;transition:.25s;pointer-events:none}
 #toast.on{opacity:1}
+#back{border:0;background:rgba(255,255,255,.16);color:#fff;width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
+[dir=rtl] #back svg{transform:scaleX(-1)}
+svg.ic{display:block;flex:none}.empty i svg{margin:0 auto}
+.kvi{display:flex;align-items:center;gap:5px;margin-top:2px}.rt{display:inline-flex;align-items:center;gap:7px;min-width:0}
+.dcard{border-radius:20px;background:linear-gradient(180deg,#fff,#f6f9fe)}
+.hint{font-size:12px;color:var(--mut);margin:-4px 0 12px}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{position:relative;border:1px solid var(--line);background:#fff;border-radius:18px;padding:14px 12px 12px;text-align:start;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 8px rgba(15,28,51,.06);transition:transform .08s;min-height:140px}
+.cat:active{transform:scale(.97)}
+.cat .ci,.dhead .ci{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;color:#fff;flex:none;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 6px 14px -5px var(--c1)}
+.cat b{font-size:13px;line-height:1.35;font-weight:700}.cat small{color:var(--mut);font-size:11px;margin-top:auto}
+.cat .bd{position:absolute;top:10px;inset-inline-end:10px;background:var(--acc);color:#2b1d00;border-radius:12px;min-width:22px;height:22px;display:grid;place-items:center;font:800 12px inherit;font-family:inherit;padding:0 6px}
+.cat.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center}
+.short{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 11.5px inherit;font-family:inherit;color:var(--ink);cursor:pointer}
+.sc i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#eaf1fb;color:var(--pri2)}
+.dhead{display:flex;gap:12px;align-items:center}.dhead h2{margin:0 0 4px;font-size:15px;line-height:1.35}
+.svc{display:flex;gap:11px;align-items:center;width:100%;text-align:start;border:0;border-top:1px solid var(--line);background:none;padding:12px 2px;font:inherit;color:var(--ink);cursor:pointer;line-height:1.4}
+.svc:first-child{border-top:0}
+.svc .cb{width:22px;height:22px;border-radius:7px;border:2px solid #b9c6d8;display:grid;place-items:center;flex:none;color:#fff}
+.svc.on .cb{background:var(--c1,var(--pri2));border-color:var(--c1,var(--pri2))}.svc.on{font-weight:700}
+.schips{display:flex;flex-wrap:wrap;gap:6px}
+.sch{display:inline-flex;align-items:center;gap:6px;background:#eaf1fb;color:var(--pri);border:0;border-radius:18px;padding:6px 10px;font:600 12px inherit;font-family:inherit;cursor:pointer;text-align:start}
+.selbar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;z-index:30}
+.selbar .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;padding:13px}
+.srow{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px dashed var(--line)}.srow:first-child{border-top:0}
+.srow>span{flex:1;min-width:0;display:flex;gap:7px;align-items:center;font-weight:600;font-size:13px;line-height:1.35}
+.srow input{width:112px;flex:none}
+.scanbtn svg{margin:0}
 </style></head><body>
-<header><img src="../icon.png" alt=""><div><b>ASB Maintenance</b><small id="who"></small></div><div class="sp"></div>
+<header><button id="back" class="hide" data-act="back" aria-label="Back"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><img src="../icon.png" alt=""><div><b>ASB Maintenance</b><small id="who"></small></div><div class="sp"></div>
 <div class="lang" id="lang"><button data-lang="bn">বাং</button><button data-lang="en">EN</button><button data-lang="ar">عربي</button></div></header>
 <main id="app"><div class="empty"><i>⏳</i></div></main>
-<nav class="tabs hide" id="tabs"></nav>
+<div class="selbar hide" id="selbar"></div>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -149,9 +178,122 @@ const JOBS = {
   filter: { ic: "🌀", c: "#e2f6f8", km: 15000, days: 180, fields: [{ k: "ft", l: "f_ft", t: "sel", o: ["o_engine", "o_cabin", "o_bothf"] }] }
 };
 const jn = k => t("j_" + k);
+Object.assign(L.bn, { cat_m:"মেকানিক্যাল ও নিয়মিত রক্ষণাবেক্ষণ", cat_b:"বডি, রং ও বাইরের কাজ", cat_s:"সাসপেনশন, ক্লাচ ও ট্রান্সমিশন", cat_e:"ইলেকট্রিক্যাল, এসি ও লাইটিং", cat_o:"অন্যান্য কাজ (নিজে লিখুন)", n_svc:"টি সার্ভিস", other_ph:"কাজ বা মেরামতের নাম লিখুন", other_tag:"অন্য কাজ", add:"যোগ করুন", selected:"বাছাই করা কাজ", cont:"এগিয়ে যান", cost_note:"মূল্য সার্ভিস সেন্টার নিজে বসাবে (ঐচ্ছিক)", tap_hint:"যে কাজগুলো হয়েছে সেগুলো ট্যাপ করে বেছে নিন", svc_title:"সার্ভিস সমূহ", back:"পিছনে", all_work:"সব কাজ", cost_ph:"মূল্য" });
+Object.assign(L.en, { cat_m:"Mechanical & periodic maintenance", cat_b:"Body, paint & exterior", cat_s:"Suspension, clutch & transmission", cat_e:"Electrical, AC & lighting", cat_o:"Other work (write manually)", n_svc:"services", other_ph:"Write the work / repair name", other_tag:"Other work", add:"Add", selected:"Selected work", cont:"Continue", cost_note:"The service center enters the price (optional)", tap_hint:"Tap the work that was done", svc_title:"Services", back:"Back", all_work:"All work", cost_ph:"Price" });
+Object.assign(L.ar, { cat_m:"خدمات الميكانيكا والصيانة الدورية", cat_b:"السمكرة والدهان وأعمال الهيكل الخارجي", cat_s:"نظام التعليق والعفشة ونقل الحركة", cat_e:"الكهرباء والتكييف والإنارة", cat_o:"أعمال أخرى (اكتب يدويًا)", n_svc:"خدمة", other_ph:"اكتب اسم العمل / الإصلاح", other_tag:"عمل آخر", add:"إضافة", selected:"الأعمال المختارة", cont:"متابعة", cost_note:"يُدخل مركز الخدمة السعر (اختياري)", tap_hint:"اضغط على الأعمال التي تم تنفيذها", svc_title:"الخدمات", back:"رجوع", all_work:"كل الأعمال", cost_ph:"السعر" });
+
+/* ───────── icons (inline SVG, stroke style) ───────── */
+const gearPath = (() => { const pts = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, d = r => [(r[1] * Math.cos(a + r[0] * Math.PI / 180) + 12).toFixed(2), (r[1] * Math.sin(a + r[0] * Math.PI / 180) + 12).toFixed(2)].join(","); pts.push(d([-17, 7.6]), d([-10, 10]), d([10, 10]), d([17, 7.6])); } return "M" + pts.join("L") + "Z"; })();
+const IC = {
+  wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  car: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  gear: '<path d="' + gearPath + '"/><circle cx="12" cy="12" r="3"/>',
+  zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+  pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+  id: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.5-1.5 1.5-2 3-2s2.5.5 3 2M14 10h5M14 14h3"/>',
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  swap: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  back: '<path d="m15 18-6-6 6-6"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  note: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  shop: '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/>'
+};
+const svg = (n, s) => `<svg class="ic" width="${s || 20}" height="${s || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ""}</svg>`;
+
+/* ───────── service catalog (from the service-center price lists; prices are NOT included) ───────── */
+const CATS = [
+  { id: "m", ic: "wrench", c1: "#2b6cb8", c2: "#0f2a4d", raw: [
+    ["تغيير زيت المحرك مع الفلتر", "Engine oil change (with filter)", "ইঞ্জিন অয়েল পরিবর্তন (ফিল্টারসহ)"],
+    ["تغيير زيت الجير مع الفلتر", "Gearbox oil change (with filter)", "গিয়ার অয়েল পরিবর্তন (ফিল্টারসহ)"],
+    ["تغيير فلتر هواء المحرك", "Engine air filter change", "ইঞ্জিন এয়ার ফিল্টার পরিবর্তন"],
+    ["تغيير فلتر المكيف", "AC (cabin) filter change", "এসি (কেবিন) ফিল্টার পরিবর্তন"],
+    ["تغيير فلتر البنزين", "Fuel filter change", "ফুয়েল (পেট্রোল) ফিল্টার পরিবর্তন"],
+    ["تغيير فحمات أمامية مع الخرط", "Front brake pads change (with disc skim)", "সামনের ব্রেক প্যাড পরিবর্তন (ডিস্ক লেদসহ)"],
+    ["تغيير فحمات خلفية مع الخرط", "Rear brake pads change (with disc skim)", "পিছনের ব্রেক প্যাড পরিবর্তন (ডিস্ক লেদসহ)"],
+    ["تغيير البواجي", "Spark plugs change", "স্পার্ক প্লাগ পরিবর্তন"],
+    ["تغيير سير المحرك", "Engine belt change", "ইঞ্জিন বেল্ট পরিবর্তন"],
+    ["تغيير سائل تبريد المحرك", "Engine coolant change", "ইঞ্জিন কুল্যান্ট পরিবর্তন"],
+    ["تغيير لي تبريد المحرك", "Engine cooling hose change", "ইঞ্জিন কুলিং হোস পরিবর্তন"],
+    ["تغيير زيت الفرامل", "Brake fluid change", "ব্রেক ফ্লুইড পরিবর্তন"],
+    ["تغيير صوفة صدر المحرك", "Engine front seal change", "ইঞ্জিনের সামনের সিল পরিবর্তন"],
+    ["تغيير صوفة المحرك الخلفية", "Engine rear seal change", "ইঞ্জিনের পিছনের সিল পরিবর্তন"],
+    ["تغيير بلف حرارة المحرك", "Engine thermostat change", "ইঞ্জিন থার্মোস্ট্যাট পরিবর্তন"],
+    ["تغيير قربة ماء راديتر أو مساحات", "Radiator or wiper water tank change", "রেডিয়েটর বা ওয়াইপারের পানির ট্যাংক পরিবর্তন"],
+    ["تغيير راديتر المحرك", "Engine radiator change", "ইঞ্জিন রেডিয়েটর পরিবর্তন"],
+    ["تغيير طرمبة ماء المحرك (داخلية)", "Engine water pump change (internal)", "ইঞ্জিন ওয়াটার পাম্প পরিবর্তন (ইন্টারনাল)"],
+    ["تغيير طرمبة البنزين", "Fuel pump change", "ফুয়েল পাম্প পরিবর্তন"],
+    ["تغيير مراوح تبريد المحرك", "Engine cooling fans change", "ইঞ্জিন কুলিং ফ্যান পরিবর্তন"],
+    ["تغيير كويلات", "Ignition coils change", "ইগনিশন কয়েল পরিবর্তন"],
+    ["تغيير طرمبة الدريكسون", "Power steering pump change", "পাওয়ার স্টিয়ারিং পাম্প পরিবর্তন"],
+    ["تغيير سير البوري", "Pulley belt change", "পুলি বেল্ট পরিবর্তন"] ] },
+  { id: "b", ic: "car", c1: "#e8782a", c2: "#b8480f", raw: [
+    ["رش وتعديل رفرف", "Fender paint & repair", "ফেন্ডার রং ও মেরামত"],
+    ["رش وتعديل باب", "Door paint & repair", "দরজার রং ও মেরামত"],
+    ["رش وتعديل غطاء المحرك (الكبوت) أو السقف أو الشنطة", "Hood, roof or trunk paint & repair", "বনেট, ছাদ বা ডিকির রং ও মেরামত"],
+    ["تعديل شاص", "Chassis repair", "চেসিস মেরামত (সোজা করা)"],
+    ["تغيير بطانة رفرف أو ماكينة", "Fender or engine liner change", "ফেন্ডার বা ইঞ্জিন লাইনার পরিবর্তন"],
+    ["تغيير صدام أمامي أو خلفي مع الرش", "Front or rear bumper change (with paint)", "সামনের বা পিছনের বাম্পার পরিবর্তন (রংসহ)"],
+    ["تغيير باب أو شنطة أو كبوت مع الرش", "Door, trunk or hood change (with paint)", "দরজা, ডিকি বা বনেট পরিবর্তন (রংসহ)"],
+    ["تغيير شبك أمامي", "Front grille change", "সামনের গ্রিল পরিবর্তন"],
+    ["تغيير قفل باب جانبي", "Side door lock change", "পাশের দরজার লক পরিবর্তন"],
+    ["تغيير قفل الشنطة", "Trunk lock change", "ডিকির লক পরিবর্তন"],
+    ["تركيب شمعة أمامية أو فانوس خلفي", "Headlight or tail light install", "সামনের হেডলাইট বা পিছনের টেইল লাইট লাগানো"] ] },
+  { id: "s", ic: "gear", c1: "#14a38f", c2: "#0a6659", raw: [
+    ["تغيير مساعد أمامي", "Front shock absorber change", "সামনের শক অ্যাবজরবার পরিবর্তন"],
+    ["تغيير مساعد خلفي", "Rear shock absorber change", "পিছনের শক অ্যাবজরবার পরিবর্তন"],
+    ["تغيير مساعد كبوت", "Hood strut change", "বনেটের গ্যাস স্ট্রাট পরিবর্তন"],
+    ["تغيير مساعد شنطة", "Trunk strut change", "ডিকির গ্যাস স্ট্রাট পরিবর্তন"],
+    ["تغيير كرسي مساعد", "Shock mount change", "শক মাউন্ট (কুশন) পরিবর্তন"],
+    ["تغيير مقص أمامي", "Front control arm change", "সামনের কন্ট্রোল আর্ম পরিবর্তন"],
+    ["تغيير مقص خلفي", "Rear control arm change", "পিছনের কন্ট্রোল আর্ম পরিবর্তন"],
+    ["تغيير عكس أمامي", "Front steering knuckle change", "সামনের নাকল (আকস) পরিবর্তন"],
+    ["تغيير عكس خلفي", "Rear steering knuckle change", "পিছনের নাকল (আকস) পরিবর্তন"],
+    ["تغيير جلب أو عمود توازن", "Bushings or sway bar change", "বুশ বা স্টেবিলাইজার বার পরিবর্তন"],
+    ["تغيير مسمار عمود توازن", "Sway bar link change", "স্টেবিলাইজার বার লিংক পরিবর্তন"],
+    ["تغيير هوب أمامي أو خلفي", "Front or rear wheel hub change", "সামনের বা পিছনের হাব পরিবর্তন"],
+    ["تغيير رمان بلي كفر", "Wheel bearing change", "হুইল বেয়ারিং পরিবর্তন"],
+    ["تغيير كرسي المحرك", "Engine mount change", "ইঞ্জিন মাউন্ট পরিবর্তন"],
+    ["تغيير كلتش صغير", "Clutch change (small car)", "ক্লাচ পরিবর্তন (ছোট গাড়ি)"],
+    ["تغيير كلتش دفع رباعي (4×4)", "Clutch change (4×4)", "ক্লাচ পরিবর্তন (৪×৪ গাড়ি)"],
+    ["تغيير كرسي الجير", "Gearbox mount change", "গিয়ারবক্স মাউন্ট পরিবর্তন"] ] },
+  { id: "e", ic: "zap", c1: "#7c5ce0", c2: "#4527a0", raw: [
+    ["تغيير بطارية", "Battery change", "ব্যাটারি পরিবর্তন"],
+    ["تغيير الدينامو", "Alternator change", "অল্টারনেটর (ডায়নামো) পরিবর্তন"],
+    ["تغيير لي المكيف", "AC hose change", "এসি হোস পরিবর্তন"],
+    ["تغيير كمبروسر المكيف", "AC compressor change", "এসি কম্প্রেসার পরিবর্তন"],
+    ["شحن فريون", "Freon (refrigerant) recharge", "ফ্রিয়ন গ্যাস রিচার্জ"],
+    ["تغيير ثلاجة المكيف", "AC condenser change", "এসি কন্ডেন্সার পরিবর্তন"],
+    ["تغيير بلف كمبروسر المكيف", "AC compressor valve change", "এসি কম্প্রেসার ভালভ পরিবর্তন"],
+    ["تغيير بوري", "Horn change", "হর্ন পরিবর্তন"],
+    ["تغيير شريحة البوري", "Horn contact strip change", "হর্নের কন্ট্যাক্ট স্ট্রিপ পরিবর্তন"],
+    ["تغيير راديتر مكيف", "AC radiator change", "এসি রেডিয়েটর পরিবর্তন"],
+    ["تغيير سير مكيف", "AC belt change", "এসি বেল্ট পরিবর্তন"],
+    ["تغيير شمعة أمامية", "Front headlight change", "সামনের হেডলাইট পরিবর্তন"],
+    ["تغيير إسطب خلفي", "Rear stop light change", "পিছনের ব্রেক (স্টপ) লাইট পরিবর্তন"],
+    ["تغيير لمبة شمعة", "Headlight bulb change", "হেডলাইটের বাল্ব পরিবর্তন"],
+    ["تغيير لمبة إشارة", "Signal bulb change", "সিগন্যাল বাল্ব পরিবর্তন"],
+    ["تغيير مراية جانبية", "Side mirror change", "সাইড মিরর পরিবর্তন"],
+    ["تغيير كشاف (مصباح) ضباب", "Fog lamp change", "ফগ ল্যাম্প পরিবর্তন"] ] }
+];
+const CAT = {}, BYK = {};
+CATS.forEach(c => { CAT[c.id] = c; c.items = c.raw.map(([ar, en, bn], i) => { const it = { k: c.id + String(i + 1).padStart(2, "0"), cat: c.id, n: { ar, en, bn } }; BYK[it.k] = it; return it; }); });
+/* default next-service interval [km, days] for common jobs (reminder only; can be changed when saving) */
+const DEF = { m01: [5000, 90], m02: [40000, 730], m03: [15000, 180], m04: [15000, 180], m05: [30000, 365], m06: [30000, 365], m07: [30000, 365], m08: [40000, 730], m10: [40000, 730], m12: [40000, 730], e01: [0, 730] };
+const svcName = (k, r) => k === "other" ? ((r && r.title) || t("other_tag")) : BYK[k] ? BYK[k].n[LANG] : (k in JOBS) ? jn(k) : String(k);
+const svcIc = (k, s) => svg(k === "other" ? "pencil" : BYK[k] ? CAT[BYK[k].cat].ic : "wrench", s);
+const keyName = k => k.startsWith("other:") ? (k.slice(6) || t("other_tag")) : svcName(k);
 
 /* ───────── state ───────── */
-const S = { role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, month: "", q: "", series: "", urls: {}, email: "" };
+const S = { role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, cat: "", sel: [], month: "", q: "", series: "", urls: {}, email: "" };
 const ready = () => !!S.role;
 function toast(m) { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2400); }
 
@@ -201,92 +343,97 @@ const fmtDate = d => d ? d.split("-").reverse().join("/") : "";
 const seriesOf = v => platePart(v.plate).l;
 
 /* ───────── views ───────── */
-function drvCard(v) {
+function drvCard(v, compact) {
   const d = drvOf(v);
-  return `<div class="card"><div class="drv">
-    ${d?.photoUrl ? `<img src="${esc(d.photoUrl)}" alt="">` : `<div class="ph">👤</div>`}
+  return `<div class="card dcard"><div class="drv">
+    ${d?.photoUrl ? `<img src="${esc(d.photoUrl)}" alt="">` : `<div class="ph">${svg("user", 34)}</div>`}
     <div style="min-width:0">${plateHtml(v.plate, "lg")}
       ${d ? `<div class="nm" style="margin-top:7px">${esc(d.fullName)}</div>
-      <div class="kv">🪪 ${t("iqama")}: <b>${esc(d.residentId || "—")}</b></div>
-      <div class="kv">📞 ${t("mobile")}: <b>${d.mobile ? `<a href="tel:${esc(d.mobile)}" style="color:inherit">${esc(d.mobile)}</a>` : "—"}</b></div>`
+      <div class="kv kvi">${svg("id", 14)} ${t("iqama")}: <b>${esc(d.residentId || "—")}</b></div>
+      <div class="kv kvi">${svg("phone", 14)} ${t("mobile")}: <b>${d.mobile ? `<a href="tel:${esc(d.mobile)}" style="color:inherit">${esc(d.mobile)}</a>` : "—"}</b></div>`
         : `<div class="kv" style="margin-top:7px">${t("no_driver")}</div>`}
       <div class="kv">${esc(v.type || "")} ${esc(v.model || "")}</div></div></div>
-    <div class="row" style="margin-top:12px"><button class="btn sec sm" data-act="pick">🔄 ${t("other_car")}</button><button class="btn sec sm" data-act="go" data-p="hist">📜 ${t("history")}</button></div></div>`;
+    ${compact ? "" : `<div style="margin-top:12px"><button class="btn sec sm" data-act="pick">${svg("swap", 15)} ${t("other_car")}</button></div>`}</div>`;
 }
 function filtered() {
   const q = S.q.trim().toUpperCase().replace(/\s+/g, ""), qn = S.q.trim().toUpperCase();
   return vehList().filter(v => (!S.series || seriesOf(v) === S.series) && (!q || String(v.plate).toUpperCase().replace(/\s+/g, "").includes(q) || (drvOf(v) && drvOf(v).fullName.toUpperCase().includes(qn))));
 }
 function plist(list) {
-  if (!list.length) return `<div class="empty"><i>🔍</i>${t("no_car")}</div>`;
+  if (!list.length) return `<div class="empty"><i>${svg("search", 30)}</i>${t("no_car")}</div>`;
   return list.map(v => { const d = drvOf(v); return `<button class="vrow" data-act="sel" data-id="${esc(v.id)}">
-    ${d?.photoUrl ? `<img class="av" src="${esc(d.photoUrl)}" alt="">` : `<div class="av">👤</div>`}
+    ${d?.photoUrl ? `<img class="av" src="${esc(d.photoUrl)}" alt="">` : `<div class="av">${svg("user", 20)}</div>`}
     <div>${plateHtml(v.plate, "sm")}<div class="nm">${d ? esc(d.fullName) : t("no_driver_s")}</div></div><span class="go">›</span></button>`; }).join("");
 }
 function chips() {
   const m = {}; vehList().forEach(v => { const s = seriesOf(v); m[s] = (m[s] || 0) + 1; });
   return `<div class="chips" id="chips"><button class="chip ${S.series ? "" : "on"}" data-act="ser" data-s="">${t("all")} · ${vehList().length}</button>${Object.entries(m).sort().map(([s, n]) => `<button class="chip ${S.series === s ? "on" : ""}" data-act="ser" data-s="${esc(s)}">${esc(s.split("").join(" "))} · ${n}</button>`).join("")}</div>`;
 }
-function picker(title) {
-  return `<div class="card hero"><h2>${title || t("find_car")}</h2><p>${t("find_sub")}</p><button class="scanbtn" data-act="scan"><i>📷</i>${t("scan_plate")}</button></div>
-    <div class="card"><input id="q" placeholder="🔎 ${esc(t("search_ph"))}" value="${esc(S.q)}" autocomplete="off" style="margin-bottom:10px">${chips()}<div id="plist">${plist(filtered())}</div></div>`;
+function picker() {
+  return `<div class="card hero"><h2>${t("find_car")}</h2><p>${t("find_sub")}</p><button class="scanbtn" data-act="scan">${svg("camera", 22)}${t("scan_plate")}</button></div>
+    <div class="card"><input id="q" placeholder="${esc(t("search_ph"))}" value="${esc(S.q)}" autocomplete="off" style="margin-bottom:10px">${chips()}<div id="plist">${plist(filtered())}</div></div>`;
 }
-function vHome() {
-  const v = S.cur && S.veh[S.cur];
-  if (!v) return picker();
-  return drvCard({ id: S.cur, ...v }) + `<div class="card"><h2>${t("what_job")}</h2>${jobGrid()}</div>` + recent(S.cur, 4);
+const selIdx = id => S.sel.findIndex(s => s.id === id);
+function selChips() {
+  if (!S.sel.length) return "";
+  return `<div class="card"><h3>${t("selected")} (${S.sel.length})</h3><div class="schips">${S.sel.map(s => `<button class="sch" data-act="rm" data-id="${esc(s.id)}">${svcIc(s.k, 15)}<span>${esc(svcName(s.k, s))}</span>${svg("x", 14)}</button>`).join("")}</div></div>`;
 }
-const jobGrid = () => `<div class="jobs">${Object.entries(JOBS).map(([k, j]) => `<button class="job" style="--t:${j.c}" data-act="job" data-k="${k}"><span>${j.ic}</span><small>${esc(jn(k))}</small></button>`).join("")}</div>`;
-const optT = o => t(o);
+function catTile(c) {
+  const n = S.sel.filter(s => s.k !== "other" && BYK[s.k].cat === c.id).length;
+  return `<button class="cat" data-act="cat" data-c="${c.id}" style="--c1:${c.c1};--c2:${c.c2}">${n ? `<span class="bd">${n}</span>` : ""}<span class="ci">${svg(c.ic, 26)}</span><b>${t("cat_" + c.id)}</b><small>${c.items.length} ${t("n_svc")}</small></button>`;
+}
+function vDash() {
+  const v = S.veh[S.cur], no = S.sel.filter(s => s.k === "other").length;
+  return drvCard(v) + `<div class="card"><h2>${t("svc_title")}</h2><div class="hint">${t("tap_hint")}</div>
+    <div class="cats">${CATS.map(catTile).join("")}
+    <button class="cat wide" data-act="cat" data-c="o" style="--c1:#64748b;--c2:#334155">${no ? `<span class="bd">${no}</span>` : ""}<span class="ci">${svg("pencil", 24)}</span><b>${t("cat_o")}</b></button></div></div>
+    <div class="short"><button class="sc" data-act="go" data-p="hist"><i>${svg("history", 20)}</i>${t("tab_hist")}</button><button class="sc" data-act="go" data-p="cost"><i>${svg("cash", 20)}</i>${t("tab_cost")}</button><button class="sc" data-act="go" data-p="rem"><i>${svg("bell", 20)}</i>${t("tab_rem")}</button></div>
+    <div style="height:12px"></div>` + recent(S.cur, 3);
+}
+function otherRow() {
+  return `<div class="card"><h3>${t("cat_o")}</h3><div class="row"><input id="oth" placeholder="${esc(t("other_ph"))}" maxlength="120" autocomplete="off"><button class="btn fit" data-act="addo">${svg("plus", 16)} ${t("add")}</button></div></div>`;
+}
+function vCat() {
+  const v = S.veh[S.cur], c = CAT[S.cat];
+  if (!c) return `<div class="card dhead" style="--c1:#64748b;--c2:#334155"><span class="ci">${svg("pencil", 24)}</span><div><h2>${t("cat_o")}</h2><div class="kv">${plateHtml(v.plate, "sm")} ${esc(drvOf(v)?.fullName || "")}</div></div></div>` + selChips() + otherRow();
+  return `<div class="card dhead" style="--c1:${c.c1};--c2:${c.c2}"><span class="ci">${svg(c.ic, 24)}</span><div><h2>${t("cat_" + c.id)}</h2><div class="kv">${plateHtml(v.plate, "sm")} ${esc(drvOf(v)?.fullName || "")}</div></div></div>
+    <div class="card" style="--c1:${c.c1}">${c.items.map(it => { const on = selIdx(it.k) >= 0; return `<button class="svc ${on ? "on" : ""}" data-act="tog" data-k="${it.k}"><span class="cb">${on ? svg("check", 15) : ""}</span><span>${esc(it.n[LANG])}</span></button>`; }).join("")}</div>` + otherRow();
+}
 function recHtml(r, withPlate) {
-  const j = JOBS[r.type] || { ic: "🔧" }, ex = r.extra || {}, fl = JOBS[r.type]?.fields || [];
+  const ex = r.extra || {}, fl = JOBS[r.type]?.fields || [];
   const bits = Object.entries(ex).filter(([, x]) => x && x !== false).map(([k, x]) => { const f = fl.find(z => z.k === k); return x === true ? "✔ " + esc(t(f?.l || k)) : esc(f?.t === "sel" ? t(x) : x); });
   const ph = (arr, tag) => (arr || []).length ? `<div class="sub" style="margin-top:5px">${tag}</div><div class="thumbs">${arr.map(p => `<img data-p="${esc(p)}" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`).join("")}</div>` : "";
-  return `<div class="rec"><div class="top"><span>${j.ic} ${esc(r.type in JOBS ? jn(r.type) : r.type)}${withPlate ? " " + plateHtml(r.plate, "sm") : ""}</span><span>${r.cost ? money(r.cost) + " SAR" : ""}</span></div>
-    <div class="sub">📅 ${fmtDate(r.date)}${r.km ? " · " + money(r.km) + " " + t("kmu") : ""}${r.workshop ? " · 🏪 " + esc(r.workshop) : ""}</div>
-    ${bits.length ? `<div class="sub">${bits.join(" · ")}</div>` : ""}${r.note ? `<div class="sub">📝 ${esc(r.note)}</div>` : ""}
-    ${r.nextKm || r.nextDate ? `<div class="sub">⏰ ${t("next")}: ${r.nextKm ? money(r.nextKm) + " " + t("kmu") : ""}${r.nextKm && r.nextDate ? " / " : ""}${r.nextDate ? fmtDate(r.nextDate) : ""}</div>` : ""}
+  return `<div class="rec"><div class="top"><span class="rt">${svcIc(r.type, 18)} ${esc(svcName(r.type, r))}${withPlate ? " " + plateHtml(r.plate, "sm") : ""}</span><span>${r.cost ? money(r.cost) + " SAR" : ""}</span></div>
+    <div class="sub">${fmtDate(r.date)}${r.km ? " · " + money(r.km) + " " + t("kmu") : ""}${r.workshop ? " · " + esc(r.workshop) : ""}</div>
+    ${bits.length ? `<div class="sub">${bits.join(" · ")}</div>` : ""}${r.note ? `<div class="sub">${esc(r.note)}</div>` : ""}
+    ${r.nextKm || r.nextDate ? `<div class="sub">${t("next")}: ${r.nextKm ? money(r.nextKm) + " " + t("kmu") : ""}${r.nextKm && r.nextDate ? " / " : ""}${r.nextDate ? fmtDate(r.nextDate) : ""}</div>` : ""}
     ${ph(r.before, t("before_l"))}${ph(r.after, t("after_l"))}
     ${S.canWrite ? `<div style="margin-top:7px"><button class="btn bad sm" data-act="del" data-id="${esc(r.id)}">${t("del")}</button></div>` : ""}</div>`;
 }
 function recent(vid, n) {
   const l = recs().filter(r => r.vid === vid).slice(0, n);
-  return `<div class="card"><h3>${t("recent")}</h3>${l.length ? l.map(r => recHtml(r)).join("") : `<div class="empty"><i>🧰</i>${t("no_rec")}</div>`}</div>`;
-}
-function vJob() {
-  const j = JOBS[S.jobType], v = S.cur && S.veh[S.cur];
-  if (!v) return picker(t("pick_car"));
-  const l = recs().filter(r => r.vid === S.cur && r.type === S.jobType);
-  return `<div class="card" style="background:${j.c}"><div class="row"><div><h2 style="margin:0">${j.ic} ${esc(jn(S.jobType))}</h2><div class="kv" style="margin-top:5px">${plateHtml(v.plate, "sm")} ${esc(drvOf(v)?.fullName || "")}</div></div>
-    <button class="btn sec sm fit" data-act="pick">🔄</button></div>
-    ${S.canWrite ? `<button class="btn full" style="margin-top:12px" data-act="new">➕ ${t("new_rec")}</button>` : ""}</div>
-    <div class="card"><h3>${t("this_car_rec")} (${l.length})</h3>${l.length ? l.map(r => recHtml(r)).join("") : `<div class="empty"><i>🧰</i>${t("no_rec")}</div>`}</div>`;
-}
-function vJobs() {
-  return `<div class="card"><h2>${t("job_types")}</h2>${jobGrid()}</div>` +
-    `<div class="kv" style="text-align:center">${S.cur && S.veh[S.cur] ? t("cur_car") + ": " + plateHtml(S.veh[S.cur].plate, "sm") : t("pick_job_hint")}</div>`;
+  return `<div class="card"><h3>${t("recent")}</h3>${l.length ? l.map(r => recHtml(r)).join("") : `<div class="empty"><i>${svg("wrench", 30)}</i>${t("no_rec")}</div>`}</div>`;
 }
 function vHist() {
-  const v = S.cur && S.veh[S.cur]; if (!v) return picker(t("which_hist"));
-  const l = recs().filter(r => r.vid === S.cur), tot = l.reduce((s, r) => s + (+r.cost || 0), 0);
-  return drvCard({ id: S.cur, ...v }) + `<div class="card"><div class="row"><h2 style="margin:0">📜 ${t("hist_t")}</h2><span class="fit kv">${l.length} ${t("n_items")} · <b>${money(tot)} SAR</b></span></div>
-    <div class="tl" style="margin-top:10px">${l.length ? l.map(r => recHtml(r)).join("") : `<div class="empty"><i>🧰</i>${t("no_rec2")}</div>`}</div></div>`;
+  const v = S.veh[S.cur], l = recs().filter(r => r.vid === S.cur), tot = l.reduce((s, r) => s + (+r.cost || 0), 0);
+  return drvCard(v, true) + `<div class="card"><div class="row"><h2 style="margin:0;display:flex;gap:7px;align-items:center">${svg("history", 20)} ${t("hist_t")}</h2><span class="fit kv">${l.length} ${t("n_items")} · <b>${money(tot)} SAR</b></span></div>
+    <div class="tl" style="margin-top:10px">${l.length ? l.map(r => recHtml(r)).join("") : `<div class="empty"><i>${svg("wrench", 30)}</i>${t("no_rec2")}</div>`}</div></div>`;
 }
 function vCost() {
   if (!S.month) S.month = todayKey().slice(0, 7);
   const all = S.month === "all", l = recs().filter(r => all || (r.date || "").startsWith(S.month));
   const by = key => { const m = {}; l.forEach(r => m[key(r)] = (m[key(r)] || 0) + (+r.cost || 0)); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
-  const total = l.reduce((s, r) => s + (+r.cost || 0), 0), byT = by(r => r.type), byV = by(r => r.plate || "?");
+  const total = l.reduce((s, r) => s + (+r.cost || 0), 0), byT = by(r => r.type === "other" ? "other:" + (r.title || "") : r.type), byV = by(r => r.plate || "?");
   const bar = (c, mx) => `<div class="bar2"><i style="width:${mx ? Math.round(c / mx * 100) : 0}%"></i></div>`;
-  return `<div class="card hero"><div style="opacity:.8;font-size:12px">💰 ${t("cost_t")}</div><div class="big" style="color:#fff;margin:6px 0 2px">${money(total)} <small style="font-size:14px;opacity:.8">SAR</small></div><div style="opacity:.8;font-size:12px;margin-bottom:12px">${t("total")} · ${l.length} ${t("n_jobs")}</div>
+  return `<div class="card hero"><div style="opacity:.8;font-size:12px">${t("cost_t")}</div><div class="big" style="color:#fff;margin:6px 0 2px">${money(total)} <small style="font-size:14px;opacity:.8">SAR</small></div><div style="opacity:.8;font-size:12px;margin-bottom:12px">${t("total")} · ${l.length} ${t("n_jobs")}</div>
     <div class="row"><input type="month" id="mon" value="${all ? "" : esc(S.month)}"><button class="btn sm fit" style="background:rgba(255,255,255,.18)" data-act="allm">${t("all_time")}</button></div></div>
-    <div class="card"><h3>${t("by_type")}</h3>${byT.length ? byT.map(([k, c]) => `<div class="tot" style="display:block"><div style="display:flex;justify-content:space-between"><span>${JOBS[k]?.ic || "🔧"} ${esc(k in JOBS ? jn(k) : k)}</span><b>${money(c)}</b></div>${bar(c, byT[0][1])}</div>`).join("") : `<div class="empty"><i>💰</i>${t("no_cost")}</div>`}</div>
-    <div class="card"><h3>${t("by_car")}</h3>${byV.length ? byV.map(([k, c]) => `<div class="tot"><span>${plateHtml(k, "sm")}</span><b>${money(c)}</b></div>`).join("") : `<div class="empty"><i>💰</i>${t("no_cost")}</div>`}</div>`;
+    <div class="card"><h3>${t("by_type")}</h3>${byT.length ? byT.map(([k, c]) => `<div class="tot" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span class="rt">${svcIc(k.startsWith("other:") ? "other" : k, 16)} ${esc(keyName(k))}</span><b>${money(c)}</b></div>${bar(c, byT[0][1])}</div>`).join("") : `<div class="empty">${t("no_cost")}</div>`}</div>
+    <div class="card"><h3>${t("by_car")}</h3>${byV.length ? byV.map(([k, c]) => `<div class="tot"><span>${plateHtml(k, "sm")}</span><b>${money(c)}</b></div>`).join("") : `<div class="empty">${t("no_cost")}</div>`}</div>`;
 }
 function dueList() {
   const out = [], today = todayKey(), soon = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10), seen = {};
   for (const r of recs()) {
-    const key = r.vid + "|" + r.type; if (seen[key]) continue; seen[key] = 1;
+    const key = r.vid + "|" + r.type + "|" + (r.title || ""); if (seen[key]) continue; seen[key] = 1;
     if (!r.nextKm && !r.nextDate) continue;
     const cur = lastKm(r.vid); let st = 0, why = [];
     if (r.nextKm) { const left = r.nextKm - cur; if (left <= 0) { st = 2; why.push(`${money(-left)} ${t("km_over")}`); } else { if (left <= 500) st = Math.max(st, 1); why.push(`${t("km_left")} ${money(left)} ${t("kmu")}`); } }
@@ -297,25 +444,33 @@ function dueList() {
 }
 function vRem() {
   const l = dueList(), n2 = l.filter(x => x.st === 2).length, n1 = l.filter(x => x.st === 1).length;
-  return `<div class="card hero"><div style="font-size:15px;font-weight:700;margin-bottom:10px">⏰ ${t("rem_t")}</div><div style="display:flex;gap:10px;justify-content:center"><div class="pill p-bad" style="font-size:13px;padding:5px 14px">${t("overdue")} ${n2}</div><div class="pill p-warn" style="font-size:13px;padding:5px 14px">${t("soon")} ${n1}</div></div></div>
-    <div class="card">${l.length ? l.map(({ r, st, why }) => `<div class="rec"><div class="top"><span>${JOBS[r.type]?.ic || "🔧"} ${esc(r.type in JOBS ? jn(r.type) : r.type)}</span><span class="pill ${st === 2 ? "p-bad" : st === 1 ? "p-warn" : "p-ok"}">${st === 2 ? t("overdue") : st === 1 ? t("soon") : t("ok")}</span></div>
-      <div class="sub">${plateHtml(r.plate, "sm")} ${esc(drvOf(S.veh[r.vid])?.fullName || "")}</div><div class="sub">${why}</div></div>`).join("") : `<div class="empty"><i>⏰</i>${t("rem_empty")}</div>`}</div>`;
+  return `<div class="card hero"><div style="font-size:15px;font-weight:700;margin-bottom:10px">${t("rem_t")}</div><div style="display:flex;gap:10px;justify-content:center"><div class="pill p-bad" style="font-size:13px;padding:5px 14px">${t("overdue")} ${n2}</div><div class="pill p-warn" style="font-size:13px;padding:5px 14px">${t("soon")} ${n1}</div></div></div>
+    <div class="card">${l.length ? l.map(({ r, st, why }) => `<div class="rec"><div class="top"><span class="rt">${svcIc(r.type, 18)} ${esc(svcName(r.type, r))}</span><span class="pill ${st === 2 ? "p-bad" : st === 1 ? "p-warn" : "p-ok"}">${st === 2 ? t("overdue") : st === 1 ? t("soon") : t("ok")}</span></div>
+      <div class="sub">${plateHtml(r.plate, "sm")} ${esc(drvOf(S.veh[r.vid])?.fullName || "")}</div><div class="sub">${why}</div></div>`).join("") : `<div class="empty"><i>${svg("bell", 30)}</i>${t("rem_empty")}</div>`}</div>`;
 }
-const TABS = [["home", "📷", "tab_scan"], ["jobs", "🔧", "tab_jobs"], ["hist", "📜", "tab_hist"], ["cost", "💰", "tab_cost"], ["rem", "⏰", "tab_rem"]];
 function render() {
   const app = $("#app"); applyLang();
   if (!ready()) return;
-  $("#tabs").classList.remove("hide");
-  $("#tabs").innerHTML = TABS.map(([k, i, n]) => `<button data-act="go" data-p="${k}" class="${S.page === k || (k === "jobs" && S.page === "job") ? "on" : ""}"><span>${i}</span>${t(n)}</button>`).join("");
+  if (S.page !== "home" && !(S.cur && S.veh[S.cur])) S.page = "home";
   const p = S.page;
-  app.innerHTML = p === "home" ? vHome() : p === "job" ? vJob() : p === "jobs" ? vJobs() : p === "hist" ? vHist() : p === "cost" ? vCost() : vRem();
+  $("#back").classList.toggle("hide", p === "home");
+  const sb = $("#selbar"), showSel = S.sel.length && (p === "dash" || p === "cat");
+  sb.classList.toggle("hide", !showSel);
+  if (showSel) sb.innerHTML = `<button class="btn acc" data-act="cont">${svg("check", 18)} ${t("cont")} (${S.sel.length})</button>`;
+  app.innerHTML = p === "home" ? picker() : p === "dash" ? vDash() : p === "cat" ? vCat() : p === "hist" ? vHist() : p === "cost" ? vCost() : vRem();
   hydrateThumbs();
+}
+function goBack() {
+  const p = S.page;
+  if (p === "cat" || p === "hist" || p === "cost" || p === "rem") S.page = "dash";
+  else { S.cur = null; S.sel = []; S.q = ""; S.page = "home"; }
+  render(); window.scrollTo(0, 0);
 }
 async function hydrateThumbs() { for (const im of document.querySelectorAll("img[data-p]")) signed(im.dataset.p).then(u => { if (u) im.src = u; }); }
 
 /* ───────── login ───────── */
 function loginView(err) {
-  applyLang(); $("#tabs").classList.add("hide"); $("#who").textContent = "";
+  applyLang(); $("#selbar").classList.add("hide"); $("#back").classList.add("hide"); $("#who").textContent = "";
   $("#app").innerHTML = `<div class="card hero"><h2>🔧 ASB Maintenance</h2><p>${t("login_t")}</p></div><div class="card"><form id="lf"><label class="f">${t("email")}<input name="e" type="email" autocomplete="username" required></label>
     <label class="f">${t("password")}<input name="p" type="password" autocomplete="current-password" required></label>${err ? `<div class="err" style="margin-bottom:8px">${esc(err)}</div>` : ""}
     <button class="btn full" type="submit">${t("login_btn")}</button></form><p class="kv" style="margin:12px 0 0">${t("login_note")}</p></div>`;
@@ -342,38 +497,37 @@ function sheet(html) { closeSheet(); const d = document.createElement("div"); d.
 function closeSheet() { $("#sheet")?.remove(); }
 function addDays(n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); }
 function newRecord() {
-  const k = S.jobType, j = JOBS[k], v = S.veh[S.cur], km0 = lastKm(S.cur);
-  const fld = f => f.t === "chk" ? `<label class="f" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" name="x_${f.k}" style="width:auto"> ${esc(t(f.l))}</label>`
-    : f.t === "sel" ? `<label class="f">${esc(t(f.l))}<select name="x_${f.k}">${f.o.map(o => `<option value="${o}">${esc(t(o))}</option>`).join("")}</select></label>`
-    : `<label class="f">${esc(t(f.l))}<input name="x_${f.k}" placeholder="${esc(f.ph ? t(f.ph) : "")}"></label>`;
-  sheet(`<h2>${j.ic} ${esc(jn(k))} ${plateHtml(v.plate, "sm")}</h2>
-  <form id="rf"><div class="grid2"><label class="f">${t("date")}<input type="date" name="date" value="${todayKey()}" required></label>
+  if (!S.sel.length) return;
+  const v = S.veh[S.cur], km0 = lastKm(S.cur), one = S.sel.length === 1, df = one && DEF[S.sel[0].k];
+  sheet(`<h2 style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${svg("wrench", 20)} ${t("new_rec")} ${plateHtml(v.plate, "sm")}</h2>
+  <form id="rf"><div class="card" style="padding:8px 12px">${S.sel.map((s, i) => `<div class="srow"><span>${svcIc(s.k, 18)}<span>${esc(svcName(s.k, s))}</span></span><input type="number" name="c_${i}" inputmode="decimal" min="0" step="0.01" placeholder="${esc(t("cost_ph"))} SAR"></div>`).join("")}<div class="kv" style="margin-top:6px">${t("cost_note")}</div></div>
+  <div class="grid2"><label class="f">${t("date")}<input type="date" name="date" value="${todayKey()}" required></label>
   <label class="f">${t("km")}<input type="number" name="km" inputmode="numeric" min="0" placeholder="${km0 ? t("km_last") + " " + km0 : ""}"></label></div>
-  <div class="grid2"><label class="f">${t("cost")}<input type="number" name="cost" inputmode="decimal" min="0" step="0.01"></label>
-  <label class="f">${t("workshop")}<input name="workshop"></label></div>
-  ${j.fields.map(fld).join("")}
-  <h3 style="margin-top:4px">⏰ ${t("next_t")}</h3>
-  <div class="grid2"><label class="f">${t("next_km")}<input type="number" name="nextKm" inputmode="numeric" min="0" placeholder="${j.km ? t("eg") + " " + ((km0 || 0) + j.km) : t("optional")}"></label>
-  <label class="f">${t("next_date")}<input type="date" name="nextDate" value="${j.days ? addDays(j.days) : ""}"></label></div>
-  <label class="f">📷 ${t("before")}<input type="file" name="before" accept="image/*" multiple></label>
-  <label class="f">📷 ${t("after")}<input type="file" name="after" accept="image/*" multiple></label>
-  <label class="f">📝 ${t("note")}<textarea name="note" rows="2"></textarea></label>
+  <label class="f">${t("workshop")}<input name="workshop"></label>
+  ${one ? `<h3 style="margin-top:4px">${t("next_t")}</h3>
+  <div class="grid2"><label class="f">${t("next_km")}<input type="number" name="nextKm" inputmode="numeric" min="0" placeholder="${df && df[0] ? t("eg") + " " + ((km0 || 0) + df[0]) : t("optional")}"></label>
+  <label class="f">${t("next_date")}<input type="date" name="nextDate" value="${df && df[1] ? addDays(df[1]) : ""}"></label></div>` : ""}
+  <label class="f">${t("before")}<input type="file" name="before" accept="image/*" multiple></label>
+  <label class="f">${t("after")}<input type="file" name="after" accept="image/*" multiple></label>
+  <label class="f">${t("note")}<textarea name="note" rows="2"></textarea></label>
   <div id="rerr" class="err"></div>
-  <div class="row"><button type="button" class="btn sec" data-act="closesheet">${t("cancel")}</button><button class="btn" type="submit">✔ ${t("save")}</button></div></form>`);
+  <div class="row"><button type="button" class="btn sec" data-act="closesheet">${t("cancel")}</button><button class="btn" type="submit">${t("save")}</button></div></form>`);
 }
 document.addEventListener("submit", async e => {
   if (e.target.id !== "rf") return;
   e.preventDefault(); const f = e.target, fd = new FormData(f), btn = f.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = t("saving");
   try {
-    const j = JOBS[S.jobType], v = S.veh[S.cur], extra = {};
-    j.fields.forEach(x => { const val = x.t === "chk" ? fd.get("x_" + x.k) === "on" : String(fd.get("x_" + x.k) || "").trim(); if (val) extra[x.k] = val; });
+    const v = S.veh[S.cur], one = S.sel.length === 1;
     const bf = [...f.before.files], af = [...f.after.files];
     const before = bf.length ? await uploadPhotos(bf, S.cur) : [], after = af.length ? await uploadPhotos(af, S.cur) : [];
-    const rec = { vid: S.cur, plate: v.plate, type: S.jobType, date: fd.get("date"), km: +fd.get("km") || 0, cost: r2(fd.get("cost")), workshop: String(fd.get("workshop") || "").trim(),
-      extra, note: String(fd.get("note") || "").trim(), before, after, nextKm: +fd.get("nextKm") || 0, nextDate: fd.get("nextDate") || "", by: S.email, createdAt: Date.now() };
-    const id = "mt" + uid(); await saveDoc("maint", id, rec); S.mt[id] = rec;
-    closeSheet(); render(); toast("✔ " + t("saved"));
-  } catch (err) { console.warn(err); $("#rerr").textContent = t("save_fail") + ": " + (err.message || err); btn.disabled = false; btn.textContent = "✔ " + t("save"); }
+    const base = { vid: S.cur, plate: v.plate, date: fd.get("date"), km: +fd.get("km") || 0, workshop: String(fd.get("workshop") || "").trim(), note: String(fd.get("note") || "").trim(), before, after, by: S.email, createdAt: Date.now() };
+    for (let i = 0; i < S.sel.length; i++) {
+      const s = S.sel[i], rec = { ...base, type: s.k, cost: r2(fd.get("c_" + i)), extra: {}, nextKm: one ? (+fd.get("nextKm") || 0) : 0, nextDate: one ? (fd.get("nextDate") || "") : "" };
+      if (s.k === "other") rec.title = s.title;
+      const id = "mt" + uid(); await saveDoc("maint", id, rec); S.mt[id] = rec;
+    }
+    S.sel = []; closeSheet(); S.page = "dash"; render(); window.scrollTo(0, 0); toast(t("saved"));
+  } catch (err) { console.warn(err); $("#rerr").textContent = t("save_fail") + ": " + (err.message || err); btn.disabled = false; btn.textContent = t("save"); }
 });
 
 /* ───────── plate scanner ───────── */
@@ -410,13 +564,12 @@ function matchResult(text) {
 }
 function chosen(res) {
   if (res.startsWith("multi:")) { stopScan(); const ids = res.slice(6).split(","); sheet(`<h2>${t("which_car")}</h2>${ids.map(id => `<div class="rec"><div class="top"><span>${plateHtml(S.veh[id].plate)}</span><button class="btn sm" data-act="sel" data-id="${esc(id)}">${t("this_one")}</button></div></div>`).join("")}`); return; }
-  stopScan(); closeSheet(); S.cur = res; S.q = ""; render(); toast("✔ " + S.veh[res].plate);
-  if (S.page === "home" || S.page === "hist") {} 
+  stopScan(); closeSheet(); S.cur = res; S.sel = []; S.q = ""; S.page = "dash"; render(); window.scrollTo(0, 0); toast("✔ " + S.veh[res].plate);
 }
 async function startScan() {
   if (!navigator.mediaDevices?.getUserMedia) return fileScan();
   const d = document.createElement("div"); d.className = "scan"; d.id = "scan";
-  d.innerHTML = `<video playsinline muted autoplay></video><div class="guide"></div><div class="msg" id="smsg">${t("scan_msg")}</div><div class="bar"><button class="btn sec" data-act="stopscan" style="flex:1">${t("cancel")}</button><button class="btn" data-act="snap" style="flex:2">📸 ${t("scan_now")}</button></div>`;
+  d.innerHTML = `<video playsinline muted autoplay></video><div class="guide"></div><div class="msg" id="smsg">${t("scan_msg")}</div><div class="bar"><button class="btn sec" data-act="stopscan" style="flex:1">${t("cancel")}</button><button class="btn" data-act="snap" style="flex:2">${t("scan_now")}</button></div>`;
   document.body.appendChild(d);
   try {
     scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false });
@@ -429,8 +582,8 @@ async function autoLoop() {
     try {
       if (v.videoWidth) {
         if (first) { $("#smsg").textContent = t("scan_first"); first = false; }
-        const t = await ocrCanvas(frameToCanvas(v, v.videoWidth, v.videoHeight, true)); if (!scanOn) return;
-        const r = matchResult(t); if (r) return chosen(r);
+        const txt = await ocrCanvas(frameToCanvas(v, v.videoWidth, v.videoHeight, true)); if (!scanOn) return;
+        const r = matchResult(txt); if (r) return chosen(r);
         const m = $("#smsg"); if (m) m.textContent = t("scan_hold");
       }
     } catch (e) { console.warn(e); const m = $("#smsg"); if (m) m.textContent = t("scan_err"); return; }
@@ -440,7 +593,7 @@ async function autoLoop() {
 function stopScan() { scanOn = false; if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; } $("#scan")?.remove(); }
 function fileScan() {
   const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.setAttribute("capture", "environment");
-  i.onchange = async () => { const f = i.files[0]; if (!f) return; toast(t("scan_reading")); try { const bmp = await createImageBitmap(f); const t = await ocrCanvas(frameToCanvas(bmp, bmp.width, bmp.height, false)); const r = matchResult(t); if (r) chosen(r); else toast(t("scan_nomatch")); } catch (e) { console.warn(e); toast(t("scan_fail")); } };
+  i.onchange = async () => { const f = i.files[0]; if (!f) return; toast(t("scan_reading")); try { const bmp = await createImageBitmap(f); const txt = await ocrCanvas(frameToCanvas(bmp, bmp.width, bmp.height, false)); const r = matchResult(txt); if (r) chosen(r); else toast(t("scan_nomatch")); } catch (e) { console.warn(e); toast(t("scan_fail")); } };
   i.click();
 }
 
@@ -452,15 +605,19 @@ document.addEventListener("click", async e => {
   const im = e.target.closest("img[data-p]");
   if (im && im.src && !im.src.startsWith("data:")) { const d = document.createElement("div"); d.className = "lb"; d.innerHTML = `<img src="${esc(im.src)}" alt="">`; d.onclick = () => d.remove(); document.body.appendChild(d); return; }
   const b = e.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
-  if (a === "go") { S.page = b.dataset.p; if (S.page === "jobs") S.jobType = null; render(); window.scrollTo(0, 0); }
-  else if (a === "job") { S.jobType = b.dataset.k; S.page = "job"; render(); window.scrollTo(0, 0); }
-  else if (a === "pick") { S.cur = null; S.q = ""; S.series = ""; render(); }
-  else if (a === "sel") { S.cur = b.dataset.id; S.q = ""; S.series = ""; closeSheet(); render(); window.scrollTo(0, 0); }
+  if (a === "go") { S.page = b.dataset.p; render(); window.scrollTo(0, 0); }
+  else if (a === "back") goBack();
+  else if (a === "cat") { S.cat = b.dataset.c; S.page = "cat"; render(); window.scrollTo(0, 0); }
+  else if (a === "tog") { const k = b.dataset.k, i = selIdx(k); if (i >= 0) S.sel.splice(i, 1); else S.sel.push({ id: k, k }); render(); }
+  else if (a === "rm") { const i = selIdx(b.dataset.id); if (i >= 0) S.sel.splice(i, 1); render(); }
+  else if (a === "addo") { const inp = $("#oth"), v = (inp?.value || "").trim(); if (!v) { inp?.focus(); return; } S.sel.push({ id: "o" + uid(), k: "other", title: v }); render(); toast(t("add") + ": " + v); }
+  else if (a === "cont") newRecord();
+  else if (a === "pick") { S.cur = null; S.sel = []; S.q = ""; S.series = ""; S.page = "home"; render(); window.scrollTo(0, 0); }
+  else if (a === "sel") { S.cur = b.dataset.id; S.sel = []; S.q = ""; S.series = ""; S.page = "dash"; closeSheet(); render(); window.scrollTo(0, 0); }
   else if (a === "ser") { S.series = b.dataset.s; const sc = $("#chips")?.scrollLeft || 0; render(); const c2 = $("#chips"); if (c2) c2.scrollLeft = sc; }
   else if (a === "scan") startScan();
   else if (a === "stopscan") stopScan();
   else if (a === "snap") { const v = $("#scan video"); if (!v?.videoWidth) return; $("#smsg").textContent = t("scan_reading"); try { const tx = await ocrCanvas(frameToCanvas(v, v.videoWidth, v.videoHeight, true)); const r = matchResult(tx); if (r) chosen(r); else $("#smsg").textContent = t("scan_retry"); } catch (er) { $("#smsg").textContent = t("scan_fail"); } }
-  else if (a === "new") newRecord();
   else if (a === "closesheet") closeSheet();
   else if (a === "allm") { S.month = "all"; render(); }
   else if (a === "del") {
@@ -468,6 +625,7 @@ document.addEventListener("click", async e => {
     try { await delDoc("maint", b.dataset.id); delete S.mt[b.dataset.id]; render(); toast(t("deleted")); } catch (er) { toast(t("del_fail")); }
   }
 });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "oth") { e.preventDefault(); document.querySelector("[data-act=addo]")?.click(); } });
 document.addEventListener("input", e => { if (e.target.id === "q") { S.q = e.target.value; $("#plist").innerHTML = plist(filtered()); } });
 document.addEventListener("change", e => { if (e.target.id === "mon") { S.month = e.target.value || todayKey().slice(0, 7); render(); } });
 
