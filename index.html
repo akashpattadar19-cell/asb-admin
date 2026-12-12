@@ -533,6 +533,12 @@ dialog{border-radius:16px;box-shadow:0 20px 60px rgba(20,24,50,.25)}
 .acr-t b{display:block;font:700 28px/1.15 var(--f-display,var(--f-body))}.acr-t span{display:block;font-size:13px;font-weight:600}.acr-t small{display:block;font-size:11.5px;opacity:.75;margin-top:2px}
 .acr-t.ok{background:rgba(31,157,99,.14)}.acr-t.ok b{color:#1F9D63}.acr-t.bad{background:rgba(180,35,24,.14)}.acr-t.bad b{color:#D92D20}
 .acr-note{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(232,163,23,.16);font-size:13.5px;line-height:1.5}
+.af-ban{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0b3b60,#1f6fb2);color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:12px}.af-ban img{border-radius:50%;background:#fff;padding:2px}.af-ban h2{margin:2px 0;font-size:17px;line-height:1.35}.af-ban small{opacity:.85}
+.af-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(90deg,#b42318,#d9483b);color:#fff;border-radius:14px;padding:14px 18px;margin-top:14px;font-weight:800}.af-bar b{font-size:24px}
+.af-pb{height:8px;border-radius:99px;background:rgba(120,130,160,.25);margin-top:10px;overflow:hidden}.af-pb i{display:block;height:100%;background:#1F9D63}
+.af-t td:nth-child(2) .name{white-space:nowrap}.af-t td:nth-child(2){min-width:170px}.af-t td,.af-t th{padding-inline:8px}
+.af-h{font-weight:800;margin:16px 4px 8px;border-inline-start:4px solid #1f6fb2;padding-inline-start:8px}
+.acr-b.warn{background:rgba(232,163,23,.2);color:#9a6700}
 .acr-b{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;margin-bottom:3px}.acr-b.ok{background:rgba(31,157,99,.18);color:#1F9D63}.acr-b.bad{background:rgba(180,35,24,.16);color:#D92D20}
 .ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-bottom:18px}
 .ov-card{display:block;color:inherit;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 2px 10px rgba(20,24,50,.06);transition:transform .12s,box-shadow .12s}
@@ -3580,36 +3586,69 @@ function ledgerDialog(){
 }
 /* ───────── Accident fees: 2,500 SAR accident fines taken from drivers → was the report / payment given to the rent company? ───────── */
 const accFeeList = () => Object.entries(state.fines || {}).map(([id, x]) => ({ ...x, id })).filter(x => (x.category === "ACCIDENT" || /accident|حادث|اكسدنت|এক্সিডেন্ট|দুর্ঘটনা/i.test(String(x.reason || ""))) && state.emp[x.employeeId] && state.emp[x.employeeId].status !== "DELETED");
+const ACC_FEE = 2500;
+const ACCL = {
+ en:{ title:"Vehicle accidents & driver financial liability report", per:"Value per accident: {a} SAR", sec1:"Accidents and delivered files per driver", no:"#", name:"Driver", acc:"Accidents", deliv:"Delivered", state:"Status", resp:"Liability (SAR)", unp:"Not delivered (SAR)", notes:"Notes", done:"Complete", rem:"Remaining {n}", total:"Total",
+  t_total:"Total accidents", t_deliv:"Files delivered", t_pend:"Files not delivered", t_rate:"Delivery rate", sec3:"Financial summary", item:"Item", count:"Count", amt:"Amount (SAR)", s_total:"Total accidents", s_deliv:"Accident files delivered", s_pend:"Accidents with files not delivered", sec4:"Important notes",
+  nt1:"Not all accident files are delivered yet: {n} files ({a} SAR) pending.", nt2:"Drivers who left work with pending files: {a}.", nt3:"The remaining {n} accident files must be followed up.", nt0:"All accident files have been delivered.", grand:"Total financial liability for all accidents", sar:"SAR", n_left:"Left work", n_new:"New accident",
+  det:"Details", sh1:"Per driver", sh2:"Summary", sh3:"Details", date:"Date", plate:"Plate", fine:"Fine", ded:"Deducted", remn:"Remaining", rstat:"Report", rdate:"Report date", sent:"Delivered", pend:"Pending", reason:"Reason" },
+ bn:{ title:"গাড়ির এক্সিডেন্ট ও কর্মীদের আর্থিক দায় রিপোর্ট", per:"প্রতিটি এক্সিডেন্টের মূল্য: {a} রিয়াল", sec1:"কর্মী ধরে এক্সিডেন্ট ও জমা দেওয়া ফাইল", no:"#", name:"কর্মীর নাম", acc:"এক্সিডেন্ট", deliv:"জমা ফাইল", state:"অবস্থা", resp:"দায় (রিয়াল)", unp:"জমা হয়নি (রিয়াল)", notes:"মন্তব্য", done:"সম্পূর্ণ", rem:"বাকি {n}", total:"মোট",
+  t_total:"মোট এক্সিডেন্ট", t_deliv:"জমা দেওয়া ফাইল", t_pend:"জমা না দেওয়া ফাইল", t_rate:"জমার হার", sec3:"আর্থিক সারসংক্ষেপ", item:"বিবরণ", count:"সংখ্যা", amt:"পরিমাণ (রিয়াল)", s_total:"মোট এক্সিডেন্ট", s_deliv:"জমা দেওয়া এক্সিডেন্ট ফাইল", s_pend:"যেসব এক্সিডেন্টের ফাইল জমা হয়নি", sec4:"গুরুত্বপূর্ণ মন্তব্য",
+  nt1:"এখনো সব এক্সিডেন্টের ফাইল জমা হয়নি: {n}টি ফাইল ({a} রিয়াল) বাকি।", nt2:"কাজ ছেড়েছেন কিন্তু ফাইল বাকি: {a}।", nt3:"বাকি {n}টি এক্সিডেন্ট ফাইল ফলো-আপ করতে হবে।", nt0:"সব এক্সিডেন্টের ফাইল জমা দেওয়া হয়েছে।", grand:"সব এক্সিডেন্টের মোট আর্থিক দায়", sar:"সৌদি রিয়াল", n_left:"কাজ ছেড়েছে", n_new:"নতুন এক্সিডেন্ট",
+  det:"বিস্তারিত", sh1:"কর্মী ধরে", sh2:"সারসংক্ষেপ", sh3:"বিস্তারিত", date:"তারিখ", plate:"প্লেট", fine:"জরিমানা", ded:"কাটা হয়েছে", remn:"বাকি", rstat:"রিপোর্ট", rdate:"রিপোর্টের তারিখ", sent:"জমা", pend:"বাকি", reason:"কারণ" },
+ ar:{ title:"تقرير حوادث السيارات والمسؤولية المالية للمندوبين", per:"قيمة كل حادث: {a} ريال سعودي", sec1:"الحوادث والملفات المسلّمة لكل مندوب", no:"#", name:"اسم المندوب", acc:"الحوادث", deliv:"المسلّمة", state:"الحالة", resp:"المسؤولية (ريال)", unp:"غير المسلّم (ريال)", notes:"ملاحظات", done:"مكتمل", rem:"متبقٍ {n}", total:"الإجمالي",
+  t_total:"إجمالي الحوادث", t_deliv:"الملفات المسلّمة", t_pend:"ملفات لم تُسلّم", t_rate:"نسبة التسليم", sec3:"الملخص المالي", item:"البيان", count:"العدد", amt:"المبلغ (ريال)", s_total:"إجمالي الحوادث", s_deliv:"ملفات الحوادث المسلّمة", s_pend:"الحوادث التي لم تُسلّم ملفاتها", sec4:"ملاحظات مهمة",
+  nt1:"لم يتم تسليم ملفات جميع الحوادث حتى الآن: {n} ملفاً ({a} ريال).", nt2:"المندوبون الذين تركوا العمل ولديهم ملفات معلّقة: {a}.", nt3:"يجب متابعة ملفات الحوادث المتبقية وعددها {n} ملفاً.", nt0:"تم تسليم ملفات جميع الحوادث.", grand:"إجمالي المسؤولية المالية لجميع الحوادث", sar:"ريال سعودي", n_left:"ترك العمل", n_new:"حادث جديد",
+  det:"التفاصيل", sh1:"لكل مندوب", sh2:"الملخص", sh3:"التفاصيل", date:"التاريخ", plate:"اللوحة", fine:"الغرامة", ded:"المخصوم", remn:"المتبقي", rstat:"التقرير", rdate:"تاريخ التقرير", sent:"تم التسليم", pend:"معلّق", reason:"السبب" } };
+const al = (k, p) => { const s = (ACCL[lang] || ACCL.en)[k] ?? ACCL.en[k] ?? k; return p ? s.replace(/\{(\w+)\}/g, (_, q) => p[q]) : s; };
+const accRepData = items => {
+  const byE = {}; items.forEach(x => (byE[x.employeeId] ??= []).push(x));
+  const groups = Object.entries(byE).map(([eid, list]) => { const e = state.emp[eid] || {}, sent = list.filter(x => x.repSent).length;
+    list.sort((a, b) => (a.repSent ? 1 : 0) - (b.repSent ? 1 : 0) || String(b.date).localeCompare(String(a.date)));
+    return { eid, list, n: list.length, sent, pend: list.length - sent, resp: list.length * ACC_FEE, unp: (list.length - sent) * ACC_FEE, left: e.isActive === false || e.status !== "ACTIVE",
+      isNew: list.some(x => { const d = Date.parse(x.date); return d && Date.now() - d < 30 * 864e5; }) }; })
+    .sort((a, b) => b.n - a.n || b.pend - a.pend || empName(a.eid).localeCompare(empName(b.eid)));
+  const T = { n: items.length, sent: groups.reduce((s, g) => s + g.sent, 0), pend: groups.reduce((s, g) => s + g.pend, 0) };
+  T.resp = T.n * ACC_FEE; T.paid = T.sent * ACC_FEE; T.unp = T.pend * ACC_FEE; T.rate = T.n ? Math.round(T.sent / T.n * 100) : 0;
+  return { groups, T };
+};
+const accNotes = (G, T, nm) => { const o = []; if (T.pend) { o.push(al("nt1", { n: T.pend, a: fmt0(T.unp) })); const lw = G.filter(g => g.left && g.pend).map(g => nm(g.eid)); if (lw.length) o.push(al("nt2", { a: lw.join(", ") })); o.push(al("nt3", { n: T.pend })); } else o.push(al("nt0")); return o; };
 function vAccFees(){
   const q = (state.afq || "").trim().toLowerCase(), fs = state.afStat || "";
-  const all = accFeeList(), sent = all.filter(x => x.repSent), pend = all.filter(x => !x.repSent), sum = l => l.reduce((a, x) => a + (+x.amount || 0), 0);
-  const plateOf = eid => { const e = state.emp[eid] || {}; const v = Object.values(state.vehicles || {}).find(v => v.empId === eid); return (v && v.plate) || e.plate || ""; };
-  const items = all.filter(x => (!fs || (fs === "sent" ? x.repSent : !x.repSent)) && (!q || [empName(x.employeeId), state.emp[x.employeeId]?.residentId, x.reason, plateOf(x.employeeId)].some(v => String(v ?? "").toLowerCase().includes(q))))
-    .sort((a, b) => (a.repSent ? 1 : 0) - (b.repSent ? 1 : 0) || String(b.date).localeCompare(String(a.date)));
-  const byE = {}; items.forEach(x => (byE[x.employeeId] ??= []).push(x));
-  const groups = Object.entries(byE).map(([eid, list]) => ({ eid, list: list.sort((a, b) => (a.repSent ? 1 : 0) - (b.repSent ? 1 : 0) || String(b.date).localeCompare(String(a.date))),
-    total: sum(list), cut: list.reduce((a, x) => a + (x.waived ? 0 : Math.max(0, (+x.amount || 0) - (+x.remaining || 0))), 0), left: list.reduce((a, x) => a + dueRemaining(x), 0),
-    sent: list.filter(x => x.repSent).length, pend: list.filter(x => !x.repSent).length })).sort((a, b) => b.pend - a.pend || b.left - a.left || empName(a.eid).localeCompare(empName(b.eid)));
+  const all = accFeeList(), plateOf = eid => { const e = state.emp[eid] || {}; const v = Object.values(state.vehicles || {}).find(v => v.empId === eid); return (v && v.plate) || e.plate || ""; };
+  const items = all.filter(x => (!fs || (fs === "sent" ? x.repSent : !x.repSent)) && (!q || [empName(x.employeeId), state.emp[x.employeeId]?.residentId, x.reason, plateOf(x.employeeId)].some(v => String(v ?? "").toLowerCase().includes(q))));
+  const A = accRepData(all), F = accRepData(items), G = F.groups, T = A.T, TF = F.T, cut = x => x.waived ? 0 : Math.max(0, (+x.amount || 0) - (+x.remaining || 0));
   const tile = (n, l, sb, c) => `<div class="acr-t ${c}"><b>${n}</b><span>${l}</span>${sb ? `<small>${sb}</small>` : ""}</div>`;
+  const sar = al("sar"), notes = accNotes(A.groups, T, empName);
+  const rowsH = G.map((g, i) => { const op = !!(state.afOpen || {})[g.eid], nt = [g.left ? al("n_left") : "", g.isNew ? al("n_new") : ""].filter(Boolean);
+    return `<tr class="af-g" data-act="af-tog" data-id="${esc(g.eid)}" style="cursor:pointer"><td>${i + 1}</td><td><div style="display:flex;gap:8px;align-items:center"><span class="af-ch">${op ? "▾" : "▸"}</span>${avatarHtml(state.emp[g.eid]?.photoUrl, empName(g.eid), 30)}<div><b class="name">${esc(empName(g.eid))}</b><div class="sub">${esc(plateOf(g.eid) || "")}</div></div></div></td>
+      <td class="r"><b>${g.n}</b></td><td class="r">${g.sent}</td><td><span class="acr-b ${g.pend ? "bad" : "ok"}">${g.pend ? al("rem", { n: g.pend }) : al("done")}</span></td>
+      <td class="r nowrap">${fmt0(g.resp)}</td><td class="r nowrap ${g.unp ? "neg" : ""}"><b>${fmt0(g.unp)}</b></td><td>${nt.map(n => `<span class="acr-b warn">${esc(n)}</span>`).join(" ")}</td></tr>
+      ${op ? g.list.map(x => `<tr class="af-d"><td></td><td class="sub" style="padding-inline-start:46px">${esc(dmy(x.date)) || "—"}${x.reason ? " · " + esc(x.reason) : ""}</td>
+        <td colspan="3" class="sub">${al("fine")} ${fmt0(x.amount)} · ${al("ded")} ${x.waived ? t("waived") : fmt0(cut(x))} · ${al("remn")} ${fmt0(dueRemaining(x))}</td>
+        <td colspan="3" class="r nowrap">${x.repSent ? `<span class="acr-b ok">✓ ${al("sent")}${x.repDate ? " · " + esc(dmy(x.repDate)) : ""}</span> <button class="btn ghost sm" data-act="af-rep" data-id="${esc(x.id)}" data-needs-write>${t("acr_undo")}</button>` : `<span class="acr-b bad">⏳ ${al("pend")}</span> <button class="btn sm" data-act="af-rep" data-id="${esc(x.id)}" data-needs-write>${t("acr_mark")}</button>`}</td></tr>`).join("") : ""}`; }).join("");
   return `
-  <div class="head"><div><h1>💸 ${t("nav_accfees")}</h1><p>${t("af_hint")}</p></div></div>
-  <div class="acr-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
-    ${tile(all.length, t("af_total"), fmt0(sum(all)) + " " + t("sar"), "")}
-    ${tile(sent.length, t("acr_sent"), fmt0(sum(sent)) + " " + t("sar") + " · " + t("acr_paid_rent"), "ok")}
-    ${tile(pend.length, t("acr_pend"), fmt0(sum(pend)) + " " + t("sar") + " · " + t("acr_unpaid_rent"), pend.length ? "bad" : "ok")}
+  <div class="head"><div><h1>💸 ${t("nav_accfees")}</h1></div></div>
+  <div class="af-ban"><img src="logo.png" alt="" width="46" height="46"><div><b>ASB LOGISTICS</b><h2>${al("title")}</h2><small>${al("per", { a: fmt0(ACC_FEE) })}</small></div></div>
+  <div class="acr-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+    ${tile(T.n, al("t_total"), fmt0(T.resp) + " " + sar, "")}
+    ${tile(T.sent, al("t_deliv"), fmt0(T.paid) + " " + sar, "ok")}
+    ${tile(T.pend, al("t_pend"), fmt0(T.unp) + " " + sar, T.pend ? "bad" : "ok")}
+    <div class="acr-t"><b>${T.rate}%</b><span>${al("t_rate")}</span><div class="af-pb"><i style="width:${T.rate}%"></i></div></div>
   </div>
-  ${pend.length ? `<p class="acr-note">⚠ ${t("acr_note", { a: fmt0(sum(pend)) })}</p>` : ""}
   <div class="filters" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
     <input class="input" id="afq" placeholder="${t("search")}" value="${esc(state.afq || "")}" style="flex:1;min-width:160px">
-    <select class="input" id="afStat"><option value="">${t("af_all")}</option><option value="sent" ${fs === "sent" ? "selected" : ""}>✓ ${t("acr_sent")}</option><option value="pend" ${fs === "pend" ? "selected" : ""}>⏳ ${t("acr_pend")}</option></select>
+    <select class="input" id="afStat"><option value="">${t("af_all")}</option><option value="sent" ${fs === "sent" ? "selected" : ""}>✓ ${al("sent")}</option><option value="pend" ${fs === "pend" ? "selected" : ""}>⏳ ${al("pend")}</option></select>
   </div>
-  <section class="panel">${groups.length ? `<div class="scroll"><table class="af-t"><thead><tr><th>${t("af_name")}</th><th class="r">${t("af_cnt")}</th><th class="r">${t("af_total_amt")}</th><th class="r">${t("af_cut")}</th><th class="r">${t("af_left")}</th><th class="r">${t("acr_sent")}</th><th class="r">${t("acr_pend")}</th></tr></thead><tbody>
-    ${groups.map(g => { const op = !!(state.afOpen || {})[g.eid]; return `<tr class="af-g" data-act="af-tog" data-id="${esc(g.eid)}" style="cursor:pointer"><td><div style="display:flex;gap:8px;align-items:center"><span class="af-ch">${op ? "▾" : "▸"}</span>${avatarHtml(state.emp[g.eid]?.photoUrl, empName(g.eid), 30)}<div><b class="name">${esc(empName(g.eid))}</b><div class="sub">${esc(plateOf(g.eid) || "")}</div></div></div></td>
-      <td class="r"><b>${g.list.length}</b></td><td class="r nowrap">${fmt0(g.total)}</td><td class="r nowrap">${fmt0(g.cut)}</td><td class="r nowrap ${g.left > 0 ? "neg" : ""}"><b>${fmt0(g.left)}</b></td>
-      <td class="r"><span class="acr-b ok">${g.sent}</span></td><td class="r"><span class="acr-b ${g.pend ? "bad" : "ok"}">${g.pend}</span></td></tr>
-      ${op ? g.list.map(x => `<tr class="af-d"><td class="sub" style="padding-inline-start:46px">${esc(dmy(x.date)) || "—"}${x.reason ? " · " + esc(x.reason) : ""}</td><td></td><td class="r nowrap">${fmt0(x.amount)}</td><td class="r nowrap">${x.waived ? `<span class="sub">${t("waived")}</span>` : fmt0(Math.max(0, (+x.amount || 0) - (+x.remaining || 0)))}</td><td class="r nowrap">${fmt0(dueRemaining(x))}</td>
-        <td colspan="2" class="r nowrap">${x.repSent ? `<span class="acr-b ok">✓ ${t("acr_sent")}${x.repDate ? " · " + esc(dmy(x.repDate)) : ""}</span> <button class="btn ghost sm" data-act="af-rep" data-id="${esc(x.id)}" data-needs-write>${t("acr_undo")}</button>` : `<span class="acr-b bad">⏳ ${t("acr_pend")}</span> <button class="btn sm" data-act="af-rep" data-id="${esc(x.id)}" data-needs-write>${t("acr_mark")}</button>`}</td></tr>`).join("") : ""}`; }).join("")}</tbody>
-    <tfoot><tr><td><b>${t("af_total")}</b></td><td class="r"><b>${items.length}</b></td><td class="r"><b>${fmt0(sum(items))}</b></td><td class="r"><b>${fmt0(items.reduce((a, x) => a + (x.waived ? 0 : Math.max(0, (+x.amount || 0) - (+x.remaining || 0))), 0))}</b></td><td class="r"><b class="neg">${fmt0(items.reduce((a, x) => a + dueRemaining(x), 0))}</b></td><td class="r"><b>${items.filter(x => x.repSent).length}</b></td><td class="r"><b>${items.filter(x => !x.repSent).length}</b></td></tr></tfoot></table></div><p class="sub" style="margin:8px 4px 0">${t("af_tap")}</p>` : `<div class="empty"><b>${t("af_none")}</b></div>`}</section>`;
+  <div class="af-h">${al("sec1")}</div>
+  <section class="panel">${G.length ? `<div class="scroll"><table class="af-t"><thead><tr><th>${al("no")}</th><th>${al("name")}</th><th class="r">${al("acc")}</th><th class="r">${al("deliv")}</th><th>${al("state")}</th><th class="r">${al("resp")}</th><th class="r">${al("unp")}</th><th>${al("notes")}</th></tr></thead><tbody>${rowsH}</tbody>
+    <tfoot><tr><td></td><td><b>${al("total")}</b></td><td class="r"><b>${TF.n}</b></td><td class="r"><b>${TF.sent}</b></td><td><span class="acr-b ${TF.pend ? "bad" : "ok"}">${TF.pend ? al("rem", { n: TF.pend }) : al("done")}</span></td><td class="r"><b>${fmt0(TF.resp)}</b></td><td class="r"><b class="neg">${fmt0(TF.unp)}</b></td><td></td></tr></tfoot></table></div><p class="sub" style="margin:8px 4px 0">${t("af_tap")}</p>` : `<div class="empty"><b>${t("af_none")}</b></div>`}</section>
+  <div class="af-h">${al("sec3")}</div>
+  <section class="panel"><div class="scroll"><table class="af-t"><thead><tr><th>${al("item")}</th><th class="r">${al("count")}</th><th class="r">${al("amt")}</th></tr></thead><tbody>
+    <tr><td>${al("s_total")}</td><td class="r">${T.n}</td><td class="r">${fmt0(T.resp)}</td></tr><tr><td>${al("s_deliv")}</td><td class="r">${T.sent}</td><td class="r">${fmt0(T.paid)}</td></tr><tr><td><b>${al("s_pend")}</b></td><td class="r"><b>${T.pend}</b></td><td class="r neg"><b>${fmt0(T.unp)}</b></td></tr></tbody></table></div></section>
+  <div class="af-h">${al("sec4")}</div>
+  <section class="panel" style="padding:12px 16px"><ol style="margin:0;padding-inline-start:20px;line-height:1.8">${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ol></section>
+  <div class="af-bar"><span>${al("grand")}</span><b>${fmt0(T.resp)} ${sar}</b></div>`;
 }
 function vDues(){
   const q = (state.dq || "").trim().toLowerCase(), ft = state.dType || "", fs = state.dStat || "";
@@ -6184,18 +6223,18 @@ function xpSets0(v, o){
   if (v === "accfees") {
     const L = accFeeList().filter(x => inP(x.date)).sort((a, b) => String(a.date || "").localeCompare(String(b.date || ""))), cut = x => x.waived ? 0 : Math.max(0, xn(x.amount) - xn(x.remaining));
     const pl = eid => { const vv = Object.values(state.vehicles || {}).find(q => q.empId === eid); return (vv && vv.plate) || (state.emp[eid] || {}).plate || ""; };
-    const byE = {}; L.forEach(x => (byE[x.employeeId] ??= []).push(x));
-    const grp = Object.entries(byE).map(([id, l]) => ({ id, n: l.length, tot: l.reduce((s, x) => s + xn(x.amount), 0), cut: l.reduce((s, x) => s + cut(x), 0), left: l.reduce((s, x) => s + dueRemaining(x), 0), sent: l.filter(x => x.repSent).length, pend: l.filter(x => !x.repSent).length }))
-      .sort((a, b) => b.pend - a.pend || b.left - a.left || en(a.id).localeCompare(en(b.id)));
-    const T = k => grp.reduce((s, r) => s + r[k], 0), st = x => x.repSent ? xl("af_sent") + (x.repDate ? " " + dmy(x.repDate) : "") : xl("af_pend");
-    return { file: "accident-fees", title: xl("af_t"),
-      sheets: [{ name: xl("af_t"), head: [xl("name"), xl("af_cnt"), xl("af_tot"), xl("af_ded"), xl("remaining"), xl("af_sent"), xl("af_pend")], rows: grp.map(r => [en(r.id), r.n, xr2(r.tot), xr2(r.cut), xr2(r.left), r.sent, r.pend]) },
-        { name: xl("af_det"), head: [xl("name"), xl("date"), xl("plate"), xl("amount"), xl("af_ded"), xl("remaining"), xl("status"), xl("af_repdate")], rows: L.map(x => [en(x.employeeId), x.date || "", pl(x.employeeId), xr2(x.amount), xr2(cut(x)), xr2(dueRemaining(x)), x.repSent ? xl("af_sent") : xl("af_pend"), x.repDate || ""]) }],
-      kpis: [[xl("af_cnt"), L.length], [xl("af_tot"), fmt(T("tot"))], [xl("af_sent"), T("sent")], [xl("af_pend"), T("pend")]],
-      tables: [{ t: xl("af_t"), head: ["#", xl("name"), xl("af_cnt"), xl("af_tot"), xl("af_ded"), xl("remaining"), xl("af_sent"), xl("af_pend")], w: [.05, .27, .1, .14, .14, .12, .09, .09], al: ["l", "l", "r", "r", "r", "r", "r", "r"],
-          rows: grp.map((r, i) => [i + 1, en(r.id), r.n, fmt(r.tot), fmt(r.cut), fmt(r.left), r.sent, r.pend]), total: ["", xl("total"), L.length, fmt(T("tot")), fmt(T("cut")), fmt(T("left")), T("sent"), T("pend")] },
-        { t: xl("af_det"), head: [xl("date"), xl("name"), xl("plate"), xl("amount"), xl("remaining"), xl("status")], w: [.14, .26, .16, .14, .14, .16], al: ["l", "l", "l", "r", "r", "l"],
-          rows: L.map(x => [dmy(x.date), en(x.employeeId), pl(x.employeeId) || "-", fmt(x.amount), fmt(dueRemaining(x)), st(x)]) }] };
+    const { groups: G, T } = accRepData(L), sar = al("sar"), stt = g => g.pend ? al("rem", { n: g.pend }) : al("done"), nts = g => [g.left ? al("n_left") : "", g.isNew ? al("n_new") : ""].filter(Boolean).join(" · ");
+    const sum3 = [[al("s_total"), T.n, T.resp], [al("s_deliv"), T.sent, T.paid], [al("s_pend"), T.pend, T.unp]], notes = accNotes(G, T, en);
+    const head = [al("no"), al("name"), al("acc"), al("deliv"), al("state"), al("resp"), al("unp"), al("notes")];
+    return { file: "accident-fees", title: al("title"), sub: al("per", { a: fmt0(ACC_FEE) }),
+      sheets: [{ name: al("sh1"), head, rows: [...G.map((g, i) => [i + 1, en(g.eid), g.n, g.sent, stt(g), g.resp, g.unp, nts(g)]), ["", al("total"), T.n, T.sent, "", T.resp, T.unp, ""]] },
+        { name: al("sh2"), head: [al("item"), al("count"), al("amt")], rows: [...sum3, ["", "", ""], [al("grand"), T.n, T.resp], ["", "", ""], [al("sec4"), "", ""], ...notes.map(n => [n, "", ""])] },
+        { name: al("sh3"), head: [al("name"), al("date"), al("plate"), al("reason"), al("fine"), al("ded"), al("remn"), al("rstat"), al("rdate")], rows: L.map(x => [en(x.employeeId), x.date || "", pl(x.employeeId), x.reason || "", xr2(x.amount), xr2(cut(x)), xr2(dueRemaining(x)), x.repSent ? al("sent") : al("pend"), x.repDate || ""]) }],
+      kpis: [[al("t_total"), String(T.n), fmt0(T.resp) + " " + sar], [al("t_deliv"), String(T.sent), fmt0(T.paid) + " " + sar], [al("t_pend"), String(T.pend), fmt0(T.unp) + " " + sar], [al("t_rate"), T.rate + "%", ""]],
+      tables: [{ t: al("sec1"), head, hs: 16, cs: 20, pad: 10, w: [.05, .2, .09, .11, .12, .15, .15, .13], al: ["l", "l", "r", "r", "l", "r", "r", "l"],
+          rows: G.map((g, i) => [i + 1, en(g.eid), g.n, g.sent, stt(g), fmt0(g.resp), fmt0(g.unp), nts(g)]), total: ["", al("total"), T.n, T.sent, "", fmt0(T.resp), fmt0(T.unp), ""] },
+        { t: al("sec3"), head: [al("item"), al("count"), al("amt")], w: [.56, .17, .27], al: ["l", "r", "r"], rows: sum3.map(r => [r[0], r[1], fmt0(r[2])]) }],
+      notesT: al("sec4"), notes, bar: [al("grand"), fmt0(T.resp) + " " + sar] };
   }
   if (v === "accidents") {
     const L = accList().filter(x => inP(x.date)), sum = s => L.filter(x => x.status === s).length;
@@ -6336,11 +6375,12 @@ async function xpPdf(v, o){
   txt(`${S.period ? S.period + " · " : ""}${xl("generated")}: ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Riyadh" })}`, hx, y + 98, { sz: 18, c: "#889" });
   y += 128; g.fillStyle = "#0b3b60"; g.beginPath(); g.roundRect(M, y, R - M, 64, 14); g.fill(); txt(fitTxt(S.title, R - M - 40, 32, 800), M + 22, y + 43, { sz: 32, w: 800, c: "#fff" });
   y += 64 + 18;
+  if (S.sub) { txt(S.sub, M + 4, y + 6, { sz: 22, w: 600, c: "#556" }); y += 38; }
   if (S.note) { g.fillStyle = "#fff4d6"; g.fillRect(M, y, R - M, 44); g.fillStyle = "#b86e00"; g.fillRect(M, y, 6, 44); txt("⚠ " + S.note, M + 20, y + 30, { sz: 22, w: 700, c: "#8a5200" }); y += 44 + 14; }
   y += 4;
   if (S.kpis?.length) { const n = S.kpis.length, cw = (R - M - (n - 1) * 16) / n;
-    S.kpis.forEach(([l, val], i) => { const x = M + i * (cw + 16); g.fillStyle = "#f3f7fb"; g.beginPath(); g.roundRect(x, y, cw, 118, 14); g.fill(); g.fillStyle = i === 0 ? "#f0a81a" : "#1f6fb2"; g.fillRect(x, y + 18, 5, 82);
-      txt(fitTxt(l, cw - 36, 19, 600), x + 22, y + 38, { sz: 19, c: "#556", w: 600 }); txt(fitTxt(val, cw - 30, 36, 800), x + 22, y + 90, { sz: 36, w: 800, c: "#0b3b60" }); });
+    S.kpis.forEach(([l, val, sub], i) => { const x = M + i * (cw + 16); g.fillStyle = "#f3f7fb"; g.beginPath(); g.roundRect(x, y, cw, 118, 14); g.fill(); g.fillStyle = i === 0 ? "#f0a81a" : "#1f6fb2"; g.fillRect(x, y + 18, 5, 82);
+      txt(fitTxt(l, cw - 36, 19, 600), x + 22, y + 38, { sz: 19, c: "#556", w: 600 }); txt(fitTxt(val, cw - 30, 36, 800), x + 22, y + (sub ? 78 : 90), { sz: 36, w: 800, c: "#0b3b60" }); if (sub) txt(fitTxt(sub, cw - 36, 18, 600), x + 22, y + 104, { sz: 18, c: "#667", w: 600 }); });
     y += 118 + 30; }
   const foot = () => { pages.forEach((p, i) => { const gg = p.getContext("2d"); gg.fillStyle = "#eef2f6"; gg.fillRect(0, H - 70, W, 70); gg.font = `400 18px ${FONT}`; gg.fillStyle = "#667"; gg.textAlign = "left"; gg.fillText("ASB LOGISTICS · " + S.title, M, H - 28); gg.textAlign = "right"; gg.fillText(`${xl("page")} ${i + 1}/${pages.length}`, R, H - 28); }); };
   for (const T of S.tables) {
@@ -6358,6 +6398,16 @@ async function xpPdf(v, o){
       T.total.forEach((cell, i) => { const pad = T.pad ?? 14; txt(fitTxt(cell, cols[i] - 2 * pad, T.cs ? T.cs - 1 : 23, 800), al[i] === "r" ? x + cols[i] - pad : x + pad, y + 37, { sz: T.cs ? T.cs - 1 : 23, w: 800, c: "#0b3b60", al: al[i] === "r" ? "right" : "left" }); x += cols[i]; }); y += 54; }
     y += 30;
   }
+  if (S.notes?.length) {
+    const wrap = (str, mw, sz) => { g.font = `400 ${sz}px ${FONT}`; const out = []; let cur = ""; String(str).split(" ").forEach(w => { const tt = cur ? cur + " " + w : w; if (cur && g.measureText(tt).width > mw) { out.push(cur); cur = w; } else cur = tt; }); if (cur) out.push(cur); return out; };
+    const lines = S.notes.map((n, i) => wrap(`${i + 1}. ${n}`, R - M - 20, 22)), hh = 44 + lines.reduce((s2, l) => s2 + l.length * 32 + 6, 0);
+    if (y + hh > H - 110) newPage();
+    txt(S.notesT || "", M, y + 28, { sz: 26, w: 800, c: "#0b3b60" }); y += 46;
+    lines.forEach(l => { l.forEach(ln => { txt(ln, M + 10, y + 22, { sz: 22, c: "#1a2330" }); y += 32; }); y += 6; });
+    y += 14;
+  }
+  if (S.bar) { if (y + 90 > H - 110) newPage(); const gr2 = g.createLinearGradient(M, 0, R, 0); gr2.addColorStop(0, "#b42318"); gr2.addColorStop(1, "#d9483b"); g.fillStyle = gr2; g.beginPath(); g.roundRect(M, y, R - M, 84, 16); g.fill();
+    txt(fitTxt(S.bar[0], (R - M) * 0.55, 28, 800), M + 26, y + 53, { sz: 28, w: 800, c: "#fff" }); txt(fitTxt(S.bar[1], (R - M) * 0.4, 38, 800), R - 26, y + 55, { sz: 38, w: 800, c: "#fff", al: "right" }); y += 84; }
   foot();
   const d = new J({ unit: "pt", format: "a4" });
   pages.forEach((p, i) => { if (i) d.addPage(); d.addImage(p.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 595.28, 841.89); });
