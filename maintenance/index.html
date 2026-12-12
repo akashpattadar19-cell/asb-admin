@@ -207,6 +207,9 @@ Object.assign(L.ar, { req_send:"إرسال طلب إلى مركز الخدمة",
 Object.assign(L.bn, { opt_l:"ঐচ্ছিক", req_pick:"সমস্যা / সার্ভিস বেছে নিন", req_subject:"বিষয় লিখুন (ঐচ্ছিক)", req_need2:"কমপক্ষে একটি সার্ভিস বেছে নিন বা বিষয় লিখুন", job_req_t:"ASB এর জানানো সমস্যা", sel_n:"টি বাছাই" });
 Object.assign(L.en, { opt_l:"optional", req_pick:"Select the problems / services", req_subject:"Subject (optional)", req_need2:"Select at least one service or write a subject", job_req_t:"Problem reported by ASB", sel_n:"selected" });
 Object.assign(L.ar, { opt_l:"اختياري", req_pick:"اختر المشاكل / الخدمات", req_subject:"الموضوع (اختياري)", req_need2:"اختر خدمة واحدة على الأقل أو اكتب موضوعًا", job_req_t:"المشكلة التي أبلغت عنها ASB", sel_n:"محدد" });
+Object.assign(L.bn, { bf_need:"কাজ শুরুর আগে Before ছবি তুলতে হবে", bf_start:"Before ছবি (কাজ শুরুর আগে)", bf_hint:"📷 = কাজ শুরুর আগে Before ছবি লাগবে", bf_finish:"Before ছবি (এই কাজের জন্য প্রয়োজন)", need_bf:"Before ছবি দিতে হবে" });
+Object.assign(L.en, { bf_need:"Before photos are required before starting", bf_start:"Before photos (before starting work)", bf_hint:"📷 = Before photos are required before work starts", bf_finish:"Before photos (required for this work)", need_bf:"Before photos are required" });
+Object.assign(L.ar, { bf_need:"صور «قبل» مطلوبة قبل بدء العمل", bf_start:"صور «قبل» (قبل بدء العمل)", bf_hint:"📷 = صور «قبل» مطلوبة قبل بدء العمل", bf_finish:"صور «قبل» (مطلوبة لهذا العمل)", need_bf:"صور «قبل» مطلوبة" });
 /* ───────── icons (inline SVG, stroke style) ───────── */
 const gearPath = (() => { const pts = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, d = r => [(r[1] * Math.cos(a + r[0] * Math.PI / 180) + 12).toFixed(2), (r[1] * Math.sin(a + r[0] * Math.PI / 180) + 12).toFixed(2)].join(","); pts.push(d([-17, 7.6]), d([-10, 10]), d([10, 10]), d([17, 7.6])); } return "M" + pts.join("L") + "Z"; })();
 const IC = {
@@ -382,15 +385,18 @@ const lastKm = vid => recs().filter(r => r.vid === vid && +r.km > 0).reduce((m, 
 const fmtDate = d => d ? d.split("-").reverse().join("/") : "";
 const seriesOf = v => platePart(v.plate).l;
 
+/* services where "Before" photos are required (visible body / exterior / brake / radiator work) */
+const BF = new Set(["b01", "b02", "b03", "b04", "b05", "b06", "b07", "b08", "b11", "m06", "m07", "m17", "e12", "e13", "e16", "e17"]);
+const needsBf = items => (items || []).some(i => BF.has(i.k));
 /* ───────── repair requests (admin → service center) ───────── */
 const REQST = { pending: ["req_pending", "p-warn"], accepted: ["req_accepted", "p-warn"], done: ["req_done", "p-ok"], cancelled: ["req_cancelled", "p-bad"] };
 const reqList = vid => Object.entries(S.mq || {}).map(([id, r]) => ({ id, ...r })).filter(r => !vid || r.vid === vid).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-const reqChips = r => (r.items || []).length ? `<div class="chips">${r.items.map(i => `<span class="chip">${esc(svcName(i.k, i))}</span>`).join("")}</div>` : "";
+const reqChips = r => (r.items || []).length ? `<div class="chips">${r.items.map(i => `<span class="chip">${BF.has(i.k) ? "📷 " : ""}${esc(svcName(i.k, i))}</span>`).join("")}</div>` : "";
 const reqText = r => [(r.items || []).map(i => svcName(i.k, i)).join("، "), r.problem || ""].filter(Boolean).join(" — ");
 function reqRow(r, canCancel) {
   const st = REQST[r.status] || REQST.pending;
   return `<div class="rec"><div class="top"><span>${plateHtml(r.plate, "sm")}${r.urgent ? ` <span class="pill p-bad">${t("req_urgent")}</span>` : ""}</span><span class="pill ${st[1]}">${t(st[0])}</span></div>
-    ${reqChips(r)}${r.problem ? `<div style="font-weight:600;margin:4px 0">${esc(r.problem)}</div>` : ""}
+    ${reqChips(r)}${r.needBefore ? `<div class="sub warn">📷 ${t("bf_need")}</div>` : ""}${r.problem ? `<div style="font-weight:600;margin:4px 0">${esc(r.problem)}</div>` : ""}
     <div class="sub">${fmtDate(new Date(r.createdAt || Date.now()).toISOString().slice(0, 10))} · ${t("req_at")}: ${esc(r.acceptedCenter || r.center || t("req_any"))}${r.acceptedBy ? " · " + esc(r.acceptedBy) : ""}</div>
     ${canCancel && r.status === "pending" ? `<div style="margin-top:6px"><button class="btn bad sm" data-act="reqcancel" data-id="${esc(r.id)}">${t("req_cancel")}</button></div>` : ""}</div>`;
 }
@@ -403,7 +409,7 @@ async function reqSheet() {
   if (S.centers === null) { S.centers = []; try { S.centers = [...new Set(((await callUsers({ action: "list" })).users || []).filter(u => u.active !== false).map(u => u.center).filter(Boolean))]; } catch (e) { console.warn(e); } }
   S.rsel = [];
   sheet(`<h2 style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${svg("bell", 20)} ${t("req_t")} ${plateHtml(v.plate, "sm")}</h2>
-  <form id="qf"><div class="hint">${t("req_pick")}</div>${CATS.map(c => `<details class="rcat" style="--c1:${c.c1}"><summary><span class="ci sm">${svg(c.ic, 18)}</span><b>${t("cat_" + c.id)}</b><span class="cnt" data-cnt="${c.id}"></span></summary>${c.items.map(it => `<button type="button" class="svc" data-act="rtog" data-k="${it.k}" data-c="${c.id}"><span class="cb"></span><span>${esc(it.n[LANG])}</span></button>`).join("")}</details>`).join("")}
+  <form id="qf"><div class="hint">${t("req_pick")}</div>${CATS.map(c => `<details class="rcat" style="--c1:${c.c1}"><summary><span class="ci sm">${svg(c.ic, 18)}</span><b>${t("cat_" + c.id)}</b><span class="cnt" data-cnt="${c.id}"></span></summary>${c.items.map(it => `<button type="button" class="svc" data-act="rtog" data-k="${it.k}" data-c="${c.id}"><span class="cb"></span><span>${BF.has(it.k) ? "📷 " : ""}${esc(it.n[LANG])}</span></button>`).join("")}</details>`).join("")}<div class="kv" style="margin-top:6px">${t("bf_hint")}</div>
   <label class="f" style="margin-top:10px">${t("req_subject")}<textarea name="problem" rows="3"></textarea></label>
   ${S.centers.length ? `<label class="f">${t("req_center")}<select name="center"><option value="">${t("req_any")}</option>${S.centers.map(c => `<option>${esc(c)}</option>`).join("")}</select></label>` : ""}
   <label class="chk"><input type="checkbox" name="urgent"><span>${t("req_urgent")}</span></label>
@@ -415,7 +421,7 @@ document.addEventListener("submit", async e => {
   const problem = String(fd.get("problem") || "").trim(); if (!S.rsel.length && problem.length < 2) { $("#qerr").textContent = t("req_need2"); return; }
   btn.disabled = true;
   try {
-    const r = { vid: S.cur, plate: v.plate, type: v.type || "", model: v.model || "", problem, items: S.rsel.map(k => ({ k })), urgent: !!fd.get("urgent"), center: String(fd.get("center") || ""), status: "pending", createdAt: Date.now(), by: S.email };
+    const r = { vid: S.cur, plate: v.plate, type: v.type || "", model: v.model || "", problem, items: S.rsel.map(k => ({ k })), needBefore: needsBf(S.rsel.map(k => ({ k }))), urgent: !!fd.get("urgent"), center: String(fd.get("center") || ""), status: "pending", createdAt: Date.now(), by: S.email };
     const id = "mq" + uid(); await saveDoc("mreq", id, r); S.mq[id] = r; closeSheet(); render(); toast(t("req_sent"));
   } catch (er) { $("#qerr").textContent = t("save_fail") + ": " + (er.message || er); btn.disabled = false; }
 });
@@ -451,7 +457,7 @@ function jobCard(j) {
 function vWsHome() {
   const w = S.jobs.filter(j => j.status === "working"), d = S.jobs.filter(j => j.status === "done");
   return `<div class="card hero"><h2>${esc(S.center || BRAND)}</h2><p>${esc(S.name || "")}</p><button class="scanbtn" data-act="recv">${svg("plus", 22)}${t("recv_new")}</button></div>
-    ${S.reqs.length ? `<div class="card"><h2 style="display:flex;gap:7px;align-items:center">${svg("bell", 20)} ${t("ws_req_t")} <span class="pill p-warn">${S.reqs.length}</span></h2>${S.reqs.map(r => `<div class="rec"><div class="top"><span>${plateHtml(r.plate, "sm")}${r.urgent ? ` <span class="pill p-bad">${t("req_urgent")}</span>` : ""}</span></div><div class="nm" style="font-weight:700;margin-top:4px">${esc((r.drv && r.drv.name) || "")}</div>${reqChips(r)}<div style="margin:3px 0 8px">${esc(r.problem || "")}</div><button class="btn acc sm" data-act="recvreq" data-id="${esc(r.id)}">${svg("check", 16)} ${t("ws_req_recv")}</button></div>`).join("")}</div>` : ""}
+    ${S.reqs.length ? `<div class="card"><h2 style="display:flex;gap:7px;align-items:center">${svg("bell", 20)} ${t("ws_req_t")} <span class="pill p-warn">${S.reqs.length}</span></h2>${S.reqs.map(r => `<div class="rec"><div class="top"><span>${plateHtml(r.plate, "sm")}${r.urgent ? ` <span class="pill p-bad">${t("req_urgent")}</span>` : ""}</span></div><div class="nm" style="font-weight:700;margin-top:4px">${esc((r.drv && r.drv.name) || "")}</div>${reqChips(r)}${r.needBefore ? `<div class="sub warn">📷 ${t("bf_need")}</div>` : ""}<div style="margin:3px 0 8px">${esc(r.problem || "")}</div><button class="btn acc sm" data-act="recvreq" data-id="${esc(r.id)}">${svg("check", 16)} ${t("ws_req_recv")}</button></div>`).join("")}</div>` : ""}
     <div class="card"><h2 style="display:flex;gap:7px;align-items:center">${svg("wrench", 20)} ${t("ws_home_t")} <span class="pill p-warn">${w.length}</span></h2>${w.length ? w.map(jobCard).join("") : `<div class="empty">${t("ws_none_jobs")}</div>`}</div>
     ${d.length ? `<div class="card"><h3>${t("recent_done")}</h3>${d.slice(0, 5).map(jobCard).join("")}</div>` : ""}`;
 }
@@ -461,12 +467,14 @@ function vVerify() {
     <label class="chk"><input type="checkbox" name="c1"><span>${t("chk_plate")}</span></label><label class="chk"><input type="checkbox" name="c2"><span>${t("chk_driver")}</span></label>
     <label class="f" style="margin-top:12px">${t("complaint_l")} <small>(${t("opt_l")})</small><textarea name="complaint" rows="3" placeholder="${esc(t("complaint_ph"))}">${S.req ? esc(reqText(S.req)) : ""}</textarea></label>
     <label class="f">${t("km_in")}<input type="number" name="km" inputmode="numeric" min="0"></label>
+    ${S.req && S.req.needBefore ? `<div class="card oilbox"><label class="f" style="margin:0">${t("bf_start")} *<input type="file" name="before" accept="image/*" multiple required></label></div>` : ""}
     <div id="verr" class="err"></div><button class="btn acc full" type="submit">${t("start_work")}</button></form></div>`;
 }
 function vJobWs() {
   const j = S.job, v = S.veh[S.cur], no = S.sel.filter(s => s.k === "other").length;
   return `<div class="jbanner"><span class="dot"></span><div><b>${t("working")}</b><small>${t("since_l")} ${hm(j.openedAt)} · ${ago(j.openedAt)}</small></div></div>` + drvCard(v, true)
     + ((j.reqItems || []).length || j.reqNote ? `<div class="card reqc"><h3>${svg("bell", 16)} ${t("job_req_t")}${j.reqUrgent === "true" ? ` <span class="pill p-bad">${t("req_urgent")}</span>` : ""}</h3>${reqChips({ items: j.reqItems })}${j.reqNote ? `<div style="font-weight:600;margin-top:6px">${esc(j.reqNote)}</div>` : ""}</div>` : "")
+    + ((j.before || []).length ? `<div class="card"><h3>${t("before_l")}</h3><div class="thumbs">${j.before.map(x => `<img data-p="${esc(x)}" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`).join("")}</div></div>` : "")
     + `<div class="card"><h3>${t("complaint_l")}</h3><div style="font-weight:600;line-height:1.5">${esc(j.complaint) || "—"}</div><div class="kv kvi" style="margin-top:8px">${svg("user", 14)} ${t("rep_l")}: <b>${esc(j.rep || "")}</b> · ${t("km_in")}: <b>${j.kmIn ? money(j.kmIn) : "—"}</b></div></div>`
     + `<div class="card"><h2>${t("fin_t")}</h2><div class="hint">${t("fin_hint")}</div><div class="cats">${CATS.map(catTile).join("")}<button class="cat wide" data-act="cat" data-c="o" style="--c1:#64748b;--c2:#334155">${no ? `<span class="bd">${no}</span>` : ""}<span class="ci">${svg("pencil", 24)}</span><b>${t("cat_o")}</b></button></div></div>`
     + `<div class="short" style="grid-template-columns:1fr"><button class="sc" data-act="go" data-p="hist"><i>${svg("history", 20)}</i>${t("ws_hist_t")}</button></div>`
@@ -726,7 +734,7 @@ function newRecord() {
   ${one && !S.ws ? `<h3 style="margin-top:4px">${t("next_t")}</h3>
   <div class="grid2"><label class="f">${t("next_km")}<input type="number" name="nextKm" inputmode="numeric" min="0" placeholder="${df && df[0] ? t("eg") + " " + ((km0 || 0) + df[0]) : t("optional")}"></label>
   <label class="f">${t("next_date")}<input type="date" name="nextDate" value="${df && df[1] ? addDays(df[1]) : ""}"></label></div>` : ""}
-  <label class="f">${t("before")}<input type="file" name="before" accept="image/*" multiple></label>
+  ${S.ws ? (needsBf(S.sel) && !(S.job && (S.job.before || []).length) ? `<label class="f">${t("bf_finish")} *<input type="file" name="before" accept="image/*" multiple required></label>` : "") : `<label class="f">${t("before")}<input type="file" name="before" accept="image/*" multiple></label>`}
   <label class="f">${t("after")}<input type="file" name="after" accept="image/*" multiple></label>
   <label class="f">${t("note")}<textarea name="note" rows="2"></textarea></label>
   <div id="rerr" class="err"></div>
@@ -740,13 +748,14 @@ document.addEventListener("submit", async e => {
     const inv = [...f.invoice.files]; if (S.ws && !inv.length) throw new Error(t("no_inv"));
     const pl = [...f.plateImg.files], hasOil = S.sel.some(x => x.k === "m01"), od = hasOil ? [...f.odoImg.files] : [], oil = hasOil ? +(fd.get("oil") || 0) : 0, kmNow = +fd.get("km") || 0;
     if (S.ws && !pl.length) throw new Error(t("need_plate"));
+    const needBefore = S.ws && needsBf(S.sel); if (needBefore && !(S.job && (S.job.before || []).length) && !(f.before && f.before.files.length)) throw new Error(t("need_bf"));
     if (hasOil && S.ws) { if (!kmNow) throw new Error(t("need_km")); if (!od.length) throw new Error(t("need_odo")); if (!oil) throw new Error(t("need_oil")); }
-    const bf = [...f.before.files], af = [...f.after.files];
+    const bf = f.before ? [...f.before.files] : [], af = [...f.after.files];
     const invoice = inv.length ? await uploadPhotos(inv, S.cur) : [], before = bf.length ? await uploadPhotos(bf, S.cur) : [], after = af.length ? await uploadPhotos(af, S.cur) : [];
     const plateImg = pl.length ? await uploadPhotos(pl, S.cur) : [], odoImg = od.length ? await uploadPhotos(od, S.cur) : [];
     const items = S.sel.map((s0, i) => ({ k: s0.k, title: s0.title, cost: r2(fd.get("c_" + i)) }));
     if (S.ws) {
-      const { error } = await sb.rpc("ws_job_finish", { p: { job: S.job.id, date: fd.get("date"), km: +fd.get("km") || 0, note: String(fd.get("note") || "").trim(), invoiceNo: String(fd.get("invoiceNo") || "").trim(), before, after, invoice, plateImg, odoImg, oil, items } });
+      const { error } = await sb.rpc("ws_job_finish", { p: { job: S.job.id, date: fd.get("date"), km: +fd.get("km") || 0, note: String(fd.get("note") || "").trim(), invoiceNo: String(fd.get("invoiceNo") || "").trim(), before, after, invoice, plateImg, odoImg, oil, items, needBefore: needBefore ? "true" : "" } });
       if (error) throw error;
       await refreshJobs(); S.job = null; S.cur = null; S.sel = []; closeSheet(); S.page = "home"; render(); window.scrollTo(0, 0); toast(t("job_done")); return;
     } else {
@@ -907,9 +916,11 @@ document.addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target, fd = new FormData(f), btn = f.querySelector("button[type=submit]");
   if (!(fd.get("c1") && fd.get("c2"))) { $("#verr").textContent = t("need_verify"); return; }
   const cmp = String(fd.get("complaint") || "").trim();
+  const bfs = f.before ? [...f.before.files] : []; if (S.req && S.req.needBefore && !bfs.length) { $("#verr").textContent = t("need_bf"); return; }
   btn.disabled = true;
   try {
-    const { data, error } = await sb.rpc("ws_job_open", { p: { vid: S.cur, verified: "true", complaint: cmp, km: +fd.get("km") || 0, req: S.req ? S.req.id : "" } }); if (error) throw error;
+    const before = bfs.length ? await uploadPhotos(bfs, S.cur) : [];
+    const { data, error } = await sb.rpc("ws_job_open", { p: { vid: S.cur, verified: "true", complaint: cmp, km: +fd.get("km") || 0, req: S.req ? S.req.id : "", before } }); if (error) throw error;
     S.req = null; await refreshJobs(); S.sel = []; enterJob(S.jobs.find(j => j.id === data.id) || null);
     if (!S.job) throw new Error("job not found"); S.page = "dash"; render(); window.scrollTo(0, 0);
   } catch (er) { $("#verr").textContent = t("save_fail") + ": " + (er.message || er); btn.disabled = false; }
