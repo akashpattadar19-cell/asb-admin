@@ -200,6 +200,9 @@ Object.assign(L.ar, { login_t:"تسجيل الدخول", ws_home_t:"المركب
 Object.assign(L.bn, { plate_img:"গাড়ির প্লেট নম্বরের ছবি", odo_img:"ওডোমিটারের (কিমি) ছবি", oil_next_t:"পরবর্তী তেল পরিবর্তন", oil_next_l:"পরবর্তী পরিবর্তন", need_plate:"গাড়ির প্লেট নম্বরের ছবি দিতে হবে", need_odo:"ইঞ্জিন অয়েলের জন্য ওডোমিটারের ছবি দিতে হবে", need_oil:"৫০০০ বা ১০০০০ কিমি বেছে নিন", need_km:"বর্তমান কিমি লিখুন", oil_pick:"বেছে নিন" });
 Object.assign(L.en, { plate_img:"Photo of the vehicle's plate number", odo_img:"Photo of the odometer (km)", oil_next_t:"Next oil change", oil_next_l:"Next change at", need_plate:"The plate-number photo is required", need_odo:"The odometer photo is required for an oil change", need_oil:"Choose 5000 or 10000 km", need_km:"Enter the current odometer km", oil_pick:"Choose" });
 Object.assign(L.ar, { plate_img:"صورة لوحة المركبة", odo_img:"صورة عداد المسافة (كم)", oil_next_t:"تغيير الزيت القادم", oil_next_l:"التغيير القادم عند", need_plate:"صورة اللوحة مطلوبة", need_odo:"صورة العداد مطلوبة عند تغيير الزيت", need_oil:"اختر 5000 أو 10000 كم", need_km:"أدخل قراءة العداد الحالية", oil_pick:"اختر" });
+Object.assign(L.bn, { req_send:"সার্ভিস সেন্টারে রিকুয়েস্ট পাঠান", req_t:"মেরামতের রিকুয়েস্ট", req_problem:"সমস্যা / কী কাজ করাতে হবে", req_urgent:"জরুরি", req_center:"কোন সার্ভিস সেন্টার", req_any:"যেকোনো সেন্টার", req_sent:"রিকুয়েস্ট পাঠানো হয়েছে", req_list_t:"সার্ভিস রিকুয়েস্ট", req_pending:"অপেক্ষায়", req_accepted:"সার্ভিসে আছে", req_done:"সম্পন্ন", req_cancelled:"বাতিল", req_cancel:"রিকুয়েস্ট বাতিল", req_none:"কোনো রিকুয়েস্ট নেই", ws_req_t:"ASB এর রিকুয়েস্ট", ws_req_recv:"গাড়ি গ্রহণ করুন", req_need:"সমস্যা লিখুন", req_by:"পাঠিয়েছেন", req_at:"সেন্টার" });
+Object.assign(L.en, { req_send:"Send request to service center", req_t:"Repair request", req_problem:"Problem / work needed", req_urgent:"Urgent", req_center:"Service center", req_any:"Any center", req_sent:"Request sent", req_list_t:"Service requests", req_pending:"Waiting", req_accepted:"In service", req_done:"Done", req_cancelled:"Cancelled", req_cancel:"Cancel request", req_none:"No requests", ws_req_t:"Requests from ASB", ws_req_recv:"Receive the car", req_need:"Write the problem", req_by:"Sent by", req_at:"Center" });
+Object.assign(L.ar, { req_send:"إرسال طلب إلى مركز الخدمة", req_t:"طلب إصلاح", req_problem:"المشكلة / العمل المطلوب", req_urgent:"عاجل", req_center:"مركز الخدمة", req_any:"أي مركز", req_sent:"تم إرسال الطلب", req_list_t:"طلبات الخدمة", req_pending:"بالانتظار", req_accepted:"قيد الخدمة", req_done:"تم", req_cancelled:"ملغي", req_cancel:"إلغاء الطلب", req_none:"لا توجد طلبات", ws_req_t:"طلبات من ASB", ws_req_recv:"استلام المركبة", req_need:"اكتب المشكلة", req_by:"أرسله", req_at:"المركز" });
 /* ───────── icons (inline SVG, stroke style) ───────── */
 const gearPath = (() => { const pts = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, d = r => [(r[1] * Math.cos(a + r[0] * Math.PI / 180) + 12).toFixed(2), (r[1] * Math.sin(a + r[0] * Math.PI / 180) + 12).toFixed(2)].join(","); pts.push(d([-17, 7.6]), d([-10, 10]), d([10, 10]), d([17, 7.6])); } return "M" + pts.join("L") + "Z"; })();
 const IC = {
@@ -313,7 +316,7 @@ const svcIc = (k, s) => svg(k === "other" ? "pencil" : BYK[k] ? CAT[BYK[k].cat].
 const keyName = k => k.startsWith("other:") ? (k.slice(6) || t("other_tag")) : svcName(k);
 
 /* ───────── state ───────── */
-const S = { role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, cat: "", sel: [], ws: false, uid: "", center: "", found: [], showAll: false, users: null, wsHist: {}, seenP: new Set(), jobs: [], job: null, mj: {}, month: "", q: "", series: "", urls: {}, email: "" };
+const S = { role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, cat: "", sel: [], ws: false, uid: "", center: "", found: [], showAll: false, users: null, wsHist: {}, mq: {}, reqs: [], req: null, centers: null, seenP: new Set(), jobs: [], job: null, mj: {}, month: "", q: "", series: "", urls: {}, email: "" };
 const ready = () => !!S.role;
 function toast(m) { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2400); }
 
@@ -328,7 +331,7 @@ async function loadColl(coll) {
   }
   return m;
 }
-async function loadAll() { [S.emp, S.veh, S.mt, S.mj] = await Promise.all([loadColl("employees"), loadColl("vehicle"), loadColl("maint"), loadColl("mjob")]); }
+async function loadAll() { [S.emp, S.veh, S.mt, S.mj, S.mq] = await Promise.all([loadColl("employees"), loadColl("vehicle"), loadColl("maint"), loadColl("mjob"), loadColl("mreq")]); }
 async function saveDoc(coll, id, data) { const { error } = await sb.from("docs").upsert({ coll, id, data }, { onConflict: "coll,id" }); if (error) throw error; }
 async function delDoc(coll, id) { const { error } = await sb.from("docs").delete().eq("coll", coll).eq("id", id); if (error) throw error; }
 async function signed(path) {
@@ -375,6 +378,39 @@ const lastKm = vid => recs().filter(r => r.vid === vid && +r.km > 0).reduce((m, 
 const fmtDate = d => d ? d.split("-").reverse().join("/") : "";
 const seriesOf = v => platePart(v.plate).l;
 
+/* ───────── repair requests (admin → service center) ───────── */
+const REQST = { pending: ["req_pending", "p-warn"], accepted: ["req_accepted", "p-warn"], done: ["req_done", "p-ok"], cancelled: ["req_cancelled", "p-bad"] };
+const reqList = vid => Object.entries(S.mq || {}).map(([id, r]) => ({ id, ...r })).filter(r => !vid || r.vid === vid).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+function reqRow(r, canCancel) {
+  const st = REQST[r.status] || REQST.pending;
+  return `<div class="rec"><div class="top"><span>${plateHtml(r.plate, "sm")}${r.urgent ? ` <span class="pill p-bad">${t("req_urgent")}</span>` : ""}</span><span class="pill ${st[1]}">${t(st[0])}</span></div>
+    <div style="font-weight:600;margin:4px 0">${esc(r.problem || "")}</div>
+    <div class="sub">${fmtDate(new Date(r.createdAt || Date.now()).toISOString().slice(0, 10))} · ${t("req_at")}: ${esc(r.acceptedCenter || r.center || t("req_any"))}${r.acceptedBy ? " · " + esc(r.acceptedBy) : ""}</div>
+    ${canCancel && r.status === "pending" ? `<div style="margin-top:6px"><button class="btn bad sm" data-act="reqcancel" data-id="${esc(r.id)}">${t("req_cancel")}</button></div>` : ""}</div>`;
+}
+function reqAdminCard() {
+  const l = reqList().filter(r => r.status !== "cancelled").slice(0, 8);
+  return `<div class="card" id="reqAdm"><h2 style="display:flex;gap:7px;align-items:center">${svg("bell", 20)} ${t("req_list_t")} <span class="pill ${l.some(r => r.status === "pending") ? "p-warn" : "p-ok"}">${reqList().filter(r => r.status === "pending").length}</span></h2>${l.length ? l.map(r => reqRow(r, true)).join("") : `<div class="empty">${t("req_none")}</div>`}</div>`;
+}
+async function reqSheet() {
+  const v = S.veh[S.cur]; if (!v) return;
+  if (S.centers === null) { S.centers = []; try { S.centers = [...new Set(((await callUsers({ action: "list" })).users || []).filter(u => u.active !== false).map(u => u.center).filter(Boolean))]; } catch (e) { console.warn(e); } }
+  sheet(`<h2 style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${svg("bell", 20)} ${t("req_t")} ${plateHtml(v.plate, "sm")}</h2>
+  <form id="qf"><label class="f">${t("req_problem")} *<textarea name="problem" rows="4" required></textarea></label>
+  ${S.centers.length ? `<label class="f">${t("req_center")}<select name="center"><option value="">${t("req_any")}</option>${S.centers.map(c => `<option>${esc(c)}</option>`).join("")}</select></label>` : ""}
+  <label class="chk"><input type="checkbox" name="urgent"><span>${t("req_urgent")}</span></label>
+  <div id="qerr" class="err"></div><div class="row"><button type="button" class="btn sec" data-act="closesheet">${t("cancel")}</button><button class="btn" type="submit">${t("req_send")}</button></div></form>`);
+}
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "qf") return;
+  e.preventDefault(); const fd = new FormData(e.target), btn = e.target.querySelector("button[type=submit]"), v = S.veh[S.cur];
+  const problem = String(fd.get("problem") || "").trim(); if (problem.length < 2) { $("#qerr").textContent = t("req_need"); return; }
+  btn.disabled = true;
+  try {
+    const r = { vid: S.cur, plate: v.plate, type: v.type || "", model: v.model || "", problem, urgent: !!fd.get("urgent"), center: String(fd.get("center") || ""), status: "pending", createdAt: Date.now(), by: S.email };
+    const id = "mq" + uid(); await saveDoc("mreq", id, r); S.mq[id] = r; closeSheet(); render(); toast(t("req_sent"));
+  } catch (er) { $("#qerr").textContent = t("save_fail") + ": " + (er.message || er); btn.disabled = false; }
+});
 /* ───────── service-center job flow ───────── */
 const hm = ms => { const d = new Date(+ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
 const ago = ms => { const m = Math.max(0, Math.floor((Date.now() - ms) / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60); return d ? d + t("d_unit") + " " + h + t("h_unit") : h ? h + t("h_unit") + " " + (m % 60) + t("m_unit") : (m % 60) + t("m_unit"); };
@@ -385,10 +421,11 @@ function ingestJob(j) {
 async function refreshJobs() {
   const { data, error } = await sb.rpc("ws_jobs_list"); if (error) throw error;
   S.jobs = data || []; S.jobs.forEach(ingestJob);
+  try { const r = await sb.rpc("ws_requests_list"); S.reqs = r.data || []; S.reqs.forEach(q => ingestJob({ vid: q.vid, plate: q.plate, type: q.type, model: q.model, drv: q.drv })); } catch (e) { S.reqs = []; }
   if (S.job) { const f = S.jobs.find(j => j.id === S.job.id); if (f) S.job = f; }
 }
 function wsPick(id) {
-  S.sel = []; S.q = ""; S.found = []; S.cur = id;
+  S.req = null; S.sel = []; S.q = ""; S.found = []; S.cur = id;
   const j = S.jobs.find(x => x.vid === id && x.status === "working");
   if (j) { S.job = j; S.page = "dash"; toast(t("open_exists")); } else { S.job = null; S.page = "verify"; }
   render(); window.scrollTo(0, 0);
@@ -402,6 +439,7 @@ function jobCard(j) {
 function vWsHome() {
   const w = S.jobs.filter(j => j.status === "working"), d = S.jobs.filter(j => j.status === "done");
   return `<div class="card hero"><h2>${esc(S.center || BRAND)}</h2><p>${esc(S.name || "")}</p><button class="scanbtn" data-act="recv">${svg("plus", 22)}${t("recv_new")}</button></div>
+    ${S.reqs.length ? `<div class="card"><h2 style="display:flex;gap:7px;align-items:center">${svg("bell", 20)} ${t("ws_req_t")} <span class="pill p-warn">${S.reqs.length}</span></h2>${S.reqs.map(r => `<div class="rec"><div class="top"><span>${plateHtml(r.plate, "sm")}${r.urgent ? ` <span class="pill p-bad">${t("req_urgent")}</span>` : ""}</span></div><div class="nm" style="font-weight:700;margin-top:4px">${esc((r.drv && r.drv.name) || "")}</div><div style="margin:3px 0 8px">${esc(r.problem || "")}</div><button class="btn acc sm" data-act="recvreq" data-id="${esc(r.id)}">${svg("check", 16)} ${t("ws_req_recv")}</button></div>`).join("")}</div>` : ""}
     <div class="card"><h2 style="display:flex;gap:7px;align-items:center">${svg("wrench", 20)} ${t("ws_home_t")} <span class="pill p-warn">${w.length}</span></h2>${w.length ? w.map(jobCard).join("") : `<div class="empty">${t("ws_none_jobs")}</div>`}</div>
     ${d.length ? `<div class="card"><h3>${t("recent_done")}</h3>${d.slice(0, 5).map(jobCard).join("")}</div>` : ""}`;
 }
@@ -409,7 +447,7 @@ function vVerify() {
   const v = S.veh[S.cur];
   return drvCard(v, true) + `<div class="card"><h2 style="display:flex;gap:7px;align-items:center">${svg("check", 20)} ${t("step1_t")}</h2><form id="vf">
     <label class="chk"><input type="checkbox" name="c1"><span>${t("chk_plate")}</span></label><label class="chk"><input type="checkbox" name="c2"><span>${t("chk_driver")}</span></label>
-    <label class="f" style="margin-top:12px">${t("complaint_l")}<textarea name="complaint" rows="3" placeholder="${esc(t("complaint_ph"))}"></textarea></label>
+    <label class="f" style="margin-top:12px">${t("complaint_l")}<textarea name="complaint" rows="3" placeholder="${esc(t("complaint_ph"))}">${S.req ? esc(S.req.problem || "") : ""}</textarea></label>
     <label class="f">${t("km_in")}<input type="number" name="km" inputmode="numeric" min="0"></label>
     <div id="verr" class="err"></div><button class="btn acc full" type="submit">${t("start_work")}</button></form></div>`;
 }
@@ -469,7 +507,7 @@ function chips() {
   return `<div class="chips" id="chips"><button class="chip ${S.series ? "" : "on"}" data-act="ser" data-s="">${t("all")} · ${vehList().length}</button>${Object.entries(m).sort().map(([s, n]) => `<button class="chip ${S.series === s ? "on" : ""}" data-act="ser" data-s="${esc(s)}">${esc(s.split("").join(" "))} · ${n}</button>`).join("")}</div>`;
 }
 function picker() {
-  return (S.ws ? "" : jobsAdminCard()) + `<div class="card hero"><h2>${t("find_car")}</h2><p>${t("find_sub")}</p><button class="scanbtn" data-act="scan">${svg("camera", 22)}${t("scan_plate")}</button></div>
+  return (S.ws ? "" : reqAdminCard() + jobsAdminCard()) + `<div class="card hero"><h2>${t("find_car")}</h2><p>${t("find_sub")}</p><button class="scanbtn" data-act="scan">${svg("camera", 22)}${t("scan_plate")}</button></div>
     ${S.ws ? "" : `<div class="short" style="margin-bottom:12px"><button class="sc" data-act="go" data-p="cost"><i>${svg("cash", 20)}</i>${t("tab_cost")}</button><button class="sc" data-act="go" data-p="rem"><i>${svg("bell", 20)}</i>${t("tab_rem")}</button><button class="sc" data-act="go" data-p="users"><i>${svg("users", 20)}</i>${t("users_tile")}</button></div>`}
     <div class="card"><input id="q" placeholder="${esc(t("search_ph"))}" value="${esc(S.q)}" autocomplete="off" style="margin-bottom:10px">${S.ws ? "" : (S.showAll ? chips() : "")}<div id="plist">${S.ws ? plist(S.found.filter(id => S.veh[id]).map(id => ({ id, ...S.veh[id] }))) : (S.showAll || S.q.trim() ? plist(filtered()) : `<div class="empty">${t("find_hint")}</div>`)}</div>
     ${S.ws ? "" : `<div style="text-align:center;margin-top:8px"><button class="btn sec sm" data-act="showall">${S.showAll ? t("hide_all") : t("show_all")}</button></div>`}</div>`;
@@ -486,11 +524,10 @@ function catTile(c) {
 function vDash() {
   if (S.ws) return vJobWs();
   const v = S.veh[S.cur], no = S.sel.filter(s => s.k === "other").length;
-  return drvCard(v) + `<div class="card"><h2>${t("svc_title")}</h2><div class="hint">${t("tap_hint")}</div>
-    <div class="cats">${CATS.map(catTile).join("")}
-    <button class="cat wide" data-act="cat" data-c="o" style="--c1:#64748b;--c2:#334155">${no ? `<span class="bd">${no}</span>` : ""}<span class="ci">${svg("pencil", 24)}</span><b>${t("cat_o")}</b></button></div></div>
+  const rq = reqList(S.cur).filter(r => r.status !== "cancelled");
+  return drvCard(v) + `<button class="btn acc full" data-act="reqnew" style="margin-bottom:12px">${svg("bell", 18)} ${t("req_send")}</button>
     ${S.ws ? `<div class="short" style="grid-template-columns:1fr"><button class="sc" data-act="go" data-p="hist"><i>${svg("history", 20)}</i>${t("ws_hist_t")}</button></div><div style="height:12px"></div>` : `<div class="short"><button class="sc" data-act="go" data-p="hist"><i>${svg("file", 20)}</i>${t("file_t")}</button><button class="sc" data-act="go" data-p="cost"><i>${svg("cash", 20)}</i>${t("tab_cost")}</button><button class="sc" data-act="go" data-p="rem"><i>${svg("bell", 20)}</i>${t("tab_rem")}</button></div>
-    <div style="height:12px"></div>`}` + recent(S.cur, S.ws ? 5 : 3);
+    <div style="height:12px"></div>`}` + (rq.length ? `<div class="card"><h3>${t("req_list_t")}</h3>${rq.slice(0, 5).map(r => reqRow(r, true)).join("")}</div>` : "") + recent(S.cur, S.ws ? 5 : 3);
 }
 function otherRow() {
   return `<div class="card"><h3>${t("cat_o")}</h3><div class="row"><input id="oth" placeholder="${esc(t("other_ph"))}" maxlength="120" autocomplete="off"><button class="btn fit" data-act="addo">${svg("plus", 16)} ${t("add")}</button></div></div>`;
@@ -615,7 +652,7 @@ function goBack() {
   const p = S.page;
   if (S.ws) {
     if (p === "cat" || p === "hist") S.page = "dash";
-    else if (p === "verify") { S.cur = null; S.page = "find"; }
+    else if (p === "verify") { S.page = S.req ? "home" : "find"; S.cur = null; S.req = null; }
     else { S.cur = null; S.job = null; S.sel = []; S.q = ""; S.found = []; S.page = "home"; }
   }
   else if (p === "cat" || p === "hist") S.page = "dash";
@@ -859,8 +896,8 @@ document.addEventListener("submit", async e => {
   const cmp = String(fd.get("complaint") || "").trim(); if (cmp.length < 2) { $("#verr").textContent = t("need_complaint"); return; }
   btn.disabled = true;
   try {
-    const { data, error } = await sb.rpc("ws_job_open", { p: { vid: S.cur, verified: "true", complaint: cmp, km: +fd.get("km") || 0 } }); if (error) throw error;
-    await refreshJobs(); S.job = S.jobs.find(j => j.id === data.id) || null; S.sel = [];
+    const { data, error } = await sb.rpc("ws_job_open", { p: { vid: S.cur, verified: "true", complaint: cmp, km: +fd.get("km") || 0, req: S.req ? S.req.id : "" } }); if (error) throw error;
+    S.req = null; await refreshJobs(); S.job = S.jobs.find(j => j.id === data.id) || null; S.sel = [];
     if (!S.job) throw new Error("job not found"); S.page = "dash"; render(); window.scrollTo(0, 0);
   } catch (er) { $("#verr").textContent = t("save_fail") + ": " + (er.message || er); btn.disabled = false; }
 });
@@ -973,6 +1010,17 @@ document.addEventListener("click", async e => {
   }
   else if (a === "pick") { S.cur = null; S.sel = []; S.q = ""; S.series = ""; S.page = "home"; render(); window.scrollTo(0, 0); }
   else if (a === "sel" && S.ws) { closeSheet(); wsPick(b.dataset.id); }
+  else if (a === "reqnew") reqSheet();
+  else if (a === "reqcancel") {
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = t("del_sure"); setTimeout(() => { b.dataset.sure = ""; b.textContent = t("req_cancel"); }, 3000); return; }
+    try { const r = S.mq[b.dataset.id]; if (r && r.status === "pending") { const n = { ...r, status: "cancelled" }; await saveDoc("mreq", b.dataset.id, n); S.mq[b.dataset.id] = n; render(); } } catch (er) { toast(t("save_fail") + ": " + (er.message || er)); }
+  }
+  else if (a === "recvreq") {
+    const r = S.reqs.find(x => x.id === b.dataset.id); if (!r) return;
+    ingestJob({ vid: r.vid, plate: r.plate, type: r.type, model: r.model, drv: r.drv });
+    const j = S.jobs.find(x => x.vid === r.vid && x.status === "working"); if (j) { wsPick(r.vid); return; }
+    S.req = r; S.cur = r.vid; S.job = null; S.sel = []; S.page = "verify"; render(); window.scrollTo(0, 0);
+  }
   else if (a === "recv") { S.page = "find"; S.q = ""; S.found = []; render(); window.scrollTo(0, 0); }
   else if (a === "openjob") { const j = S.jobs.find(x => x.id === b.dataset.id); if (j) { S.job = j; S.cur = j.vid; S.sel = []; S.page = "dash"; render(); window.scrollTo(0, 0); } }
   else if (a === "canceljob") {
