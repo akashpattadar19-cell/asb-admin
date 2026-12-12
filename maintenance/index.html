@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16365f">
+<title>ASB Maintenance</title>
+<link rel="icon" href="../icon.png">
+<style>
+:root{--bg:#f2f5f9;--card:#fff;--ink:#14213a;--mut:#667085;--line:#e3e8ef;--pri:#16365f;--acc:#e8a317;--bad:#c62828;--ok:#1b7f4b;--warn:#b26a00}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;padding-bottom:70px}
+header{background:var(--pri);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+header b{font-size:16px;letter-spacing:.2px}header small{opacity:.75;margin-left:auto;font-size:11px}
+main{max-width:640px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+h2{font-size:15px;margin:2px 0 10px}h3{font-size:13px;margin:0 0 6px;color:var(--mut);font-weight:600}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:600 14px inherit;font-family:inherit;background:var(--pri);color:#fff;cursor:pointer}
+.btn.sec{background:#e9eef5;color:var(--pri)}.btn.acc{background:var(--acc);color:#2b1d00}.btn.bad{background:#fbe9e9;color:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}.btn.full{width:100%}.btn:disabled{opacity:.5}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:14px inherit;font-family:inherit;background:#fff;color:var(--ink)}
+label.f{display:block;margin:0 0 9px;font-size:12px;color:var(--mut)}label.f>input,label.f>select,label.f>textarea{margin-top:3px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}.row>.fit{flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.drv{display:flex;gap:12px;align-items:center}.drv img,.drv .ph{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#dfe6ee;flex:none;display:grid;place-items:center;font-size:26px}
+.drv .nm{font-weight:700;font-size:15px}.kv{font-size:12px;color:var(--mut)}.kv b{color:var(--ink);font-weight:600}
+.plate{display:inline-block;border:2px solid #222;border-radius:6px;padding:1px 8px;font:700 15px/1.4 ui-monospace,Menlo,monospace;background:#fff;letter-spacing:1px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:30}
+.tabs button{flex:1;border:0;background:none;padding:7px 0 6px;font:inherit;font-size:10.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer}
+.tabs button span{font-size:19px;line-height:1}.tabs button.on{color:var(--pri);font-weight:700}
+.jobs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.job{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
+.job span{display:block;font-size:24px}.job small{display:block;font-size:11.5px;margin-top:3px;line-height:1.25}
+.pill{display:inline-block;border-radius:20px;padding:1px 9px;font-size:11px;font-weight:600}
+.p-bad{background:#fde8e8;color:var(--bad)}.p-warn{background:#fff3da;color:var(--warn)}.p-ok{background:#e3f6ec;color:var(--ok)}.p-mut{background:#edf0f4;color:var(--mut)}
+.rec{border-top:1px solid var(--line);padding:9px 0}.rec:first-child{border-top:0}
+.rec .top{display:flex;justify-content:space-between;gap:8px;font-weight:600}.rec .sub{font-size:12px;color:var(--mut)}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.thumbs img{width:56px;height:56px;border-radius:8px;object-fit:cover;border:1px solid var(--line);cursor:pointer}
+.tl{border-left:3px solid var(--line);margin-left:6px;padding-left:12px}.tl .rec{border:0;position:relative;padding:6px 0}
+.tl .rec:before{content:"";position:absolute;left:-18px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.sheet{position:fixed;inset:0;background:rgba(10,20,40,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px}
+.scan{position:fixed;inset:0;background:#000;z-index:60;display:flex;flex-direction:column}
+.scan video{flex:1;width:100%;object-fit:cover;min-height:0}
+.scan .guide{position:absolute;left:8%;right:8%;top:30%;height:22%;border:3px solid var(--acc);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.45)}
+.scan .msg{position:absolute;top:12px;left:12px;right:12px;color:#fff;text-align:center;font-size:13px;text-shadow:0 1px 3px #000}
+.scan .bar{padding:12px;display:flex;gap:8px;background:#000}
+.empty{text-align:center;color:var(--mut);padding:22px 8px}.err{color:var(--bad);font-size:13px}
+.big{font-size:22px;font-weight:800}.tot{display:flex;justify-content:space-between;padding:5px 0;border-top:1px dashed var(--line)}
+.tot:first-of-type{border-top:0}.hide{display:none!important}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:80;display:grid;place-items:center}.lb img{max-width:96vw;max-height:92vh}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;z-index:90;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1}
+</style></head><body>
+<header><b>🔧 ASB Maintenance</b><small id="who"></small></header>
+<main id="app"><div class="empty">লোড হচ্ছে…</div></main>
+<nav class="tabs hide" id="tabs"></nav>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+"use strict";
+const SB_URL="https://hpkfwmlauxjompovpuvq.supabase.co", SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhwa2Z3bWxhdXhqb21wb3ZwdXZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyODQyODcsImV4cCI6MjEwODg2MDI4N30.nsUUw52Bpdi7GUTQt4T4z9GbZOXjVw7ookHc168PIJs";
+const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const todayKey = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const r2 = n => Math.round((+n || 0) * 100) / 100, money = n => r2(n).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ───────── job types ───────── */
+const POS3 = ["সামনের দুই চাকা", "পিছনের দুই চাকা", "চার চাকাই"];
+const JOBS = {
+  oil: { ic: "🛢️", n: "ইঞ্জিন অয়েল পরিবর্তন", km: 5000, days: 90, fields: [{ k: "grade", l: "তেলের ধরন / গ্রেড", ph: "যেমন 5W-30" }, { k: "filter", l: "অয়েল ফিল্টারও বদলানো হয়েছে", t: "chk" }] },
+  tire: { ic: "🛞", n: "টায়ার পরিবর্তন", km: 40000, days: 730, fields: [{ k: "pos", l: "কোন টায়ার", t: "sel", o: ["চারটি", "সামনের দুটি", "পিছনের দুটি", "একটি"] }, { k: "brand", l: "ব্র্যান্ড / সাইজ" }] },
+  pads: { ic: "🛑", n: "ব্রেক প্যাড পরিবর্তন", km: 30000, days: 365, fields: [{ k: "pos", l: "কোন দিকের", t: "sel", o: POS3.map(x => x.replace(" চাকা", "")) }] },
+  disc: { ic: "💿", n: "ব্রেক ডিস্ক পরিবর্তন / মেরামত", km: 60000, days: 730, fields: [{ k: "act", l: "কাজ", t: "sel", o: ["পরিবর্তন", "মেরামত (লেদ / রিসারফেস)"] }, { k: "pos", l: "কোন দিকের", t: "sel", o: POS3.map(x => x.replace(" চাকা", "")) }] },
+  battery: { ic: "🔋", n: "ব্যাটারি", km: 0, days: 730, fields: [{ k: "brand", l: "ব্র্যান্ড / মডেল" }] },
+  filter: { ic: "🌀", n: "এয়ার ফিল্টার", km: 15000, days: 180, fields: [{ k: "ft", l: "ধরন", t: "sel", o: ["ইঞ্জিন এয়ার ফিল্টার", "কেবিন / এসি ফিল্টার", "দুটিই"] }] }
+};
+
+/* ───────── state ───────── */
+const S = { role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, month: "", q: "", urls: {}, email: "" };
+const ready = () => !!S.role;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2400); }
+
+/* ───────── data ───────── */
+async function loadColl(coll) {
+  const m = {}; let from = 0;
+  for (;;) {
+    const { data, error } = await sb.from("docs").select("id,data").eq("coll", coll).range(from, from + 999);
+    if (error) throw error;
+    data.forEach(r => m[r.id] = r.data);
+    if (data.length < 1000) break; from += 1000;
+  }
+  return m;
+}
+async function loadAll() { [S.emp, S.veh, S.mt] = await Promise.all([loadColl("employees"), loadColl("vehicle"), loadColl("maint")]); }
+async function saveDoc(coll, id, data) { const { error } = await sb.from("docs").upsert({ coll, id, data }, { onConflict: "coll,id" }); if (error) throw error; }
+async function delDoc(coll, id) { const { error } = await sb.from("docs").delete().eq("coll", coll).eq("id", id); if (error) throw error; }
+async function signed(path) {
+  if (S.urls[path]) return S.urls[path];
+  const { data } = await sb.storage.from("vehicle-docs").createSignedUrl(path, 3600);
+  return (S.urls[path] = data?.signedUrl || "");
+}
+async function shrink(file) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
+}
+async function uploadPhotos(files, vid) {
+  const out = [];
+  for (const f of files) {
+    const blob = await shrink(f), path = "maint/" + vid + "/" + Date.now() + "-" + out.length + ".jpg";
+    const { error } = await sb.storage.from("vehicle-docs").upload(path, blob, { contentType: "image/jpeg" });
+    if (error) throw error; out.push(path);
+  }
+  return out;
+}
+
+/* ───────── helpers ───────── */
+const platePart = p => { const m = /^(\d+)\s*(.*)$/.exec(String(p || "").trim()); return m ? { d: m[1], l: m[2].replace(/\s+/g, "").toUpperCase() } : { d: "", l: "" }; };
+const vehList = () => Object.entries(S.veh).map(([id, v]) => ({ id, ...v })).sort((a, b) => String(a.plate).localeCompare(String(b.plate)));
+const drvOf = v => (v && v.empId && S.emp[v.empId]) ? { id: v.empId, ...S.emp[v.empId] } : null;
+const recs = () => Object.entries(S.mt).map(([id, r]) => ({ id, ...r })).sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0));
+const lastKm = vid => recs().filter(r => r.vid === vid && +r.km > 0).reduce((m, r) => Math.max(m, +r.km), 0);
+const fmtDate = d => d ? d.split("-").reverse().join("/") : "";
+
+/* ───────── views ───────── */
+function drvCard(v) {
+  const d = drvOf(v);
+  return `<div class="card"><div class="drv">
+    ${d?.photoUrl ? `<img src="${esc(d.photoUrl)}" alt="">` : `<div class="ph">👤</div>`}
+    <div style="min-width:0"><div class="plate">${esc(v.plate)}</div>
+      ${d ? `<div class="nm" style="margin-top:5px">${esc(d.fullName)}</div>
+      <div class="kv">আকামা: <b>${esc(d.residentId || "—")}</b></div>
+      <div class="kv">মোবাইল: <b>${d.mobile ? `<a href="tel:${esc(d.mobile)}" style="color:inherit">${esc(d.mobile)}</a>` : "—"}</b></div>`
+        : `<div class="kv" style="margin-top:5px">এই গাড়িতে কোনো কর্মী যুক্ত নেই</div>`}
+      <div class="kv">${esc(v.type || "")} ${esc(v.model || "")}</div></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn sec sm" data-act="pick">🔄 অন্য গাড়ি</button><button class="btn sec sm" data-act="go" data-p="hist">📜 ইতিহাস</button></div></div>`;
+}
+function picker(title) {
+  const q = S.q.trim().toUpperCase().replace(/\s+/g, "");
+  const list = vehList().filter(v => { if (!q) return true; const d = drvOf(v); return String(v.plate).toUpperCase().replace(/\s+/g, "").includes(q) || (d && d.fullName.toUpperCase().includes(S.q.trim().toUpperCase())); });
+  return `<div class="card"><h2>${title || "গাড়ি বেছে নিন"}</h2>
+    <button class="btn acc full" data-act="scan">📷 প্লেট স্ক্যান করুন</button>
+    <input id="q" placeholder="অথবা প্লেট নম্বর / কর্মীর নাম লিখুন" value="${esc(S.q)}" style="margin-top:9px" autocomplete="off">
+    <div id="plist" style="margin-top:8px">${plist(list)}</div></div>`;
+}
+function plist(list) {
+  if (!list.length) return `<div class="empty">কোনো গাড়ি পাওয়া যায়নি</div>`;
+  return list.slice(0, 60).map(v => { const d = drvOf(v); return `<div class="rec"><div class="top"><span class="plate" style="font-size:13px">${esc(v.plate)}</span><button class="btn sm sec" data-act="sel" data-id="${esc(v.id)}">বেছে নিন</button></div><div class="sub">${d ? esc(d.fullName) : "কর্মী নেই"}</div></div>`; }).join("");
+}
+function vHome() {
+  const v = S.cur && S.veh[S.cur];
+  if (!v) return picker("গাড়ি খুঁজুন");
+  return drvCard({ id: S.cur, ...v }) + `<div class="card"><h2>কী কাজ করবেন?</h2><div class="jobs">${Object.entries(JOBS).map(([k, j]) => `<button class="job" data-act="job" data-k="${k}"><span>${j.ic}</span><small>${esc(j.n)}</small></button>`).join("")}</div></div>` + recent(S.cur, 4);
+}
+function recHtml(r, withPlate) {
+  const j = JOBS[r.type] || { ic: "🔧", n: r.type }, ex = r.extra || {};
+  const bits = Object.entries(ex).filter(([, x]) => x && x !== false).map(([k, x]) => x === true ? "✔ " + ((JOBS[r.type]?.fields.find(f => f.k === k)?.l) || k) : esc(x));
+  const ph = (arr, tag) => (arr || []).length ? `<div class="sub" style="margin-top:4px">${tag}</div><div class="thumbs">${arr.map(p => `<img data-p="${esc(p)}" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`).join("")}</div>` : "";
+  return `<div class="rec"><div class="top"><span>${j.ic} ${esc(j.n)}${withPlate ? ` · <span class="plate" style="font-size:12px">${esc(r.plate)}</span>` : ""}</span><span>${r.cost ? money(r.cost) + " SAR" : ""}</span></div>
+    <div class="sub">${fmtDate(r.date)}${r.km ? " · " + money(r.km) + " কিমি" : ""}${r.workshop ? " · " + esc(r.workshop) : ""}</div>
+    ${bits.length ? `<div class="sub">${bits.join(" · ")}</div>` : ""}${r.note ? `<div class="sub">📝 ${esc(r.note)}</div>` : ""}
+    ${r.nextKm || r.nextDate ? `<div class="sub">⏰ পরবর্তী: ${r.nextKm ? money(r.nextKm) + " কিমি" : ""}${r.nextKm && r.nextDate ? " / " : ""}${r.nextDate ? fmtDate(r.nextDate) : ""}</div>` : ""}
+    ${ph(r.before, "আগে")}${ph(r.after, "পরে")}
+    ${S.canWrite ? `<div style="margin-top:6px"><button class="btn bad sm" data-act="del" data-id="${esc(r.id)}">মুছুন</button></div>` : ""}</div>`;
+}
+function recent(vid, n) {
+  const l = recs().filter(r => r.vid === vid).slice(0, n);
+  return `<div class="card"><h3>সাম্প্রতিক কাজ</h3>${l.length ? l.map(r => recHtml(r)).join("") : `<div class="empty">এখনো কোনো রেকর্ড নেই</div>`}</div>`;
+}
+function vJob() {
+  const j = JOBS[S.jobType], v = S.cur && S.veh[S.cur];
+  if (!v) return picker();
+  const l = recs().filter(r => r.vid === S.cur && r.type === S.jobType);
+  return `<div class="card"><div class="row"><div><h2 style="margin:0">${j.ic} ${esc(j.n)}</h2><div class="kv" style="margin-top:3px"><span class="plate" style="font-size:12px">${esc(v.plate)}</span> ${esc(drvOf(v)?.fullName || "")}</div></div>
+    <button class="btn sec sm fit" data-act="pick">🔄 গাড়ি</button></div>
+    ${S.canWrite ? `<button class="btn full" style="margin-top:10px" data-act="new">➕ নতুন রেকর্ড যোগ করুন</button>` : ""}</div>
+    <div class="card"><h3>এই গাড়ির রেকর্ড (${l.length})</h3>${l.length ? l.map(r => recHtml(r)).join("") : `<div class="empty">এখনো কোনো রেকর্ড নেই</div>`}</div>`;
+}
+function vJobs() {
+  return `<div class="card"><h2>কাজের ধরন</h2><div class="jobs">${Object.entries(JOBS).map(([k, j]) => `<button class="job" data-act="job" data-k="${k}"><span>${j.ic}</span><small>${esc(j.n)}</small></button>`).join("")}</div></div>` +
+    (S.cur && S.veh[S.cur] ? `<div class="kv" style="text-align:center">বর্তমান গাড়ি: <span class="plate" style="font-size:12px">${esc(S.veh[S.cur].plate)}</span></div>` : `<div class="kv" style="text-align:center">কাজ বেছে নিলে গাড়ি বাছতে বলা হবে</div>`);
+}
+function vHist() {
+  const v = S.cur && S.veh[S.cur]; if (!v) return picker("কোন গাড়ির ইতিহাস?");
+  const l = recs().filter(r => r.vid === S.cur), tot = l.reduce((s, r) => s + (+r.cost || 0), 0);
+  return drvCard({ id: S.cur, ...v }) + `<div class="card"><div class="row"><h2 style="margin:0">📜 মেরামতের ইতিহাস</h2><span class="fit kv">${l.length} টি · <b>${money(tot)} SAR</b></span></div>
+    <div class="tl" style="margin-top:8px">${l.length ? l.map(r => recHtml(r)).join("") : `<div class="empty">কোনো রেকর্ড নেই</div>`}</div></div>`;
+}
+function vCost() {
+  if (!S.month) S.month = todayKey().slice(0, 7);
+  const all = S.month === "all", l = recs().filter(r => all || (r.date || "").startsWith(S.month));
+  const by = (key, name) => { const m = {}; l.forEach(r => m[key(r)] = (m[key(r)] || 0) + (+r.cost || 0)); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const total = l.reduce((s, r) => s + (+r.cost || 0), 0);
+  const byT = by(r => r.type), byV = by(r => r.plate || "?");
+  return `<div class="card"><h2>💰 খরচের হিসাব</h2><div class="row"><input type="month" id="mon" value="${all ? "" : esc(S.month)}"><button class="btn sec sm fit" data-act="allm">সব সময়</button></div>
+    <div style="margin:12px 0 2px" class="kv">মোট খরচ (${l.length} টি কাজ)</div><div class="big">${money(total)} <small style="font-size:13px">SAR</small></div></div>
+    <div class="card"><h3>কাজের ধরন অনুযায়ী</h3>${byT.length ? byT.map(([k, c]) => `<div class="tot"><span>${JOBS[k]?.ic || "🔧"} ${esc(JOBS[k]?.n || k)}</span><b>${money(c)}</b></div>`).join("") : `<div class="empty">কোনো খরচ নেই</div>`}</div>
+    <div class="card"><h3>গাড়ি অনুযায়ী</h3>${byV.length ? byV.map(([k, c]) => `<div class="tot"><span class="plate" style="font-size:12px">${esc(k)}</span><b>${money(c)}</b></div>`).join("") : `<div class="empty">কোনো খরচ নেই</div>`}</div>`;
+}
+function dueList() {
+  const out = [], today = todayKey(), soon = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10), seen = {};
+  for (const r of recs()) {
+    const key = r.vid + "|" + r.type; if (seen[key]) continue; seen[key] = 1;
+    if (!r.nextKm && !r.nextDate) continue;
+    const cur = lastKm(r.vid); let st = 0, why = [];
+    if (r.nextKm) { const left = r.nextKm - cur; if (left <= 0) { st = 2; why.push(`${money(-left)} কিমি পার হয়েছে`); } else if (left <= 500) { st = Math.max(st, 1); why.push(`আর ${money(left)} কিমি`); } else why.push(`আর ${money(left)} কিমি`); }
+    if (r.nextDate) { if (r.nextDate < today) { st = 2; why.push("তারিখ পার: " + fmtDate(r.nextDate)); } else if (r.nextDate <= soon) { st = Math.max(st, 1); why.push("তারিখ: " + fmtDate(r.nextDate)); } else why.push("তারিখ: " + fmtDate(r.nextDate)); }
+    out.push({ r, st, why: why.join(" · ") });
+  }
+  return out.sort((a, b) => b.st - a.st);
+}
+function vRem() {
+  const l = dueList(), n2 = l.filter(x => x.st === 2).length, n1 = l.filter(x => x.st === 1).length;
+  return `<div class="card"><h2>⏰ পরবর্তী সার্ভিসের রিমাইন্ডার</h2><div class="kv">সময় পার <b style="color:var(--bad)">${n2}</b> · শীঘ্রই <b style="color:var(--warn)">${n1}</b></div></div>
+    <div class="card">${l.length ? l.map(({ r, st, why }) => `<div class="rec"><div class="top"><span>${JOBS[r.type]?.ic || "🔧"} ${esc(JOBS[r.type]?.n || r.type)}</span><span class="pill ${st === 2 ? "p-bad" : st === 1 ? "p-warn" : "p-ok"}">${st === 2 ? "সময় পার" : st === 1 ? "শীঘ্রই" : "ঠিক আছে"}</span></div>
+      <div class="sub"><span class="plate" style="font-size:12px">${esc(r.plate)}</span> ${esc(drvOf(S.veh[r.vid])?.fullName || "")}</div><div class="sub">${why}</div></div>`).join("") : `<div class="empty">রিমাইন্ডার নেই। রেকর্ড যোগ করার সময় "পরবর্তী সার্ভিস" দিলে এখানে আসবে।</div>`}</div>`;
+}
+const TABS = [["home", "📷", "স্ক্যান"], ["jobs", "🔧", "কাজ"], ["hist", "📜", "ইতিহাস"], ["cost", "💰", "খরচ"], ["rem", "⏰", "রিমাইন্ডার"]];
+function render() {
+  const app = $("#app");
+  if (!ready()) return;
+  $("#tabs").classList.remove("hide");
+  $("#tabs").innerHTML = TABS.map(([k, i, n]) => `<button data-act="go" data-p="${k}" class="${S.page === k ? "on" : ""}"><span>${i}</span>${n}</button>`).join("");
+  const p = S.page;
+  app.innerHTML = p === "home" ? vHome() : p === "job" ? vJob() : p === "jobs" ? vJobs() : p === "hist" ? vHist() : p === "cost" ? vCost() : vRem();
+  hydrateThumbs();
+}
+async function hydrateThumbs() {
+  for (const im of document.querySelectorAll("img[data-p]")) { signed(im.dataset.p).then(u => { if (u) im.src = u; }); }
+}
+
+/* ───────── login ───────── */
+function loginView(err) {
+  $("#tabs").classList.add("hide"); $("#who").textContent = "";
+  $("#app").innerHTML = `<div class="card"><h2>এডমিন লগইন</h2><form id="lf"><label class="f">ইমেইল<input name="e" type="email" autocomplete="username" required></label>
+    <label class="f">পাসওয়ার্ড<input name="p" type="password" autocomplete="current-password" required></label>${err ? `<div class="err" style="margin-bottom:8px">${esc(err)}</div>` : ""}
+    <button class="btn full" type="submit">লগইন</button></form><p class="kv" style="margin-top:10px">এডমিন প্যানেলে যে ইমেইল ও পাসওয়ার্ড দিয়ে ঢোকেন, সেটাই এখানেও চলবে।</p></div>`;
+}
+async function start(session) {
+  const { data: role, error } = await sb.rpc("my_admin_role");
+  if (error || !role) { await sb.auth.signOut(); return loginView("এই অ্যাকাউন্টটি এডমিন নয়।"); }
+  S.role = role; S.canWrite = role !== "VIEWER"; S.email = session.user?.email || "";
+  $("#who").textContent = S.email;
+  try { await loadAll(); } catch (e) { console.warn(e); $("#app").innerHTML = `<div class="card err">ডাটা লোড হয়নি: ${esc(e.message || e)}</div>`; return; }
+  render();
+}
+document.addEventListener("submit", async e => {
+  if (e.target.id === "lf") {
+    e.preventDefault(); const f = new FormData(e.target), b = e.target.querySelector("button"); b.disabled = true;
+    const { error } = await sb.auth.signInWithPassword({ email: String(f.get("e")).trim(), password: String(f.get("p")) });
+    if (error) { loginView("ইমেইল বা পাসওয়ার্ড ভুল।"); return; }
+    const { data } = await sb.auth.getSession(); if (data.session) start(data.session);
+  }
+});
+
+/* ───────── new record sheet ───────── */
+function sheet(html) { closeSheet(); const d = document.createElement("div"); d.className = "sheet"; d.id = "sheet"; d.innerHTML = `<div>${html}</div>`; d.addEventListener("click", e => { if (e.target === d) closeSheet(); }); document.body.appendChild(d); }
+function closeSheet() { $("#sheet")?.remove(); }
+function addDays(n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); }
+function newRecord() {
+  const k = S.jobType, j = JOBS[k], v = S.veh[S.cur], km0 = lastKm(S.cur);
+  const fld = f => f.t === "chk" ? `<label class="f" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" name="x_${f.k}" style="width:auto"> ${esc(f.l)}</label>`
+    : f.t === "sel" ? `<label class="f">${esc(f.l)}<select name="x_${f.k}">${f.o.map(o => `<option>${esc(o)}</option>`).join("")}</select></label>`
+    : `<label class="f">${esc(f.l)}<input name="x_${f.k}" placeholder="${esc(f.ph || "")}"></label>`;
+  sheet(`<h2>${j.ic} ${esc(j.n)} <span class="plate" style="font-size:12px">${esc(v.plate)}</span></h2>
+  <form id="rf"><div class="grid2"><label class="f">তারিখ<input type="date" name="date" value="${todayKey()}" required></label>
+  <label class="f">কিলোমিটার (মিটার)<input type="number" name="km" inputmode="numeric" min="0" placeholder="${km0 ? "সর্বশেষ " + km0 : ""}"></label></div>
+  <div class="grid2"><label class="f">খরচ (SAR)<input type="number" name="cost" inputmode="decimal" min="0" step="0.01"></label>
+  <label class="f">ওয়ার্কশপ / মেকানিক<input name="workshop"></label></div>
+  ${j.fields.map(fld).join("")}
+  <h3 style="margin-top:4px">পরবর্তী সার্ভিস (রিমাইন্ডার)</h3>
+  <div class="grid2"><label class="f">কত কিমিতে<input type="number" name="nextKm" inputmode="numeric" min="0" placeholder="${j.km ? "যেমন " + ((km0 || 0) + j.km) : "ঐচ্ছিক"}"></label>
+  <label class="f">কোন তারিখে<input type="date" name="nextDate" value="${j.days ? addDays(j.days) : ""}"></label></div>
+  <label class="f">আগের ছবি (কাজের আগে)<input type="file" name="before" accept="image/*" multiple></label>
+  <label class="f">পরের ছবি (কাজের পরে / রসিদ)<input type="file" name="after" accept="image/*" multiple></label>
+  <label class="f">নোট<textarea name="note" rows="2"></textarea></label>
+  <div id="rerr" class="err"></div>
+  <div class="row"><button type="button" class="btn sec" data-act="closesheet">বাতিল</button><button class="btn" type="submit">✔ সেভ করুন</button></div></form>`);
+}
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "rf") return;
+  e.preventDefault(); const f = e.target, fd = new FormData(f), btn = f.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "সেভ হচ্ছে…";
+  try {
+    const j = JOBS[S.jobType], v = S.veh[S.cur], extra = {};
+    j.fields.forEach(x => { const val = x.t === "chk" ? fd.get("x_" + x.k) === "on" : String(fd.get("x_" + x.k) || "").trim(); if (val) extra[x.k] = val; });
+    const bf = [...f.before.files], af = [...f.after.files];
+    const before = bf.length ? await uploadPhotos(bf, S.cur) : [], after = af.length ? await uploadPhotos(af, S.cur) : [];
+    const rec = { vid: S.cur, plate: v.plate, type: S.jobType, date: fd.get("date"), km: +fd.get("km") || 0, cost: r2(fd.get("cost")), workshop: String(fd.get("workshop") || "").trim(),
+      extra, note: String(fd.get("note") || "").trim(), before, after, nextKm: +fd.get("nextKm") || 0, nextDate: fd.get("nextDate") || "", by: S.email, createdAt: Date.now() };
+    const id = "mt" + uid(); await saveDoc("maint", id, rec); S.mt[id] = rec;
+    closeSheet(); render(); toast("✔ সেভ হয়েছে");
+  } catch (err) { console.warn(err); $("#rerr").textContent = "সেভ হয়নি: " + (err.message || err); btn.disabled = false; btn.textContent = "✔ সেভ করুন"; }
+});
+
+/* ───────── plate scanner ───────── */
+let scanStream = null, scanOn = false, ocrWorker = null;
+function normDigits(s) { return s.replace(/[Oo]/g, "0").replace(/[Il|]/g, "1"); }
+function findVehicles(text) {
+  const T = String(text || "").toUpperCase(), found = new Map();
+  const nums = [...normDigits(T).matchAll(/\d{4}/g)].map(m => m[0]);
+  const letters = T.replace(/[^A-Z]/g, "");
+  for (const v of vehList()) {
+    const p = platePart(v.plate); if (!p.d || !nums.includes(p.d)) continue;
+    let sc = 1; if (p.l && letters.includes(p.l)) sc += 2; else if (p.l && [...p.l].filter(c => letters.includes(c)).length >= 2) sc += 1;
+    found.set(v.id, sc);
+  }
+  return [...found.entries()].sort((a, b) => b[1] - a[1]);
+}
+async function ensureOcr() {
+  if (ocrWorker) return ocrWorker;
+  if (!window.Tesseract) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; s.onload = ok; s.onerror = () => no(new Error("OCR লোড হয়নি")); document.head.appendChild(s); });
+  ocrWorker = await Tesseract.createWorker("eng");
+  try { await ocrWorker.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789ABDEGHJKLNRSTUVXZ " }); } catch (e) { console.warn(e); }
+  return ocrWorker;
+}
+function frameToCanvas(src, w, h, crop) {
+  const c = document.createElement("canvas"), sx = crop ? w * 0.05 : 0, sy = crop ? h * 0.25 : 0, sw = crop ? w * 0.9 : w, sh = crop ? h * 0.3 : h, k = Math.min(2, 900 / sw);
+  c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  const x = c.getContext("2d"); x.filter = "grayscale(1) contrast(1.6)"; x.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height); return c;
+}
+async function ocrCanvas(c) { const w = await ensureOcr(); const r = await w.recognize(c); return r.data.text || ""; }
+function matchResult(text) {
+  const f = findVehicles(text); if (!f.length) return null;
+  if (f.length === 1 || f[0][1] > f[1][1]) return f[0][0];
+  return "multi:" + f.map(x => x[0]).join(",");
+}
+function chosen(res) {
+  if (res.startsWith("multi:")) { stopScan(); const ids = res.slice(6).split(","); sheet(`<h2>কোনটি আপনার গাড়ি?</h2>${ids.map(id => `<div class="rec"><div class="top"><span class="plate">${esc(S.veh[id].plate)}</span><button class="btn sm" data-act="sel" data-id="${esc(id)}">এটি</button></div></div>`).join("")}`); return; }
+  stopScan(); closeSheet(); S.cur = res; S.q = ""; render(); toast("✔ " + S.veh[res].plate);
+  if (S.page === "home" || S.page === "hist") {} 
+}
+async function startScan() {
+  if (!navigator.mediaDevices?.getUserMedia) return fileScan();
+  const d = document.createElement("div"); d.className = "scan"; d.id = "scan";
+  d.innerHTML = `<video playsinline muted autoplay></video><div class="guide"></div><div class="msg" id="smsg">প্লেটটি হলুদ ঘরের মধ্যে রাখুন…</div><div class="bar"><button class="btn sec" data-act="stopscan" style="flex:1">বাতিল</button><button class="btn" data-act="snap" style="flex:2">📸 এখনই স্ক্যান</button></div>`;
+  document.body.appendChild(d);
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false });
+    const v = d.querySelector("video"); v.srcObject = scanStream; await v.play(); scanOn = true; autoLoop();
+  } catch (e) { console.warn(e); stopScan(); toast("ক্যামেরা চালু হয়নি, ছবি তুলে দিন"); fileScan(); }
+}
+async function autoLoop() {
+  const v = $("#scan video"); let first = true;
+  while (scanOn && v && $("#scan")) {
+    try {
+      if (v.videoWidth) {
+        if (first) { $("#smsg").textContent = "পড়ছি… (প্রথমবার একটু সময় লাগতে পারে)"; first = false; }
+        const t = await ocrCanvas(frameToCanvas(v, v.videoWidth, v.videoHeight, true)); if (!scanOn) return;
+        const r = matchResult(t); if (r) return chosen(r);
+        const m = $("#smsg"); if (m) m.textContent = "প্লেট পড়া যায়নি, ক্যামেরা স্থির রাখুন…";
+      }
+    } catch (e) { console.warn(e); const m = $("#smsg"); if (m) m.textContent = "স্ক্যান চালু করা যায়নি। নিচে প্লেট নম্বর লিখে খুঁজুন।"; return; }
+    await new Promise(r => setTimeout(r, 400));
+  }
+}
+function stopScan() { scanOn = false; if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; } $("#scan")?.remove(); }
+function fileScan() {
+  const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.setAttribute("capture", "environment");
+  i.onchange = async () => { const f = i.files[0]; if (!f) return; toast("পড়ছি…"); try { const bmp = await createImageBitmap(f); const t = await ocrCanvas(frameToCanvas(bmp, bmp.width, bmp.height, false)); const r = matchResult(t); if (r) chosen(r); else toast("প্লেট পড়া যায়নি। নম্বর লিখে খুঁজুন।"); } catch (e) { console.warn(e); toast("স্ক্যান হয়নি। নম্বর লিখে খুঁজুন।"); } };
+  i.click();
+}
+
+/* ───────── events ───────── */
+document.addEventListener("click", async e => {
+  const im = e.target.closest("img[data-p]");
+  if (im && im.src && !im.src.startsWith("data:")) { const d = document.createElement("div"); d.className = "lb"; d.innerHTML = `<img src="${esc(im.src)}" alt="">`; d.onclick = () => d.remove(); document.body.appendChild(d); return; }
+  const b = e.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+  if (a === "go") { S.page = b.dataset.p; if (S.page === "jobs") S.jobType = null; render(); window.scrollTo(0, 0); }
+  else if (a === "job") { S.jobType = b.dataset.k; S.page = "job"; render(); window.scrollTo(0, 0); }
+  else if (a === "pick") { S.cur = null; S.q = ""; render(); }
+  else if (a === "sel") { S.cur = b.dataset.id; S.q = ""; closeSheet(); render(); window.scrollTo(0, 0); }
+  else if (a === "scan") startScan();
+  else if (a === "stopscan") stopScan();
+  else if (a === "snap") { const v = $("#scan video"); if (!v?.videoWidth) return; $("#smsg").textContent = "পড়ছি…"; try { const t = await ocrCanvas(frameToCanvas(v, v.videoWidth, v.videoHeight, true)); const r = matchResult(t); if (r) chosen(r); else $("#smsg").textContent = "পড়া যায়নি, আবার চেষ্টা করুন…"; } catch (er) { $("#smsg").textContent = "স্ক্যান হয়নি"; } }
+  else if (a === "new") newRecord();
+  else if (a === "closesheet") closeSheet();
+  else if (a === "allm") { S.month = "all"; render(); }
+  else if (a === "del") {
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "নিশ্চিত? আবার চাপুন"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "মুছুন"; }, 3000); return; }
+    try { await delDoc("maint", b.dataset.id); delete S.mt[b.dataset.id]; render(); toast("মুছে ফেলা হয়েছে"); } catch (er) { toast("মোছা যায়নি"); }
+  }
+});
+document.addEventListener("input", e => { if (e.target.id === "q") { S.q = e.target.value; const q = S.q.trim().toUpperCase().replace(/\s+/g, ""); $("#plist").innerHTML = plist(vehList().filter(v => !q || String(v.plate).toUpperCase().replace(/\s+/g, "").includes(q) || (drvOf(v) && drvOf(v).fullName.toUpperCase().includes(S.q.trim().toUpperCase())))); } });
+document.addEventListener("change", e => { if (e.target.id === "mon") { S.month = e.target.value || todayKey().slice(0, 7); render(); } });
+
+(async () => {
+  const { data } = await sb.auth.getSession();
+  if (data.session) start(data.session); else loginView();
+})();
+</script></body></html>
