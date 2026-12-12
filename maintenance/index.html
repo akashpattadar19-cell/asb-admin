@@ -332,17 +332,30 @@ async function signed(path) {
   const { data } = await sb.storage.from("vehicle-docs").createSignedUrl(path, 3600);
   return (S.urls[path] = data?.signedUrl || "");
 }
+async function decodeImg(file) {
+  try { return await createImageBitmap(file); } catch (e) { }
+  const u = URL.createObjectURL(file);
+  try {
+    return await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error("decode")); im.src = u; });
+  } finally { setTimeout(() => URL.revokeObjectURL(u), 5000); }
+}
 async function shrink(file) {
-  const bmp = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-  return await new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
+  try {
+    const bmp = await decodeImg(file), w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight, k = Math.min(1, 1600 / Math.max(w, h));
+    const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const bl = await new Promise(r => c.toBlob(r, "image/jpeg", 0.8));
+    if (bl && bl.size > 0) return { blob: bl, type: "image/jpeg", ext: "jpg" };
+  } catch (e) { console.warn("shrink failed, uploading original", e); }
+  if (!file || !file.size) throw new Error("empty photo / ছবি খালি");
+  const ext = /png/i.test(file.type) ? "png" : /webp/i.test(file.type) ? "webp" : "jpg";
+  return { blob: file, type: file.type || "image/jpeg", ext };
 }
 async function uploadPhotos(files, vid) {
   const out = [];
   for (const f of files) {
-    const blob = await shrink(f), path = (S.ws ? "ws/" + S.uid + "/" : "maint/") + vid + "/" + Date.now() + "-" + out.length + ".jpg";
-    const { error } = await sb.storage.from("vehicle-docs").upload(path, blob, { contentType: "image/jpeg" });
+    const sh = await shrink(f), path = (S.ws ? "ws/" + S.uid + "/" : "maint/") + vid + "/" + Date.now() + "-" + out.length + "." + sh.ext;
+    const { error } = await sb.storage.from("vehicle-docs").upload(path, sh.blob, { contentType: sh.type });
     if (error) throw error; out.push(path);
   }
   return out;
