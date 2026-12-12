@@ -748,9 +748,9 @@ document.addEventListener("submit", async e => {
     const inv = [...f.invoice.files]; if (S.ws && !inv.length) throw new Error(t("no_inv"));
     const pl = [...f.plateImg.files], hasOil = S.sel.some(x => x.k === "m01"), od = hasOil ? [...f.odoImg.files] : [], oil = hasOil ? +(fd.get("oil") || 0) : 0, kmNow = +fd.get("km") || 0;
     if (S.ws && !pl.length) throw new Error(t("need_plate"));
-    const needBefore = S.ws && needsBf(S.sel); if (needBefore && !(S.job && (S.job.before || []).length) && !(f.before && f.before.files.length)) throw new Error(t("need_bf"));
+    const needBefore = S.ws && needsBf(S.sel); if (needBefore && !(S.job && (S.job.before || []).length) && !bf.length) throw new Error(t("need_bf"));
     if (hasOil && S.ws) { if (!kmNow) throw new Error(t("need_km")); if (!od.length) throw new Error(t("need_odo")); if (!oil) throw new Error(t("need_oil")); }
-    const bf = f.before ? [...f.before.files] : [], af = [...f.after.files];
+    const bfi = f.querySelector("[name=before]"), bf = bfi ? [...bfi.files] : [], af = [...f.after.files];
     const invoice = inv.length ? await uploadPhotos(inv, S.cur) : [], before = bf.length ? await uploadPhotos(bf, S.cur) : [], after = af.length ? await uploadPhotos(af, S.cur) : [];
     const plateImg = pl.length ? await uploadPhotos(pl, S.cur) : [], odoImg = od.length ? await uploadPhotos(od, S.cur) : [];
     const items = S.sel.map((s0, i) => ({ k: s0.k, title: s0.title, cost: r2(fd.get("c_" + i)) }));
@@ -916,7 +916,7 @@ document.addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target, fd = new FormData(f), btn = f.querySelector("button[type=submit]");
   if (!(fd.get("c1") && fd.get("c2"))) { $("#verr").textContent = t("need_verify"); return; }
   const cmp = String(fd.get("complaint") || "").trim();
-  const bfs = f.before ? [...f.before.files] : []; if (S.req && S.req.needBefore && !bfs.length) { $("#verr").textContent = t("need_bf"); return; }
+  const bfi = f.querySelector("[name=before]"), bfs = bfi ? [...bfi.files] : []; if (S.req && S.req.needBefore && !bfs.length) { $("#verr").textContent = t("need_bf"); return; }
   btn.disabled = true;
   try {
     const before = bfs.length ? await uploadPhotos(bfs, S.cur) : [];
