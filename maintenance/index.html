@@ -103,6 +103,7 @@ svg.ic{display:block;flex:none}.empty i svg{margin:0 auto}
 .srow>span{flex:1;min-width:0;display:flex;gap:7px;align-items:center;font-weight:600;font-size:13px;line-height:1.35}
 .srow input{width:112px;flex:none}
 .scanbtn svg{margin:0}
+.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.kpis>div{background:#f2f6fc;border-radius:12px;padding:9px 10px}.kpis small{display:block;font-size:10.5px;color:var(--mut)}.kpis b{font-size:15px;color:var(--pri)}.kpis em{font-size:10px;font-style:normal;opacity:.7}.yh{font:800 13px inherit;font-family:inherit;color:var(--pri);margin:12px 0 2px;padding-bottom:3px;border-bottom:2px solid var(--acc);display:inline-block}.urow{border-top:1px solid var(--line);padding:11px 0}.urow:first-child{border-top:0}.urow .nm{font-weight:700}.urow .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 </style></head><body>
 <header><button id="back" class="hide" data-act="back" aria-label="Back"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><img src="../icon.png" alt=""><div><b>ASB Maintenance</b><small id="who"></small></div><div class="sp"></div>
 <div class="lang" id="lang"><button data-lang="bn">বাং</button><button data-lang="en">EN</button><button data-lang="ar">عربي</button></div></header>
@@ -182,6 +183,10 @@ Object.assign(L.bn, { cat_m:"মেকানিক্যাল ও নিয়�
 Object.assign(L.en, { cat_m:"Mechanical & periodic maintenance", cat_b:"Body, paint & exterior", cat_s:"Suspension, clutch & transmission", cat_e:"Electrical, AC & lighting", cat_o:"Other work (write manually)", n_svc:"services", other_ph:"Write the work / repair name", other_tag:"Other work", add:"Add", selected:"Selected work", cont:"Continue", cost_note:"The service center enters the price (optional)", tap_hint:"Tap the work that was done", svc_title:"Services", back:"Back", all_work:"All work", cost_ph:"Price" });
 Object.assign(L.ar, { cat_m:"خدمات الميكانيكا والصيانة الدورية", cat_b:"السمكرة والدهان وأعمال الهيكل الخارجي", cat_s:"نظام التعليق والعفشة ونقل الحركة", cat_e:"الكهرباء والتكييف والإنارة", cat_o:"أعمال أخرى (اكتب يدويًا)", n_svc:"خدمة", other_ph:"اكتب اسم العمل / الإصلاح", other_tag:"عمل آخر", add:"إضافة", selected:"الأعمال المختارة", cont:"متابعة", cost_note:"يُدخل مركز الخدمة السعر (اختياري)", tap_hint:"اضغط على الأعمال التي تم تنفيذها", svc_title:"الخدمات", back:"رجوع", all_work:"كل الأعمال", cost_ph:"السعر" });
 
+Object.assign(L.bn, { login_note:"সুপার এডমিন: এডমিন প্যানেলের ইমেইল ও পাসওয়ার্ড। সার্ভিস সেন্টার: কোম্পানির দেওয়া ইউজার।", not_allowed:"এই অ্যাকাউন্টের এখানে প্রবেশের অনুমতি নেই।", show_all:"সব গাড়ি দেখুন", hide_all:"তালিকা লুকান", find_hint:"প্লেট নম্বর লিখুন অথবা স্ক্যান করুন (কমপক্ষে ৩টি অক্ষর/সংখ্যা)", typing_more:"আরও লিখুন…", file_t:"গাড়ির ফাইল", model_y:"মডেল বছর", age:"বয়স", yr:"বছর", since:"তালিকাভুক্ত", svc_count:"মোট সার্ভিস", total_cost2:"মোট খরচ", last_km2:"সর্বশেষ কিমি", by_year:"বছর অনুযায়ী খরচ", by_cat:"ধরন অনুযায়ী খরচ", invoice_l:"ইনভয়েস", invoice_ph:"ইনভয়েস ছবি (সার্ভিস সেন্টারের ইনভয়েস)", invoice_no:"ইনভয়েস নম্বর", drv_proof:"তখনকার কর্মী (প্রমাণ)", users_t:"সার্ভিস সেন্টার ইউজার", users_add:"নতুন ইউজার তৈরি", u_name:"ব্যক্তির নাম", u_center:"সার্ভিস সেন্টারের নাম", u_pass:"পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)", u_create:"ইউজার তৈরি করুন", u_created:"ইউজার তৈরি হয়েছে", u_list:"ইউজার তালিকা", u_none:"এখনো কোনো ইউজার নেই", u_active:"চালু", u_off:"বন্ধ", u_newpass:"নতুন পাসওয়ার্ড", u_deact:"বন্ধ করুন", u_act:"চালু করুন", u_del:"মুছুন", u_fail:"হয়নি", u_pass_set:"পাসওয়ার্ড বদলানো হয়েছে", mine:"আমার সাম্প্রতিক এন্ট্রি", no_inv:"ইনভয়েসের ছবি দিতে হবে", users_tile:"ইউজার" });
+Object.assign(L.en, { login_note:"Super admin: admin panel email and password. Service center: the user given by the company.", not_allowed:"This account is not allowed here.", show_all:"Show all vehicles", hide_all:"Hide list", find_hint:"Type the plate number or scan it (at least 3 characters/digits)", typing_more:"Keep typing…", file_t:"Vehicle file", model_y:"Model year", age:"Age", yr:"yr", since:"In fleet since", svc_count:"Total services", total_cost2:"Total cost", last_km2:"Last odometer", by_year:"Cost by year", by_cat:"Cost by category", invoice_l:"Invoice", invoice_ph:"Invoice photo (the service center's invoice)", invoice_no:"Invoice number", drv_proof:"Driver at that time (proof)", users_t:"Service center users", users_add:"Create new user", u_name:"Person name", u_center:"Service center name", u_pass:"Password (at least 8 characters)", u_create:"Create user", u_created:"User created", u_list:"Users", u_none:"No users yet", u_active:"Active", u_off:"Off", u_newpass:"New password", u_deact:"Deactivate", u_act:"Activate", u_del:"Delete", u_fail:"Failed", u_pass_set:"Password changed", mine:"My recent entries", no_inv:"An invoice photo is required", users_tile:"Users" });
+Object.assign(L.ar, { login_note:"المشرف العام: بريد وكلمة مرور لوحة الإدارة. مركز الخدمة: المستخدم الذي تعطيه الشركة.", not_allowed:"هذا الحساب غير مسموح له هنا.", show_all:"عرض كل المركبات", hide_all:"إخفاء القائمة", find_hint:"اكتب رقم اللوحة أو امسحها (3 أحرف/أرقام على الأقل)", typing_more:"أكمل الكتابة…", file_t:"ملف المركبة", model_y:"سنة الصنع", age:"العمر", yr:"سنة", since:"ضمن الأسطول منذ", svc_count:"إجمالي الخدمات", total_cost2:"إجمالي التكلفة", last_km2:"آخر قراءة عداد", by_year:"التكلفة حسب السنة", by_cat:"التكلفة حسب النوع", invoice_l:"الفاتورة", invoice_ph:"صورة الفاتورة (فاتورة مركز الخدمة)", invoice_no:"رقم الفاتورة", drv_proof:"السائق وقتها (إثبات)", users_t:"مستخدمو مراكز الخدمة", users_add:"إنشاء مستخدم جديد", u_name:"اسم الشخص", u_center:"اسم مركز الخدمة", u_pass:"كلمة المرور (8 أحرف على الأقل)", u_create:"إنشاء المستخدم", u_created:"تم إنشاء المستخدم", u_list:"المستخدمون", u_none:"لا يوجد مستخدمون بعد", u_active:"فعّال", u_off:"موقوف", u_newpass:"كلمة مرور جديدة", u_deact:"إيقاف", u_act:"تفعيل", u_del:"حذف", u_fail:"فشل", u_pass_set:"تم تغيير كلمة المرور", mine:"إدخالاتي الأخيرة", no_inv:"صورة الفاتورة مطلوبة", users_tile:"المستخدمون" });
+
 /* ───────── icons (inline SVG, stroke style) ───────── */
 const gearPath = (() => { const pts = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, d = r => [(r[1] * Math.cos(a + r[0] * Math.PI / 180) + 12).toFixed(2), (r[1] * Math.sin(a + r[0] * Math.PI / 180) + 12).toFixed(2)].join(","); pts.push(d([-17, 7.6]), d([-10, 10]), d([10, 10]), d([17, 7.6])); } return "M" + pts.join("L") + "Z"; })();
 const IC = {
@@ -205,6 +210,8 @@ const IC = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   note: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 21v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 21v-1a5 5 0 0 0-3.5-4.8"/>',
+  file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h8"/>',
   shop: '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/>'
 };
 const svg = (n, s) => `<svg class="ic" width="${s || 20}" height="${s || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n] || ""}</svg>`;
@@ -293,7 +300,7 @@ const svcIc = (k, s) => svg(k === "other" ? "pencil" : BYK[k] ? CAT[BYK[k].cat].
 const keyName = k => k.startsWith("other:") ? (k.slice(6) || t("other_tag")) : svcName(k);
 
 /* ───────── state ───────── */
-const S = { role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, cat: "", sel: [], month: "", q: "", series: "", urls: {}, email: "" };
+const S = { role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, cat: "", sel: [], ws: false, uid: "", center: "", found: [], showAll: false, users: null, month: "", q: "", series: "", urls: {}, email: "" };
 const ready = () => !!S.role;
 function toast(m) { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2400); }
 
@@ -325,7 +332,7 @@ async function shrink(file) {
 async function uploadPhotos(files, vid) {
   const out = [];
   for (const f of files) {
-    const blob = await shrink(f), path = "maint/" + vid + "/" + Date.now() + "-" + out.length + ".jpg";
+    const blob = await shrink(f), path = (S.ws ? "ws/" + S.uid + "/" : "maint/") + vid + "/" + Date.now() + "-" + out.length + ".jpg";
     const { error } = await sb.storage.from("vehicle-docs").upload(path, blob, { contentType: "image/jpeg" });
     if (error) throw error; out.push(path);
   }
@@ -359,7 +366,23 @@ function filtered() {
   const q = S.q.trim().toUpperCase().replace(/\s+/g, ""), qn = S.q.trim().toUpperCase();
   return vehList().filter(v => (!S.series || seriesOf(v) === S.series) && (!q || String(v.plate).toUpperCase().replace(/\s+/g, "").includes(q) || (drvOf(v) && drvOf(v).fullName.toUpperCase().includes(qn))));
 }
+function ingest(r) {
+  S.veh[r.id] = { plate: r.plate, type: r.type, model: r.model, empId: r.drv ? r.id + "_d" : "" };
+  if (r.drv) S.emp[r.id + "_d"] = { fullName: r.drv.fullName, residentId: r.drv.residentId, mobile: r.drv.mobile, photoUrl: r.drv.photoUrl };
+}
+let wsT = null;
+function wsSearch() {
+  clearTimeout(wsT); const q = S.q.trim();
+  if (q.replace(/\s/g, "").length < 3) { S.found = []; const l = $("#plist"); if (l) l.innerHTML = plist([]); return; }
+  wsT = setTimeout(async () => {
+    const { data } = await sb.rpc("ws_find", { q }); if (S.q.trim() !== q) return;
+    (data || []).forEach(ingest); S.found = (data || []).map(r => r.id);
+    const l = $("#plist"); if (l) l.innerHTML = plist(S.found.map(id => ({ id, ...S.veh[id] })));
+  }, 250);
+}
 function plist(list) {
+  if (S.ws && !S.q.trim()) return `<div class="empty">${t("find_hint")}</div>`;
+  if (S.ws && S.q.replace(/\s/g, "").length < 3) return `<div class="empty">${t("typing_more")}</div>`;
   if (!list.length) return `<div class="empty"><i>${svg("search", 30)}</i>${t("no_car")}</div>`;
   return list.map(v => { const d = drvOf(v); return `<button class="vrow" data-act="sel" data-id="${esc(v.id)}">
     ${d?.photoUrl ? `<img class="av" src="${esc(d.photoUrl)}" alt="">` : `<div class="av">${svg("user", 20)}</div>`}
@@ -371,7 +394,9 @@ function chips() {
 }
 function picker() {
   return `<div class="card hero"><h2>${t("find_car")}</h2><p>${t("find_sub")}</p><button class="scanbtn" data-act="scan">${svg("camera", 22)}${t("scan_plate")}</button></div>
-    <div class="card"><input id="q" placeholder="${esc(t("search_ph"))}" value="${esc(S.q)}" autocomplete="off" style="margin-bottom:10px">${chips()}<div id="plist">${plist(filtered())}</div></div>`;
+    ${S.ws ? "" : `<div class="short" style="margin-bottom:12px"><button class="sc" data-act="go" data-p="cost"><i>${svg("cash", 20)}</i>${t("tab_cost")}</button><button class="sc" data-act="go" data-p="rem"><i>${svg("bell", 20)}</i>${t("tab_rem")}</button><button class="sc" data-act="go" data-p="users"><i>${svg("users", 20)}</i>${t("users_tile")}</button></div>`}
+    <div class="card"><input id="q" placeholder="${esc(t("search_ph"))}" value="${esc(S.q)}" autocomplete="off" style="margin-bottom:10px">${S.ws ? "" : (S.showAll ? chips() : "")}<div id="plist">${S.ws ? plist(S.found.filter(id => S.veh[id]).map(id => ({ id, ...S.veh[id] }))) : (S.showAll || S.q.trim() ? plist(filtered()) : `<div class="empty">${t("find_hint")}</div>`)}</div>
+    ${S.ws ? "" : `<div style="text-align:center;margin-top:8px"><button class="btn sec sm" data-act="showall">${S.showAll ? t("hide_all") : t("show_all")}</button></div>`}</div>`;
 }
 const selIdx = id => S.sel.findIndex(s => s.id === id);
 function selChips() {
@@ -387,8 +412,8 @@ function vDash() {
   return drvCard(v) + `<div class="card"><h2>${t("svc_title")}</h2><div class="hint">${t("tap_hint")}</div>
     <div class="cats">${CATS.map(catTile).join("")}
     <button class="cat wide" data-act="cat" data-c="o" style="--c1:#64748b;--c2:#334155">${no ? `<span class="bd">${no}</span>` : ""}<span class="ci">${svg("pencil", 24)}</span><b>${t("cat_o")}</b></button></div></div>
-    <div class="short"><button class="sc" data-act="go" data-p="hist"><i>${svg("history", 20)}</i>${t("tab_hist")}</button><button class="sc" data-act="go" data-p="cost"><i>${svg("cash", 20)}</i>${t("tab_cost")}</button><button class="sc" data-act="go" data-p="rem"><i>${svg("bell", 20)}</i>${t("tab_rem")}</button></div>
-    <div style="height:12px"></div>` + recent(S.cur, 3);
+    ${S.ws ? "" : `<div class="short"><button class="sc" data-act="go" data-p="hist"><i>${svg("file", 20)}</i>${t("file_t")}</button><button class="sc" data-act="go" data-p="cost"><i>${svg("cash", 20)}</i>${t("tab_cost")}</button><button class="sc" data-act="go" data-p="rem"><i>${svg("bell", 20)}</i>${t("tab_rem")}</button></div>
+    <div style="height:12px"></div>`}` + recent(S.cur, S.ws ? 5 : 3);
 }
 function otherRow() {
   return `<div class="card"><h3>${t("cat_o")}</h3><div class="row"><input id="oth" placeholder="${esc(t("other_ph"))}" maxlength="120" autocomplete="off"><button class="btn fit" data-act="addo">${svg("plus", 16)} ${t("add")}</button></div></div>`;
@@ -407,17 +432,32 @@ function recHtml(r, withPlate) {
     <div class="sub">${fmtDate(r.date)}${r.km ? " · " + money(r.km) + " " + t("kmu") : ""}${r.workshop ? " · " + esc(r.workshop) : ""}</div>
     ${bits.length ? `<div class="sub">${bits.join(" · ")}</div>` : ""}${r.note ? `<div class="sub">${esc(r.note)}</div>` : ""}
     ${r.nextKm || r.nextDate ? `<div class="sub">${t("next")}: ${r.nextKm ? money(r.nextKm) + " " + t("kmu") : ""}${r.nextKm && r.nextDate ? " / " : ""}${r.nextDate ? fmtDate(r.nextDate) : ""}</div>` : ""}
-    ${ph(r.before, t("before_l"))}${ph(r.after, t("after_l"))}
+    ${r.invoiceNo ? `<div class="sub">${t("invoice_no")}: <b>${esc(r.invoiceNo)}</b></div>` : ""}
+    ${r.drv && (r.drv.name || r.drv.iqama) && !S.ws ? `<div class="sub">${t("drv_proof")}: ${esc(r.drv.name || "")}${r.drv.iqama ? " · " + esc(r.drv.iqama) : ""}${r.drv.mobile ? " · " + esc(r.drv.mobile) : ""}</div>` : ""}
+    ${ph(r.invoice, t("invoice_l"))}${ph(r.before, t("before_l"))}${ph(r.after, t("after_l"))}
     ${S.canWrite ? `<div style="margin-top:7px"><button class="btn bad sm" data-act="del" data-id="${esc(r.id)}">${t("del")}</button></div>` : ""}</div>`;
 }
 function recent(vid, n) {
   const l = recs().filter(r => r.vid === vid).slice(0, n);
-  return `<div class="card"><h3>${t("recent")}</h3>${l.length ? l.map(r => recHtml(r)).join("") : `<div class="empty"><i>${svg("wrench", 30)}</i>${t("no_rec")}</div>`}</div>`;
+  return `<div class="card"><h3>${S.ws ? t("mine") : t("recent")}</h3>${l.length ? l.map(r => recHtml(r)).join("") : `<div class="empty"><i>${svg("wrench", 30)}</i>${t("no_rec")}</div>`}</div>`;
 }
 function vHist() {
-  const v = S.veh[S.cur], l = recs().filter(r => r.vid === S.cur), tot = l.reduce((s, r) => s + (+r.cost || 0), 0);
-  return drvCard(v, true) + `<div class="card"><div class="row"><h2 style="margin:0;display:flex;gap:7px;align-items:center">${svg("history", 20)} ${t("hist_t")}</h2><span class="fit kv">${l.length} ${t("n_items")} · <b>${money(tot)} SAR</b></span></div>
-    <div class="tl" style="margin-top:10px">${l.length ? l.map(r => recHtml(r)).join("") : `<div class="empty"><i>${svg("wrench", 30)}</i>${t("no_rec2")}</div>`}</div></div>`;
+  const v = S.veh[S.cur], l = recs().filter(r => r.vid === S.cur), tot = l.reduce((x, r) => x + (+r.cost || 0), 0);
+  const my = +v.model || 0, yr = new Date().getFullYear(), age = my ? Math.max(0, yr - my) : null;
+  const dates = l.map(r => r.date).filter(Boolean).sort(), first = dates[0] || "";
+  const byY = {}, byC = {}; l.forEach(r => { const y = (r.date || "").slice(0, 4) || "?"; byY[y] = (byY[y] || 0) + (+r.cost || 0); const c = r.type === "other" || !BYK[r.type] ? "o" : BYK[r.type].cat; byC[c] = (byC[c] || 0) + (+r.cost || 0); });
+  const bar = (c, mx, col) => `<div class="bar2"><i style="width:${mx ? Math.round(c / mx * 100) : 0}%${col ? ";background:" + col : ""}"></i></div>`;
+  const yrs = Object.entries(byY).sort((a, b) => b[0].localeCompare(a[0])), mxY = Math.max(0, ...yrs.map(x => x[1]));
+  const cats = Object.entries(byC).sort((a, b) => b[1] - a[1]), mxC = Math.max(0, ...cats.map(x => x[1]));
+  const groups = {}; l.forEach(r => { const y = (r.date || "").slice(0, 4) || "?"; (groups[y] = groups[y] || []).push(r); });
+  return drvCard(v, true) + `<div class="card"><h2 style="margin:0 0 10px;display:flex;gap:7px;align-items:center">${svg("file", 20)} ${t("file_t")}</h2>
+    <div class="kpis"><div><small>${t("model_y")}</small><b>${esc(v.model || "—")}</b></div><div><small>${t("age")}</small><b>${age == null ? "—" : age + " " + t("yr")}</b></div>
+    <div><small>${t("svc_count")}</small><b>${l.length}</b></div><div><small>${t("total_cost2")}</small><b>${money(tot)} <em>SAR</em></b></div>
+    <div><small>${t("last_km2")}</small><b>${lastKm(S.cur) ? money(lastKm(S.cur)) : "—"}</b></div><div><small>${t("since")}</small><b>${first ? fmtDate(first) : "—"}</b></div></div>
+    <div class="kv" style="margin-top:8px">${esc(v.type || "")}</div></div>
+    ${yrs.length ? `<div class="card"><h3>${t("by_year")}</h3>${yrs.map(([y, c]) => `<div class="tot" style="display:block"><div style="display:flex;justify-content:space-between"><span>${esc(y)}</span><b>${money(c)} SAR</b></div>${bar(c, mxY)}</div>`).join("")}</div>
+    <div class="card"><h3>${t("by_cat")}</h3>${cats.map(([c, x]) => `<div class="tot" style="display:block"><div style="display:flex;justify-content:space-between"><span class="rt">${svg(CAT[c] ? CAT[c].ic : "pencil", 16)} ${esc(t("cat_" + c))}</span><b>${money(x)} SAR</b></div>${bar(x, mxC, CAT[c] ? CAT[c].c1 : "#64748b")}</div>`).join("")}</div>` : ""}
+    <div class="card"><h3>${t("hist_t")} · ${l.length}</h3>${l.length ? Object.entries(groups).sort((a, b) => b[0].localeCompare(a[0])).map(([y, arr]) => `<div class="yh">${esc(y)}</div><div class="tl">${arr.map(r => recHtml(r)).join("")}</div>`).join("") : `<div class="empty"><i>${svg("wrench", 30)}</i>${t("no_rec2")}</div>`}</div>`;
 }
 function vCost() {
   if (!S.month) S.month = todayKey().slice(0, 7);
@@ -448,21 +488,39 @@ function vRem() {
     <div class="card">${l.length ? l.map(({ r, st, why }) => `<div class="rec"><div class="top"><span class="rt">${svcIc(r.type, 18)} ${esc(svcName(r.type, r))}</span><span class="pill ${st === 2 ? "p-bad" : st === 1 ? "p-warn" : "p-ok"}">${st === 2 ? t("overdue") : st === 1 ? t("soon") : t("ok")}</span></div>
       <div class="sub">${plateHtml(r.plate, "sm")} ${esc(drvOf(S.veh[r.vid])?.fullName || "")}</div><div class="sub">${why}</div></div>`).join("") : `<div class="empty"><i>${svg("bell", 30)}</i>${t("rem_empty")}</div>`}</div>`;
 }
+async function callUsers(body) {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(SB_URL + "/functions/v1/maint-users", { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + (session?.access_token || "") }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ("HTTP " + r.status)); return j;
+}
+async function loadUsers() { try { S.users = (await callUsers({ action: "list" })).users || []; } catch (e) { S.users = []; toast(t("u_fail") + ": " + e.message); } if (S.page === "users") render(); }
+function vUsers() {
+  if (S.users === null) { loadUsers(); return `<div class="empty">${t("loading")}</div>`; }
+  return `<div class="card"><h2 style="display:flex;gap:7px;align-items:center">${svg("users", 20)} ${t("users_add")}</h2>
+    <form id="uf" autocomplete="off"><label class="f">${t("u_center")}<input name="center" required maxlength="80"></label><label class="f">${t("u_name")}<input name="name" maxlength="80"></label>
+    <label class="f">${t("email")}<input name="email" type="email" required autocomplete="off"></label><label class="f">${t("u_pass")}<input name="password" type="text" minlength="8" required autocomplete="new-password"></label>
+    <div id="uerr" class="err"></div><button class="btn full" type="submit">${t("u_create")}</button></form></div>
+    <div class="card"><h3>${t("u_list")} (${S.users.length})</h3>${S.users.length ? S.users.map(u => `<div class="urow"><div class="nm">${esc(u.center || "")} <span class="pill ${u.active ? "p-ok" : "p-bad"}">${u.active ? t("u_active") : t("u_off")}</span></div><div class="kv">${esc(u.name || "")} · ${esc(u.email)}</div>
+      <div class="btns"><button class="btn sec sm" data-act="upass" data-id="${esc(u.user_id)}">${t("u_newpass")}</button><button class="btn sec sm" data-act="uact" data-id="${esc(u.user_id)}" data-on="${u.active ? "" : "1"}">${u.active ? t("u_deact") : t("u_act")}</button><button class="btn bad sm" data-act="udel" data-id="${esc(u.user_id)}">${t("u_del")}</button></div></div>`).join("") : `<div class="empty">${t("u_none")}</div>`}</div>`;
+}
 function render() {
   const app = $("#app"); applyLang();
   if (!ready()) return;
-  if (S.page !== "home" && !(S.cur && S.veh[S.cur])) S.page = "home";
+  if (["dash", "cat", "hist"].includes(S.page) && !(S.cur && S.veh[S.cur])) S.page = "home";
+  if (S.ws && !["home", "dash", "cat"].includes(S.page)) S.page = S.cur ? "dash" : "home";
   const p = S.page;
   $("#back").classList.toggle("hide", p === "home");
   const sb = $("#selbar"), showSel = S.sel.length && (p === "dash" || p === "cat");
   sb.classList.toggle("hide", !showSel);
   if (showSel) sb.innerHTML = `<button class="btn acc" data-act="cont">${svg("check", 18)} ${t("cont")} (${S.sel.length})</button>`;
-  app.innerHTML = p === "home" ? picker() : p === "dash" ? vDash() : p === "cat" ? vCat() : p === "hist" ? vHist() : p === "cost" ? vCost() : vRem();
+  app.innerHTML = p === "home" ? picker() : p === "dash" ? vDash() : p === "cat" ? vCat() : p === "hist" ? vHist() : p === "cost" ? vCost() : p === "users" ? vUsers() : vRem();
   hydrateThumbs();
 }
 function goBack() {
   const p = S.page;
-  if (p === "cat" || p === "hist" || p === "cost" || p === "rem") S.page = "dash";
+  if (p === "cat" || p === "hist") S.page = "dash";
+  else if (p === "cost" || p === "rem") S.page = S.cur ? "dash" : "home";
+  else if (p === "users") S.page = "home";
   else { S.cur = null; S.sel = []; S.q = ""; S.page = "home"; }
   render(); window.scrollTo(0, 0);
 }
@@ -476,11 +534,15 @@ function loginView(err) {
     <button class="btn full" type="submit">${t("login_btn")}</button></form><p class="kv" style="margin:12px 0 0">${t("login_note")}</p></div>`;
 }
 async function start(session) {
-  const { data: role, error } = await sb.rpc("my_admin_role");
-  if (error || !role) { await sb.auth.signOut(); return loginView(t("not_admin")); }
-  S.role = role; S.canWrite = role !== "VIEWER"; S.email = session.user?.email || "";
-  $("#who").textContent = S.email;
-  try { await loadAll(); } catch (e) { console.warn(e); $("#app").innerHTML = `<div class="card err">${t("load_err")}: ${esc(e.message || e)}</div>`; return; }
+  const { data: me, error } = await sb.rpc("maint_me");
+  const role = me && me.role;
+  if (error || !role || !(role === "SUPER_ADMIN" || role === "WORKSHOP")) { await sb.auth.signOut(); return loginView(t(role ? "not_allowed" : "not_admin")); }
+  S.role = role; S.ws = role === "WORKSHOP"; S.canWrite = role === "SUPER_ADMIN"; S.email = session.user?.email || ""; S.uid = session.user?.id || ""; S.center = (me && me.center) || "";
+  $("#who").textContent = S.ws ? (S.center || S.email) : S.email;
+  try {
+    if (S.ws) { const { data, error: e2 } = await sb.rpc("ws_my_recent"); if (e2) throw e2; S.mt = {}; (data || []).forEach(r => S.mt[r.id] = r.data); S.emp = {}; S.veh = {}; }
+    else await loadAll();
+  } catch (e) { console.warn(e); $("#app").innerHTML = `<div class="card err">${t("load_err")}: ${esc(e.message || e)}</div>`; return; }
   render();
 }
 document.addEventListener("submit", async e => {
@@ -503,8 +565,10 @@ function newRecord() {
   <form id="rf"><div class="card" style="padding:8px 12px">${S.sel.map((s, i) => `<div class="srow"><span>${svcIc(s.k, 18)}<span>${esc(svcName(s.k, s))}</span></span><input type="number" name="c_${i}" inputmode="decimal" min="0" step="0.01" placeholder="${esc(t("cost_ph"))} SAR"></div>`).join("")}<div class="kv" style="margin-top:6px">${t("cost_note")}</div></div>
   <div class="grid2"><label class="f">${t("date")}<input type="date" name="date" value="${todayKey()}" required></label>
   <label class="f">${t("km")}<input type="number" name="km" inputmode="numeric" min="0" placeholder="${km0 ? t("km_last") + " " + km0 : ""}"></label></div>
-  <label class="f">${t("workshop")}<input name="workshop"></label>
-  ${one ? `<h3 style="margin-top:4px">${t("next_t")}</h3>
+  ${S.ws ? "" : `<label class="f">${t("workshop")}<input name="workshop"></label>`}
+  <label class="f">${t("invoice_no")}<input name="invoiceNo" maxlength="60"></label>
+  <label class="f">${t("invoice_ph")}${S.ws ? " *" : ""}<input type="file" name="invoice" accept="image/*" multiple ${S.ws ? "required" : ""}></label>
+  ${one && !S.ws ? `<h3 style="margin-top:4px">${t("next_t")}</h3>
   <div class="grid2"><label class="f">${t("next_km")}<input type="number" name="nextKm" inputmode="numeric" min="0" placeholder="${df && df[0] ? t("eg") + " " + ((km0 || 0) + df[0]) : t("optional")}"></label>
   <label class="f">${t("next_date")}<input type="date" name="nextDate" value="${df && df[1] ? addDays(df[1]) : ""}"></label></div>` : ""}
   <label class="f">${t("before")}<input type="file" name="before" accept="image/*" multiple></label>
@@ -518,16 +582,37 @@ document.addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target, fd = new FormData(f), btn = f.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = t("saving");
   try {
     const v = S.veh[S.cur], one = S.sel.length === 1;
+    const inv = [...f.invoice.files]; if (S.ws && !inv.length) throw new Error(t("no_inv"));
     const bf = [...f.before.files], af = [...f.after.files];
-    const before = bf.length ? await uploadPhotos(bf, S.cur) : [], after = af.length ? await uploadPhotos(af, S.cur) : [];
-    const base = { vid: S.cur, plate: v.plate, date: fd.get("date"), km: +fd.get("km") || 0, workshop: String(fd.get("workshop") || "").trim(), note: String(fd.get("note") || "").trim(), before, after, by: S.email, createdAt: Date.now() };
-    for (let i = 0; i < S.sel.length; i++) {
-      const s = S.sel[i], rec = { ...base, type: s.k, cost: r2(fd.get("c_" + i)), extra: {}, nextKm: one ? (+fd.get("nextKm") || 0) : 0, nextDate: one ? (fd.get("nextDate") || "") : "" };
-      if (s.k === "other") rec.title = s.title;
-      const id = "mt" + uid(); await saveDoc("maint", id, rec); S.mt[id] = rec;
+    const invoice = inv.length ? await uploadPhotos(inv, S.cur) : [], before = bf.length ? await uploadPhotos(bf, S.cur) : [], after = af.length ? await uploadPhotos(af, S.cur) : [];
+    const items = S.sel.map((s0, i) => ({ k: s0.k, title: s0.title, cost: r2(fd.get("c_" + i)) }));
+    if (S.ws) {
+      const { data, error } = await sb.rpc("ws_add_records", { p: { vid: S.cur, date: fd.get("date"), km: +fd.get("km") || 0, note: String(fd.get("note") || "").trim(), invoiceNo: String(fd.get("invoiceNo") || "").trim(), before, after, invoice, items } });
+      if (error) throw error;
+      const { data: rr } = await sb.rpc("ws_my_recent"); S.mt = {}; (rr || []).forEach(r => S.mt[r.id] = r.data);
+    } else {
+      const d = drvOf(v), drv = d ? { name: d.fullName, iqama: d.residentId, mobile: d.mobile } : null;
+      const base = { vid: S.cur, plate: v.plate, date: fd.get("date"), km: +fd.get("km") || 0, workshop: String(fd.get("workshop") || "").trim(), note: String(fd.get("note") || "").trim(), before, after, invoice, invoiceNo: String(fd.get("invoiceNo") || "").trim(), drv, by: S.email, createdAt: Date.now() };
+      for (let i = 0; i < items.length; i++) {
+        const s0 = items[i], rec = { ...base, type: s0.k, cost: s0.cost, extra: {}, nextKm: one ? (+fd.get("nextKm") || 0) : 0, nextDate: one ? (fd.get("nextDate") || "") : "" };
+        if (s0.k === "other") rec.title = s0.title;
+        const id = "mt" + uid(); await saveDoc("maint", id, rec); S.mt[id] = rec;
+      }
     }
     S.sel = []; closeSheet(); S.page = "dash"; render(); window.scrollTo(0, 0); toast(t("saved"));
   } catch (err) { console.warn(err); $("#rerr").textContent = t("save_fail") + ": " + (err.message || err); btn.disabled = false; btn.textContent = t("save"); }
+});
+
+document.addEventListener("submit", async e => {
+  if (e.target.id === "uf") {
+    e.preventDefault(); const f = e.target, fd = new FormData(f), btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+    try { await callUsers({ action: "create", email: fd.get("email"), password: fd.get("password"), name: fd.get("name"), center: fd.get("center") }); toast(t("u_created")); S.users = null; render(); }
+    catch (er) { $("#uerr").textContent = er.message; btn.disabled = false; }
+  } else if (e.target.id === "pf") {
+    e.preventDefault(); const f = e.target, fd = new FormData(f);
+    try { await callUsers({ action: "setpass", user_id: f.dataset.id, password: fd.get("password") }); closeSheet(); toast(t("u_pass_set")); }
+    catch (er) { $("#perr").textContent = er.message; }
+  }
 });
 
 /* ───────── plate scanner ───────── */
@@ -557,7 +642,8 @@ function frameToCanvas(src, w, h, crop) {
   const x = c.getContext("2d"); x.filter = "grayscale(1) contrast(1.6)"; x.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height); return c;
 }
 async function ocrCanvas(c) { const w = await ensureOcr(); const r = await w.recognize(c); return r.data.text || ""; }
-function matchResult(text) {
+async function matchResult(text) {
+  if (S.ws) { const nums = [...new Set([...normDigits(String(text || "").toUpperCase()).matchAll(/\d{4}/g)].map(m => m[0]))].slice(0, 4); for (const n of nums) { const { data } = await sb.rpc("ws_find", { q: n }); (data || []).forEach(ingest); } }
   const f = findVehicles(text); if (!f.length) return null;
   if (f.length === 1 || f[0][1] > f[1][1]) return f[0][0];
   return "multi:" + f.map(x => x[0]).join(",");
@@ -583,7 +669,7 @@ async function autoLoop() {
       if (v.videoWidth) {
         if (first) { $("#smsg").textContent = t("scan_first"); first = false; }
         const txt = await ocrCanvas(frameToCanvas(v, v.videoWidth, v.videoHeight, true)); if (!scanOn) return;
-        const r = matchResult(txt); if (r) return chosen(r);
+        const r = await matchResult(txt); if (r) return chosen(r);
         const m = $("#smsg"); if (m) m.textContent = t("scan_hold");
       }
     } catch (e) { console.warn(e); const m = $("#smsg"); if (m) m.textContent = t("scan_err"); return; }
@@ -593,7 +679,7 @@ async function autoLoop() {
 function stopScan() { scanOn = false; if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; } $("#scan")?.remove(); }
 function fileScan() {
   const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.setAttribute("capture", "environment");
-  i.onchange = async () => { const f = i.files[0]; if (!f) return; toast(t("scan_reading")); try { const bmp = await createImageBitmap(f); const txt = await ocrCanvas(frameToCanvas(bmp, bmp.width, bmp.height, false)); const r = matchResult(txt); if (r) chosen(r); else toast(t("scan_nomatch")); } catch (e) { console.warn(e); toast(t("scan_fail")); } };
+  i.onchange = async () => { const f = i.files[0]; if (!f) return; toast(t("scan_reading")); try { const bmp = await createImageBitmap(f); const txt = await ocrCanvas(frameToCanvas(bmp, bmp.width, bmp.height, false)); const r = await matchResult(txt); if (r) chosen(r); else toast(t("scan_nomatch")); } catch (e) { console.warn(e); toast(t("scan_fail")); } };
   i.click();
 }
 
@@ -607,17 +693,25 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
   if (a === "go") { S.page = b.dataset.p; render(); window.scrollTo(0, 0); }
   else if (a === "back") goBack();
+  else if (a === "showall") { S.showAll = !S.showAll; render(); }
+  else if (a === "users") { S.page = "users"; render(); }
   else if (a === "cat") { S.cat = b.dataset.c; S.page = "cat"; render(); window.scrollTo(0, 0); }
   else if (a === "tog") { const k = b.dataset.k, i = selIdx(k); if (i >= 0) S.sel.splice(i, 1); else S.sel.push({ id: k, k }); render(); }
   else if (a === "rm") { const i = selIdx(b.dataset.id); if (i >= 0) S.sel.splice(i, 1); render(); }
   else if (a === "addo") { const inp = $("#oth"), v = (inp?.value || "").trim(); if (!v) { inp?.focus(); return; } S.sel.push({ id: "o" + uid(), k: "other", title: v }); render(); toast(t("add") + ": " + v); }
   else if (a === "cont") newRecord();
+  else if (a === "upass") { const id = b.dataset.id; sheet(`<h2>${t("u_newpass")}</h2><form id="pf" data-id="${esc(id)}"><label class="f">${t("u_pass")}<input name="password" type="text" minlength="8" required autocomplete="new-password"></label><div id="perr" class="err"></div><div class="row"><button type="button" class="btn sec" data-act="closesheet">${t("cancel")}</button><button class="btn" type="submit">${t("save")}</button></div></form>`); }
+  else if (a === "uact") { try { await callUsers({ action: "active", user_id: b.dataset.id, active: !!b.dataset.on }); await loadUsers(); } catch (er) { toast(t("u_fail") + ": " + er.message); } }
+  else if (a === "udel") {
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = t("del_sure"); setTimeout(() => { b.dataset.sure = ""; b.textContent = t("u_del"); }, 3000); return; }
+    try { await callUsers({ action: "delete", user_id: b.dataset.id }); await loadUsers(); } catch (er) { toast(t("u_fail") + ": " + er.message); }
+  }
   else if (a === "pick") { S.cur = null; S.sel = []; S.q = ""; S.series = ""; S.page = "home"; render(); window.scrollTo(0, 0); }
   else if (a === "sel") { S.cur = b.dataset.id; S.sel = []; S.q = ""; S.series = ""; S.page = "dash"; closeSheet(); render(); window.scrollTo(0, 0); }
   else if (a === "ser") { S.series = b.dataset.s; const sc = $("#chips")?.scrollLeft || 0; render(); const c2 = $("#chips"); if (c2) c2.scrollLeft = sc; }
   else if (a === "scan") startScan();
   else if (a === "stopscan") stopScan();
-  else if (a === "snap") { const v = $("#scan video"); if (!v?.videoWidth) return; $("#smsg").textContent = t("scan_reading"); try { const tx = await ocrCanvas(frameToCanvas(v, v.videoWidth, v.videoHeight, true)); const r = matchResult(tx); if (r) chosen(r); else $("#smsg").textContent = t("scan_retry"); } catch (er) { $("#smsg").textContent = t("scan_fail"); } }
+  else if (a === "snap") { const v = $("#scan video"); if (!v?.videoWidth) return; $("#smsg").textContent = t("scan_reading"); try { const tx = await ocrCanvas(frameToCanvas(v, v.videoWidth, v.videoHeight, true)); const r = await matchResult(tx); if (r) chosen(r); else $("#smsg").textContent = t("scan_retry"); } catch (er) { $("#smsg").textContent = t("scan_fail"); } }
   else if (a === "closesheet") closeSheet();
   else if (a === "allm") { S.month = "all"; render(); }
   else if (a === "del") {
@@ -626,7 +720,7 @@ document.addEventListener("click", async e => {
   }
 });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "oth") { e.preventDefault(); document.querySelector("[data-act=addo]")?.click(); } });
-document.addEventListener("input", e => { if (e.target.id === "q") { S.q = e.target.value; $("#plist").innerHTML = plist(filtered()); } });
+document.addEventListener("input", e => { if (e.target.id === "q") { S.q = e.target.value; if (S.ws) wsSearch(); else { const sh = S.showAll || S.q.trim(); $("#plist").innerHTML = sh ? plist(filtered()) : `<div class="empty">${t("find_hint")}</div>`; } } });
 document.addEventListener("change", e => { if (e.target.id === "mon") { S.month = e.target.value || todayKey().slice(0, 7); render(); } });
 
 applyLang();
