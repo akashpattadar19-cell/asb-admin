@@ -106,6 +106,7 @@ svg.ic{display:block;flex:none}.empty i svg{margin:0 auto}
 .kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.kpis>div{background:#f2f6fc;border-radius:12px;padding:9px 10px}.kpis small{display:block;font-size:10.5px;color:var(--mut)}.kpis b{font-size:15px;color:var(--pri)}.kpis em{font-size:10px;font-style:normal;opacity:.7}.yh{font:800 13px inherit;font-family:inherit;color:var(--pri);margin:12px 0 2px;padding-bottom:3px;border-bottom:2px solid var(--acc);display:inline-block}.urow{border-top:1px solid var(--line);padding:11px 0}.urow:first-child{border-top:0}.urow .nm{font-weight:700}.urow .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .prev{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#e9edf3}.prev img{display:block;width:100%;margin-bottom:6px}.vis{border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:10px;background:#fbfcfe}.vh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.vh b{font-size:14px;color:var(--pri)}.vis ul{margin:8px 0 0;padding:0;list-style:none}.vis li{display:flex;gap:7px;align-items:center;padding:4px 0;border-top:1px dashed var(--line);font-weight:600;font-size:13px}
 .jobc{display:block;width:100%;text-align:start;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:9px;background:#fff;font:inherit;color:inherit;cursor:pointer;box-shadow:0 1px 4px rgba(15,28,51,.06)}.jobc.done{background:#f6fbf8;cursor:default}.jt{display:flex;justify-content:space-between;align-items:center;gap:8px}.sub.warn{display:flex;gap:5px;align-items:center;color:var(--warn);font-weight:600;margin-top:4px}.jbanner{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#f6b72e,#ec9a0b);color:#2b1d00;border-radius:16px;padding:12px 16px;margin-bottom:12px}.jbanner b{font-size:15px;display:block}.jbanner small{font-size:12px;opacity:.85}.dot{width:12px;height:12px;border-radius:50%;background:#2b1d00;animation:pl 1.2s infinite}@keyframes pl{50%{opacity:.25}}.chk{display:flex;gap:12px;align-items:center;padding:12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;font-weight:600;cursor:pointer}.chk input{width:22px;height:22px;flex:none;accent-color:var(--pri2)}
+.oilbox{background:#fff8e6;border:1.5px solid #f3d27a;margin:10px 0}.oilopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}.oo{display:block;cursor:pointer}.oo input{position:absolute;opacity:0;pointer-events:none}.oo span{display:block;text-align:center;padding:14px 6px;border:2px solid var(--line);border-radius:12px;font-weight:800;font-size:16px;background:#fff}.oo input:checked+span{background:var(--pri2);color:#fff;border-color:var(--pri2)}.oilnext{text-align:center;font-size:15px;padding:6px}.oilnext b{font-size:19px}
 </style></head><body>
 <header><button id="back" class="hide" data-act="back" aria-label="Back"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><img src="../icon.png" alt=""><div><b>ASB Maintenance</b><small id="who"></small></div><div class="sp"></div>
 <div class="lang" id="lang"><button data-lang="bn">বাং</button><button data-lang="en">EN</button><button data-lang="ar">عربي</button></div></header>
@@ -196,6 +197,9 @@ Object.assign(L.ar, { stmt_btn:"تنزيل فاتورة / كشف", period:"ال�
 Object.assign(L.bn, { login_t:"লগইন", ws_home_t:"যে গাড়িগুলোর কাজ চলছে", ws_none_jobs:"এখন কোনো গাড়ির কাজ চলছে না", recv_new:"নতুন গাড়ি গ্রহণ করুন", step1_t:"গাড়ি যাচাই করুন", chk_plate:"গাড়ির প্লেট নম্বর মিলেছে", chk_driver:"ড্রাইভার (নাম ও ছবি) মিলেছে", complaint_l:"ড্রাইভার কী সমস্যা বলছে / কী কাজ লাগবে", complaint_ph:"ড্রাইভারের কাছ থেকে জেনে লিখুন", complaint_s:"সমস্যা", km_in:"বর্তমান কিমি (মিটার)", start_work:"কাজ শুরু করুন", working:"কাজ চলছে", since_l:"শুরু", ago_l:"আগে", upd_pending:"কাজ শেষে তথ্য আপডেট করতে ভুলবেন না", fin_t:"কাজ শেষ — কী কী করা হয়েছে?", fin_hint:"যা যা করা হয়েছে সেগুলো বেছে নিন, তারপর প্রতিটির টাকা লিখুন", finish_btn:"কাজ শেষ করে জমা দিন", cancel_job:"ভুল গ্রহণ হয়েছে — বাতিল করুন", job_done:"কাজ জমা হয়েছে", job_cancelled:"বাতিল হয়েছে", recent_done:"সম্প্রতি শেষ হয়েছে", need_verify:"দুটি যাচাই টিক দিন", need_complaint:"সমস্যা বা কাজের কথা লিখুন", open_exists:"এই গাড়ির কাজ আগেই চলছে", jobs_adm:"চলমান কাজ", d_unit:"দিন", h_unit:"ঘ", m_unit:"মি", amt_l:"টাকা" });
 Object.assign(L.en, { login_t:"Log in", ws_home_t:"Cars currently in service", ws_none_jobs:"No cars in service right now", recv_new:"Receive a new car", step1_t:"Verify the car", chk_plate:"The plate number matches the car", chk_driver:"The driver (name & photo) matches", complaint_l:"Driver's problem / work needed", complaint_ph:"Write what the driver tells you", complaint_s:"Problem", km_in:"Current odometer (km)", start_work:"Start work", working:"Working", since_l:"Started", ago_l:"ago", upd_pending:"Don't forget to update the details when the work is done", fin_t:"Work finished — what was done?", fin_hint:"Select everything that was done, then enter the amount for each", finish_btn:"Finish & submit", cancel_job:"Wrong check-in — cancel", job_done:"Job submitted", job_cancelled:"Cancelled", recent_done:"Recently finished", need_verify:"Tick both verification boxes", need_complaint:"Write the problem or the work needed", open_exists:"This car already has work in progress", jobs_adm:"Jobs in progress", d_unit:"d", h_unit:"h", m_unit:"m", amt_l:"Amount" });
 Object.assign(L.ar, { login_t:"تسجيل الدخول", ws_home_t:"المركبات قيد العمل حاليًا", ws_none_jobs:"لا توجد مركبات قيد العمل الآن", recv_new:"استلام مركبة جديدة", step1_t:"التحقق من المركبة", chk_plate:"رقم اللوحة مطابق للمركبة", chk_driver:"السائق (الاسم والصورة) مطابق", complaint_l:"مشكلة السائق / العمل المطلوب", complaint_ph:"اكتب ما يذكره السائق", complaint_s:"المشكلة", km_in:"قراءة العداد الحالية (كم)", start_work:"بدء العمل", working:"قيد العمل", since_l:"بدأ", ago_l:"منذ", upd_pending:"لا تنسَ تحديث التفاصيل بعد انتهاء العمل", fin_t:"انتهى العمل — ماذا تم؟", fin_hint:"اختر كل ما تم تنفيذه ثم أدخل مبلغ كل بند", finish_btn:"إنهاء وإرسال", cancel_job:"استلام خاطئ — إلغاء", job_done:"تم إرسال العمل", job_cancelled:"تم الإلغاء", recent_done:"انتهت مؤخرًا", need_verify:"فعّل مربعي التحقق", need_complaint:"اكتب المشكلة أو العمل المطلوب", open_exists:"هذه المركبة لديها عمل جارٍ", jobs_adm:"الأعمال الجارية", d_unit:"ي", h_unit:"س", m_unit:"د", amt_l:"المبلغ" });
+Object.assign(L.bn, { plate_img:"গাড়ির প্লেট নম্বরের ছবি", odo_img:"ওডোমিটারের (কিমি) ছবি", oil_next_t:"পরবর্তী তেল পরিবর্তন", oil_next_l:"পরবর্তী পরিবর্তন", need_plate:"গাড়ির প্লেট নম্বরের ছবি দিতে হবে", need_odo:"ইঞ্জিন অয়েলের জন্য ওডোমিটারের ছবি দিতে হবে", need_oil:"৫০০০ বা ১০০০০ কিমি বেছে নিন", need_km:"বর্তমান কিমি লিখুন", oil_pick:"বেছে নিন" });
+Object.assign(L.en, { plate_img:"Photo of the vehicle's plate number", odo_img:"Photo of the odometer (km)", oil_next_t:"Next oil change", oil_next_l:"Next change at", need_plate:"The plate-number photo is required", need_odo:"The odometer photo is required for an oil change", need_oil:"Choose 5000 or 10000 km", need_km:"Enter the current odometer km", oil_pick:"Choose" });
+Object.assign(L.ar, { plate_img:"صورة لوحة المركبة", odo_img:"صورة عداد المسافة (كم)", oil_next_t:"تغيير الزيت القادم", oil_next_l:"التغيير القادم عند", need_plate:"صورة اللوحة مطلوبة", need_odo:"صورة العداد مطلوبة عند تغيير الزيت", need_oil:"اختر 5000 أو 10000 كم", need_km:"أدخل قراءة العداد الحالية", oil_pick:"اختر" });
 /* ───────── icons (inline SVG, stroke style) ───────── */
 const gearPath = (() => { const pts = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, d = r => [(r[1] * Math.cos(a + r[0] * Math.PI / 180) + 12).toFixed(2), (r[1] * Math.sin(a + r[0] * Math.PI / 180) + 12).toFixed(2)].join(","); pts.push(d([-17, 7.6]), d([-10, 10]), d([10, 10]), d([17, 7.6])); } return "M" + pts.join("L") + "Z"; })();
 const IC = {
@@ -508,7 +512,7 @@ function recHtml(r, withPlate) {
     ${r.nextKm || r.nextDate ? `<div class="sub">${t("next")}: ${r.nextKm ? money(r.nextKm) + " " + t("kmu") : ""}${r.nextKm && r.nextDate ? " / " : ""}${r.nextDate ? fmtDate(r.nextDate) : ""}</div>` : ""}
     ${r.invoiceNo ? `<div class="sub">${t("invoice_no")}: <b>${esc(r.invoiceNo)}</b></div>` : ""}
     ${r.drv && (r.drv.name || r.drv.iqama) && !S.ws ? `<div class="sub">${t("drv_proof")}: ${esc(r.drv.name || "")}${r.drv.iqama ? " · " + esc(r.drv.iqama) : ""}${r.drv.mobile ? " · " + esc(r.drv.mobile) : ""}</div>` : ""}
-    ${ph(r.invoice, t("invoice_l"))}${ph(r.before, t("before_l"))}${ph(r.after, t("after_l"))}
+    ${ph(r.plateImg, t("plate_img"))}${ph(r.odoImg, t("odo_img"))}${ph(r.invoice, t("invoice_l"))}${ph(r.before, t("before_l"))}${ph(r.after, t("after_l"))}
     ${S.canWrite ? `<div style="margin-top:7px"><button class="btn bad sm" data-act="del" data-id="${esc(r.id)}">${t("del")}</button></div>` : ""}</div>`;
 }
 function recent(vid, n) {
@@ -662,6 +666,11 @@ function newRecord() {
   <div class="grid2"><label class="f">${t("date")}<input type="date" name="date" value="${todayKey()}" required></label>
   <label class="f">${t("km")}<input type="number" name="km" inputmode="numeric" min="0" value="${S.ws && S.job && S.job.kmIn ? S.job.kmIn : ""}" placeholder="${km0 ? t("km_last") + " " + km0 : ""}"></label></div>
   ${S.ws ? "" : `<label class="f">${t("workshop")}<input name="workshop"></label>`}
+  <label class="f">${t("plate_img")}${S.ws ? " *" : ""}<input type="file" name="plateImg" accept="image/*" ${S.ws ? "required" : ""}></label>
+  ${S.sel.some(x => x.k === "m01") ? `<div class="card oilbox"><h3 style="margin:0 0 8px">${svg("wrench", 18)} ${t("oil_next_t")}</h3>
+    <label class="f">${t("odo_img")}${S.ws ? " *" : ""}<input type="file" name="odoImg" accept="image/*" ${S.ws ? "required" : ""}></label>
+    <div class="oilopts"><label class="oo"><input type="radio" name="oil" value="5000"><span>5,000 ${t("kmu")}</span></label><label class="oo"><input type="radio" name="oil" value="10000"><span>10,000 ${t("kmu")}</span></label></div>
+    <div id="oilnext" class="oilnext">${t("oil_next_l")}: —</div></div>` : ""}
   <label class="f">${t("invoice_no")}<input name="invoiceNo" maxlength="60"></label>
   <label class="f">${t("invoice_ph")}${S.ws ? " *" : ""}<input type="file" name="invoice" accept="image/*" multiple ${S.ws ? "required" : ""}></label>
   ${one && !S.ws ? `<h3 style="margin-top:4px">${t("next_t")}</h3>
@@ -679,18 +688,23 @@ document.addEventListener("submit", async e => {
   try {
     const v = S.veh[S.cur], one = S.sel.length === 1;
     const inv = [...f.invoice.files]; if (S.ws && !inv.length) throw new Error(t("no_inv"));
+    const pl = [...f.plateImg.files], hasOil = S.sel.some(x => x.k === "m01"), od = hasOil ? [...f.odoImg.files] : [], oil = hasOil ? +(fd.get("oil") || 0) : 0, kmNow = +fd.get("km") || 0;
+    if (S.ws && !pl.length) throw new Error(t("need_plate"));
+    if (hasOil && S.ws) { if (!kmNow) throw new Error(t("need_km")); if (!od.length) throw new Error(t("need_odo")); if (!oil) throw new Error(t("need_oil")); }
     const bf = [...f.before.files], af = [...f.after.files];
     const invoice = inv.length ? await uploadPhotos(inv, S.cur) : [], before = bf.length ? await uploadPhotos(bf, S.cur) : [], after = af.length ? await uploadPhotos(af, S.cur) : [];
+    const plateImg = pl.length ? await uploadPhotos(pl, S.cur) : [], odoImg = od.length ? await uploadPhotos(od, S.cur) : [];
     const items = S.sel.map((s0, i) => ({ k: s0.k, title: s0.title, cost: r2(fd.get("c_" + i)) }));
     if (S.ws) {
-      const { error } = await sb.rpc("ws_job_finish", { p: { job: S.job.id, date: fd.get("date"), km: +fd.get("km") || 0, note: String(fd.get("note") || "").trim(), invoiceNo: String(fd.get("invoiceNo") || "").trim(), before, after, invoice, items } });
+      const { error } = await sb.rpc("ws_job_finish", { p: { job: S.job.id, date: fd.get("date"), km: +fd.get("km") || 0, note: String(fd.get("note") || "").trim(), invoiceNo: String(fd.get("invoiceNo") || "").trim(), before, after, invoice, plateImg, odoImg, oil, items } });
       if (error) throw error;
       await refreshJobs(); S.job = null; S.cur = null; S.sel = []; closeSheet(); S.page = "home"; render(); window.scrollTo(0, 0); toast(t("job_done")); return;
     } else {
       const d = drvOf(v), drv = d ? { name: d.fullName, iqama: d.residentId, mobile: d.mobile } : null;
       const base = { vid: S.cur, plate: v.plate, date: fd.get("date"), km: +fd.get("km") || 0, workshop: String(fd.get("workshop") || "").trim(), note: String(fd.get("note") || "").trim(), before, after, invoice, invoiceNo: String(fd.get("invoiceNo") || "").trim(), drv, by: S.email, createdAt: Date.now() };
       for (let i = 0; i < items.length; i++) {
-        const s0 = items[i], rec = { ...base, type: s0.k, cost: s0.cost, extra: {}, nextKm: one ? (+fd.get("nextKm") || 0) : 0, nextDate: one ? (fd.get("nextDate") || "") : "" };
+        const s0 = items[i], rec = { ...base, type: s0.k, cost: s0.cost, extra: {}, nextKm: one ? (+fd.get("nextKm") || 0) : 0, nextDate: one ? (fd.get("nextDate") || "") : "", plateImg, odoImg: s0.k === "m01" ? odoImg : [] };
+        if (s0.k === "m01" && oil && kmNow && !rec.nextKm) rec.nextKm = kmNow + oil;
         if (s0.k === "other") rec.title = s0.title;
         const id = "mt" + uid(); await saveDoc("maint", id, rec); S.mt[id] = rec;
       }
@@ -854,6 +868,14 @@ setInterval(async () => {
   if (!ready() || document.hidden || S.page !== "home") return;
   try { if (S.ws) { await refreshJobs(); render(); } else { S.mj = await loadColl("mjob"); const el = $("#jobsAdm"); if (el) el.outerHTML = jobsAdminCard(); } } catch (e) { console.warn(e); }
 }, 60000);
+
+function oilPreview() {
+  const f = document.getElementById("rf"), o = document.getElementById("oilnext"); if (!f || !o) return;
+  const km = +f.km.value || 0, iv = +(f.querySelector("[name=oil]:checked") || {}).value || 0;
+  o.innerHTML = t("oil_next_l") + ": <b>" + (km && iv ? money(km + iv) + " " + t("kmu") : "—") + "</b>";
+}
+document.addEventListener("input", e => { if (e.target.closest && e.target.closest("#rf") && (e.target.name === "km" || e.target.name === "oil")) oilPreview(); });
+document.addEventListener("change", e => { if (e.target.name === "oil") oilPreview(); });
 
 /* ───────── plate scanner ───────── */
 let scanStream = null, scanOn = false, ocrWorker = null;
