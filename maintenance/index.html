@@ -731,7 +731,7 @@ async function start(session) {
   S.role = role; S.ws = role === "WORKSHOP"; S.canWrite = role === "SUPER_ADMIN"; S.email = session.user?.email || ""; S.uid = session.user?.id || ""; S.center = (me && me.center) || "";
   $("#who").textContent = S.ws ? (S.center || S.email) : S.email;
   try {
-    if (S.ws) { S.mt = {}; S.emp = {}; S.veh = {}; S.name = (me && me.name) || ""; await refreshJobs(); try { const cr = await sb.rpc("ws_config"); S.cfg = cr.data || {}; } catch (e) { S.cfg = {}; } }
+    if (S.ws) { S.mt = {}; S.emp = {}; S.veh = {}; S.name = (me && me.name) || ""; await refreshJobs(); try { const cr = await sb.rpc("ws_config"); S.cfg = cr.data || {}; } catch (e) { S.cfg = {}; } try { if (window.ASBAndroid && ASBAndroid.setNotice) { const nr = await sb.rpc("ws_notice_register"); if (nr.data) ASBAndroid.setNotice(nr.data); } } catch (e) { } }
     else await loadAll();
   } catch (e) { console.warn(e); $("#app").innerHTML = `<div class="card err">${t("load_err")}: ${esc(e.message || e)}</div>`; return; }
   render();
