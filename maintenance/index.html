@@ -210,6 +210,9 @@ Object.assign(L.ar, { opt_l:"اختياري", req_pick:"اختر المشاكل 
 Object.assign(L.bn, { bf_need:"কাজ শুরুর আগে Before ছবি তুলতে হবে", bf_start:"Before ছবি (কাজ শুরুর আগে)", bf_hint:"📷 = কাজ শুরুর আগে Before ছবি লাগবে", bf_finish:"Before ছবি (এই কাজের জন্য প্রয়োজন)", need_bf:"Before ছবি দিতে হবে" });
 Object.assign(L.en, { bf_need:"Before photos are required before starting", bf_start:"Before photos (before starting work)", bf_hint:"📷 = Before photos are required before work starts", bf_finish:"Before photos (required for this work)", need_bf:"Before photos are required" });
 Object.assign(L.ar, { bf_need:"صور «قبل» مطلوبة قبل بدء العمل", bf_start:"صور «قبل» (قبل بدء العمل)", bf_hint:"📷 = صور «قبل» مطلوبة قبل بدء العمل", bf_finish:"صور «قبل» (مطلوبة لهذا العمل)", need_bf:"صور «قبل» مطلوبة" });
+Object.assign(L.bn, { drep_t:"ড্রাইভারদের জানানো সমস্যা", drep_fwd:"সার্ভিস সেন্টারে পাঠান", drep_rej:"গ্রহণ হয়নি", drep_none:"কোনো নতুন রিপোর্ট নেই", drep_by:"ড্রাইভার", drep_st_new:"নতুন", drep_st_forwarded:"পাঠানো হয়েছে", drep_st_rejected:"বাতিল" });
+Object.assign(L.en, { drep_t:"Problems reported by drivers", drep_fwd:"Send to service center", drep_rej:"Not accepted", drep_none:"No new reports", drep_by:"Driver", drep_st_new:"New", drep_st_forwarded:"Sent", drep_st_rejected:"Rejected" });
+Object.assign(L.ar, { drep_t:"المشاكل التي أبلغ عنها السائقون", drep_fwd:"إرسال إلى مركز الخدمة", drep_rej:"غير مقبول", drep_none:"لا توجد بلاغات جديدة", drep_by:"السائق", drep_st_new:"جديد", drep_st_forwarded:"أُرسل", drep_st_rejected:"مرفوض" });
 /* ───────── icons (inline SVG, stroke style) ───────── */
 const gearPath = (() => { const pts = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, d = r => [(r[1] * Math.cos(a + r[0] * Math.PI / 180) + 12).toFixed(2), (r[1] * Math.sin(a + r[0] * Math.PI / 180) + 12).toFixed(2)].join(","); pts.push(d([-17, 7.6]), d([-10, 10]), d([10, 10]), d([17, 7.6])); } return "M" + pts.join("L") + "Z"; })();
 const IC = {
@@ -323,7 +326,7 @@ const svcIc = (k, s) => svg(k === "other" ? "pencil" : BYK[k] ? CAT[BYK[k].cat].
 const keyName = k => k.startsWith("other:") ? (k.slice(6) || t("other_tag")) : svcName(k);
 
 /* ───────── state ───────── */
-const S = { role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, cat: "", sel: [], ws: false, uid: "", center: "", found: [], showAll: false, users: null, wsHist: {}, mq: {}, reqs: [], rsel: [], pre: {}, req: null, centers: null, seenP: new Set(), jobs: [], job: null, mj: {}, month: "", q: "", series: "", urls: {}, email: "" };
+const S = { role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, cat: "", sel: [], ws: false, uid: "", center: "", found: [], showAll: false, users: null, wsHist: {}, mq: {}, md: {}, fromRep: "", reqs: [], rsel: [], pre: {}, req: null, centers: null, seenP: new Set(), jobs: [], job: null, mj: {}, month: "", q: "", series: "", urls: {}, email: "" };
 const ready = () => !!S.role;
 function toast(m) { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2400); }
 
@@ -338,7 +341,7 @@ async function loadColl(coll) {
   }
   return m;
 }
-async function loadAll() { [S.emp, S.veh, S.mt, S.mj, S.mq] = await Promise.all([loadColl("employees"), loadColl("vehicle"), loadColl("maint"), loadColl("mjob"), loadColl("mreq")]); }
+async function loadAll() { [S.emp, S.veh, S.mt, S.mj, S.mq, S.md] = await Promise.all([loadColl("employees"), loadColl("vehicle"), loadColl("maint"), loadColl("mjob"), loadColl("mreq"), loadColl("mdrv")]); }
 async function saveDoc(coll, id, data) { const { error } = await sb.from("docs").upsert({ coll, id, data }, { onConflict: "coll,id" }); if (error) throw error; }
 async function delDoc(coll, id) { const { error } = await sb.from("docs").delete().eq("coll", coll).eq("id", id); if (error) throw error; }
 async function signed(path) {
@@ -400,17 +403,23 @@ function reqRow(r, canCancel) {
     <div class="sub">${fmtDate(new Date(r.createdAt || Date.now()).toISOString().slice(0, 10))} · ${t("req_at")}: ${esc(r.acceptedCenter || r.center || t("req_any"))}${r.acceptedBy ? " · " + esc(r.acceptedBy) : ""}</div>
     ${canCancel && r.status === "pending" ? `<div style="margin-top:6px"><button class="btn bad sm" data-act="reqcancel" data-id="${esc(r.id)}">${t("req_cancel")}</button></div>` : ""}</div>`;
 }
+function drepCard() {
+  const l = Object.entries(S.md || {}).map(([id, r]) => ({ id, ...r })).filter(r => r.status === "new").sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  return `<div class="card" id="drepAdm"><h2 style="display:flex;gap:7px;align-items:center">${svg("user", 20)} ${t("drep_t")} <span class="pill ${l.length ? "p-bad" : "p-ok"}">${l.length}</span></h2>${l.length ? l.map(r => `<div class="rec"><div class="top"><span>${plateHtml(r.plate, "sm")}</span><span class="sub">${fmtDate(new Date(r.createdAt || Date.now()).toISOString().slice(0, 10))}</span></div>
+    <div class="sub">${t("drep_by")}: <b>${esc(r.name || "")}</b></div><div style="font-weight:600;margin:5px 0 8px;line-height:1.5">${esc(r.text || "")}</div>
+    <div class="row"><button class="btn sec sm" data-act="drej" data-id="${esc(r.id)}">${t("drep_rej")}</button><button class="btn acc sm" data-act="dfwd" data-id="${esc(r.id)}">${svg("bell", 15)} ${t("drep_fwd")}</button></div></div>`).join("") : `<div class="empty">${t("drep_none")}</div>`}</div>`;
+}
 function reqAdminCard() {
   const l = reqList().filter(r => r.status !== "cancelled").slice(0, 8);
   return `<div class="card" id="reqAdm"><h2 style="display:flex;gap:7px;align-items:center">${svg("bell", 20)} ${t("req_list_t")} <span class="pill ${l.some(r => r.status === "pending") ? "p-warn" : "p-ok"}">${reqList().filter(r => r.status === "pending").length}</span></h2>${l.length ? l.map(r => reqRow(r, true)).join("") : `<div class="empty">${t("req_none")}</div>`}</div>`;
 }
-async function reqSheet() {
+async function reqSheet(pre) {
   const v = S.veh[S.cur]; if (!v) return;
   if (S.centers === null) { S.centers = []; try { S.centers = [...new Set(((await callUsers({ action: "list" })).users || []).filter(u => u.active !== false).map(u => u.center).filter(Boolean))]; } catch (e) { console.warn(e); } }
   S.rsel = [];
   sheet(`<h2 style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${svg("bell", 20)} ${t("req_t")} ${plateHtml(v.plate, "sm")}</h2>
   <form id="qf"><div class="hint">${t("req_pick")}</div>${CATS.map(c => `<details class="rcat" style="--c1:${c.c1}"><summary><span class="ci sm">${svg(c.ic, 18)}</span><b>${t("cat_" + c.id)}</b><span class="cnt" data-cnt="${c.id}"></span></summary>${c.items.map(it => `<button type="button" class="svc" data-act="rtog" data-k="${it.k}" data-c="${c.id}"><span class="cb"></span><span>${BF.has(it.k) ? "📷 " : ""}${esc(it.n[LANG])}</span></button>`).join("")}</details>`).join("")}<div class="kv" style="margin-top:6px">${t("bf_hint")}</div>
-  <label class="f" style="margin-top:10px">${t("req_subject")}<textarea name="problem" rows="3"></textarea></label>
+  <label class="f" style="margin-top:10px">${t("req_subject")}<textarea name="problem" rows="3">${esc(pre || "")}</textarea></label>
   ${S.centers.length ? `<label class="f">${t("req_center")}<select name="center"><option value="">${t("req_any")}</option>${S.centers.map(c => `<option>${esc(c)}</option>`).join("")}</select></label>` : ""}
   <label class="chk"><input type="checkbox" name="urgent"><span>${t("req_urgent")}</span></label>
   <div id="qerr" class="err"></div><div class="row"><button type="button" class="btn sec" data-act="closesheet">${t("cancel")}</button><button class="btn" type="submit">${t("req_send")}</button></div></form>`);
@@ -422,7 +431,10 @@ document.addEventListener("submit", async e => {
   btn.disabled = true;
   try {
     const r = { vid: S.cur, plate: v.plate, type: v.type || "", model: v.model || "", problem, items: S.rsel.map(k => ({ k })), needBefore: needsBf(S.rsel.map(k => ({ k }))), urgent: !!fd.get("urgent"), center: String(fd.get("center") || ""), status: "pending", createdAt: Date.now(), by: S.email };
-    const id = "mq" + uid(); await saveDoc("mreq", id, r); S.mq[id] = r; closeSheet(); render(); toast(t("req_sent"));
+    const id = "mq" + uid(); if (S.fromRep) r.repId = S.fromRep; await saveDoc("mreq", id, r); S.mq[id] = r;
+    if (S.fromRep && S.md[S.fromRep]) { const n = { ...S.md[S.fromRep], status: "forwarded", reqId: id, doneAt: Date.now() }; await saveDoc("mdrv", S.fromRep, n); S.md[S.fromRep] = n; }
+    if (S.fromRep && S.page === "home") S.cur = null; S.fromRep = "";
+    closeSheet(); render(); toast(t("req_sent"));
   } catch (er) { $("#qerr").textContent = t("save_fail") + ": " + (er.message || er); btn.disabled = false; }
 });
 /* ───────── service-center job flow ───────── */
@@ -528,7 +540,7 @@ function chips() {
   return `<div class="chips" id="chips"><button class="chip ${S.series ? "" : "on"}" data-act="ser" data-s="">${t("all")} · ${vehList().length}</button>${Object.entries(m).sort().map(([s, n]) => `<button class="chip ${S.series === s ? "on" : ""}" data-act="ser" data-s="${esc(s)}">${esc(s.split("").join(" "))} · ${n}</button>`).join("")}</div>`;
 }
 function picker() {
-  return (S.ws ? "" : reqAdminCard() + jobsAdminCard()) + `<div class="card hero"><h2>${t("find_car")}</h2><p>${t("find_sub")}</p><button class="scanbtn" data-act="scan">${svg("camera", 22)}${t("scan_plate")}</button></div>
+  return (S.ws ? "" : drepCard() + reqAdminCard() + jobsAdminCard()) + `<div class="card hero"><h2>${t("find_car")}</h2><p>${t("find_sub")}</p><button class="scanbtn" data-act="scan">${svg("camera", 22)}${t("scan_plate")}</button></div>
     ${S.ws ? "" : `<div class="short" style="margin-bottom:12px"><button class="sc" data-act="go" data-p="cost"><i>${svg("cash", 20)}</i>${t("tab_cost")}</button><button class="sc" data-act="go" data-p="rem"><i>${svg("bell", 20)}</i>${t("tab_rem")}</button><button class="sc" data-act="go" data-p="users"><i>${svg("users", 20)}</i>${t("users_tile")}</button></div>`}
     <div class="card"><input id="q" placeholder="${esc(t("search_ph"))}" value="${esc(S.q)}" autocomplete="off" style="margin-bottom:10px">${S.ws ? "" : (S.showAll ? chips() : "")}<div id="plist">${S.ws ? plist(S.found.filter(id => S.veh[id]).map(id => ({ id, ...S.veh[id] }))) : (S.showAll || S.q.trim() ? plist(filtered()) : `<div class="empty">${t("find_hint")}</div>`)}</div>
     ${S.ws ? "" : `<div style="text-align:center;margin-top:8px"><button class="btn sec sm" data-act="showall">${S.showAll ? t("hide_all") : t("show_all")}</button></div>`}</div>`;
@@ -927,7 +939,7 @@ document.addEventListener("submit", async e => {
 });
 setInterval(async () => {
   if (!ready() || document.hidden || S.page !== "home") return;
-  try { if (S.ws) { await refreshJobs(); render(); } else { S.mj = await loadColl("mjob"); const el = $("#jobsAdm"); if (el) el.outerHTML = jobsAdminCard(); } } catch (e) { console.warn(e); }
+  try { if (S.ws) { await refreshJobs(); render(); } else if (!document.getElementById("sheet")) { [S.mj, S.mq, S.md] = await Promise.all([loadColl("mjob"), loadColl("mreq"), loadColl("mdrv")]); if (S.page === "home" && !S.cur) render(); } } catch (e) { console.warn(e); }
 }, 60000);
 
 function oilPreview() {
@@ -1034,7 +1046,12 @@ document.addEventListener("click", async e => {
   }
   else if (a === "pick") { S.cur = null; S.sel = []; S.q = ""; S.series = ""; S.page = "home"; render(); window.scrollTo(0, 0); }
   else if (a === "sel" && S.ws) { closeSheet(); wsPick(b.dataset.id); }
-  else if (a === "reqnew") reqSheet();
+  else if (a === "reqnew") { S.fromRep = ""; reqSheet(); }
+  else if (a === "dfwd") { const r = S.md[b.dataset.id]; if (!r || !S.veh[r.vid]) return toast(t("save_fail")); S.fromRep = b.dataset.id; S.cur = r.vid; reqSheet(r.text); }
+  else if (a === "drej") {
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = t("del_sure"); setTimeout(() => { b.dataset.sure = ""; b.textContent = t("drep_rej"); }, 3000); return; }
+    try { const r = S.md[b.dataset.id]; const n = { ...r, status: "rejected", doneAt: Date.now() }; await saveDoc("mdrv", b.dataset.id, n); S.md[b.dataset.id] = n; render(); } catch (er) { toast(t("save_fail") + ": " + (er.message || er)); }
+  }
   else if (a === "rtog") {
     const k = b.dataset.k, i = S.rsel.indexOf(k); if (i >= 0) S.rsel.splice(i, 1); else S.rsel.push(k);
     const on = i < 0; b.classList.toggle("on", on); b.querySelector(".cb").innerHTML = on ? svg("check", 15) : "";
@@ -1061,7 +1078,7 @@ document.addEventListener("click", async e => {
   else if (a === "scan") startScan();
   else if (a === "stopscan") stopScan();
   else if (a === "snap") { const v = $("#scan video"); if (!v?.videoWidth) return; $("#smsg").textContent = t("scan_reading"); try { const tx = await ocrCanvas(frameToCanvas(v, v.videoWidth, v.videoHeight, true)); const r = await matchResult(tx); if (r) chosen(r); else $("#smsg").textContent = t("scan_retry"); } catch (er) { $("#smsg").textContent = t("scan_fail"); } }
-  else if (a === "closesheet") closeSheet();
+  else if (a === "closesheet") { closeSheet(); if (S.fromRep && S.page === "home") S.cur = null; S.fromRep = ""; }
   else if (a === "allm") { S.month = "all"; render(); }
   else if (a === "del") {
     if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = t("del_sure"); setTimeout(() => { b.dataset.sure = ""; b.textContent = t("del"); }, 3000); return; }
