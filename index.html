@@ -3579,7 +3579,7 @@ function ledgerDialog(){
   openDialog({ title: t("du_ledger_t"), body, footer: `<button type="button" class="btn" data-close>${t("close")}</button>` });
 }
 /* ───────── Accident fees: 2,500 SAR accident fines taken from drivers → was the report / payment given to the rent company? ───────── */
-const accFeeList = () => Object.entries(state.fines || {}).map(([id, x]) => ({ ...x, id })).filter(x => x.category === "ACCIDENT" && state.emp[x.employeeId] && state.emp[x.employeeId].status !== "DELETED");
+const accFeeList = () => Object.entries(state.fines || {}).map(([id, x]) => ({ ...x, id })).filter(x => (x.category === "ACCIDENT" || /accident|حادث|اكسدنت|এক্সিডেন্ট|দুর্ঘটনা/i.test(String(x.reason || ""))) && state.emp[x.employeeId] && state.emp[x.employeeId].status !== "DELETED");
 function vAccFees(){
   const q = (state.afq || "").trim().toLowerCase(), fs = state.afStat || "";
   const all = accFeeList(), sent = all.filter(x => x.repSent), pend = all.filter(x => !x.repSent), sum = l => l.reduce((a, x) => a + (+x.amount || 0), 0);
