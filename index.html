@@ -528,6 +528,12 @@ dialog{border-radius:16px;box-shadow:0 20px 60px rgba(20,24,50,.25)}
 .topbar .tb-date{display:none}
 @media (min-width:1180px){.topbar .tb-date{display:block}}
 /* grouped KPI cards */
+.acr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:4px 0 12px}
+.acr-t{background:rgba(120,130,160,.10);border-radius:14px;padding:12px;text-align:center}
+.acr-t b{display:block;font:700 28px/1.15 var(--f-display,var(--f-body))}.acr-t span{display:block;font-size:13px;font-weight:600}.acr-t small{display:block;font-size:11.5px;opacity:.75;margin-top:2px}
+.acr-t.ok{background:rgba(31,157,99,.14)}.acr-t.ok b{color:#1F9D63}.acr-t.bad{background:rgba(180,35,24,.14)}.acr-t.bad b{color:#D92D20}
+.acr-note{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(232,163,23,.16);font-size:13.5px;line-height:1.5}
+.acr-b{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;margin-bottom:3px}.acr-b.ok{background:rgba(31,157,99,.18);color:#1F9D63}.acr-b.bad{background:rgba(180,35,24,.16);color:#D92D20}
 .ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-bottom:18px}
 .ov-card{display:block;color:inherit;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 2px 10px rgba(20,24,50,.06);transition:transform .12s,box-shadow .12s}
 .ov-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,24,50,.10)}
@@ -2530,6 +2536,13 @@ function vList(){
 function vDetail(v){
   const st = vStatus(v), r = v.repair || {}, b = v.sub || {}, sv = v.service || {}, acc = [...(v.accidents || [])].sort((a, c) => String(c.date).localeCompare(String(a.date)));
   const fines = acc.reduce((a, x) => a + (+x.fine || 0), 0);
+  const accF = acc.filter(x => +x.fine > 0), accS = accF.filter(x => x.repSent), accP = accF.filter(x => !x.repSent), sumF = l => l.reduce((a, x) => a + (+x.fine || 0), 0);
+  const accSum = `<div class="acr-grid">
+    <div class="acr-t"><b>${acc.length}</b><span>${t("acr_total")}</span></div>
+    <div class="acr-t"><b>${accF.length}</b><span>${t("acr_fault")}</span></div>
+    <div class="acr-t ok"><b>${accS.length}</b><span>${t("acr_sent")}</span><small>${fmt0(sumF(accS))} ${t("sar")} · ${t("acr_paid_rent")}</small></div>
+    <div class="acr-t ${accP.length ? "bad" : "ok"}"><b>${accP.length}</b><span>${t("acr_pend")}</span><small>${fmt0(sumF(accP))} ${t("sar")} · ${t("acr_unpaid_rent")}</small></div>
+  </div>${accP.length ? `<p class="acr-note">⚠ ${t("acr_note", { a: fmt0(sumF(accP)) })}</p>` : ""}`;
   const ev = [];
   acc.forEach(x => ev.push([x.date, "🚨", `${t("v_ev_acc")} #${esc(x.no || "")} · ${fmt0(x.fault)}%${+x.fine ? " · " + fmt0(x.fine) + " " + t("sar") : ""}`]));
   if (sv.sent && sv.date) ev.push([sv.date, "🔧", t("v_ev_service")]);
@@ -2549,10 +2562,11 @@ function vDetail(v){
     ${(() => { const e = state.emp[v.empId]; return e ? row(t("iqama"), `<span class="num">${esc(e.residentId || "—")}</span>`) + row(t("mobile"), `<span class="num">${esc(e.mobile || "—")}</span>`) + (e.platform ? row(t("platform"), esc(e.platform)) : "") + (e.jahezId ? row("Courier ID", `<span class="num">${esc(e.jahezId)}</span>`) : "") : ""; })()}
     ${v.note ? row(t("v_note"), esc(v.note)) : ""}</div></section>
   <section class="panel"><h2>🚨 ${t("v_acc")} <button class="btn sm" style="margin-inline-start:auto" data-act="acc-new" data-id="${esc(v.id)}" data-needs-write>+ ${t("v_acc_add")}</button></h2>
-    ${acc.length ? `<div class="scroll"><table><thead><tr><th>${t("date")}</th><th>${t("v_acc_no")}</th><th class="r">${t("v_acc_fault")}</th><th class="r">${t("v_acc_fine")}</th><th>${t("v_note")}</th><th></th></tr></thead><tbody>
-      ${acc.map(x => `<tr><td class="nowrap">${esc(dmy(x.date))}</td><td class="num">${esc(x.no || "—")}</td><td class="r"><b>${fmt0(x.fault)}%</b></td><td class="r nowrap ${+x.fine ? "neg" : ""}"><b>${+x.fine ? fmt0(x.fine) + " " + t("sar") : "—"}</b></td><td class="sub">${esc(x.note || "")}</td>
+    ${acc.length ? accSum : ""}
+    ${acc.length ? `<div class="scroll"><table><thead><tr><th>${t("date")}</th><th>${t("v_acc_no")}</th><th class="r">${t("v_acc_fault")}</th><th class="r">${t("v_acc_fine")}</th><th>${t("acr_col")}</th><th>${t("v_note")}</th><th></th></tr></thead><tbody>
+      ${acc.map(x => `<tr><td class="nowrap">${esc(dmy(x.date))}</td><td class="num">${esc(x.no || "—")}</td><td class="r"><b>${fmt0(x.fault)}%</b></td><td class="r nowrap ${+x.fine ? "neg" : ""}"><b>${+x.fine ? fmt0(x.fine) + " " + t("sar") : "—"}</b></td><td class="nowrap">${+x.fine > 0 ? (x.repSent ? `<span class="acr-b ok">✓ ${t("acr_sent")}${x.repDate ? " · " + esc(dmy(x.repDate)) : ""}</span><br><button class="btn ghost sm" data-act="acc-rep" data-id="${esc(v.id)}" data-aid="${esc(x.id)}" data-needs-write>${t("acr_undo")}</button>` : `<span class="acr-b bad">⏳ ${t("acr_pend")}</span><br><button class="btn sm" data-act="acc-rep" data-id="${esc(v.id)}" data-aid="${esc(x.id)}" data-needs-write>${t("acr_mark")}</button>`) : `<span class="sub">${t("acr_nofee")}</span>`}</td><td class="sub">${esc(x.note || "")}</td>
         <td class="nowrap"><button class="btn ghost sm" data-act="acc-edit" data-id="${esc(v.id)}" data-aid="${esc(x.id)}" data-needs-write>${t("edit")}</button><button class="btn ghost sm danger-t" data-act="acc-del" data-id="${esc(v.id)}" data-aid="${esc(x.id)}" data-needs-write>${t("delete")}</button></td></tr>`).join("")}</tbody>
-      <tfoot><tr><td><b>${t("v_total_fine")}</b></td><td></td><td></td><td class="r"><b class="neg">${fmt0(fines)} ${t("sar")}</b></td><td></td><td></td></tr></tfoot></table></div>` : `<div class="empty"><b>${t("v_acc_none")}</b></div>`}</section>
+      <tfoot><tr><td><b>${t("v_total_fine")}</b></td><td></td><td></td><td class="r"><b class="neg">${fmt0(fines)} ${t("sar")}</b></td><td></td><td></td><td></td></tr></tfoot></table></div>` : `<div class="empty"><b>${t("v_acc_none")}</b></div>`}</section>
   <section class="panel"><h2>🛠 ${t("v_sr")} <button class="btn sm" style="margin-inline-start:auto" data-act="sr-edit" data-id="${esc(v.id)}" data-needs-write>${t("edit")}</button></h2><div class="list">
     ${row(t("v_service_sent"), yn(sv.sent) + (sv.sent && sv.date ? " · " + esc(dmy(sv.date)) : "") + (sv.sent && sv.doneDate ? " → " + esc(dmy(sv.doneDate)) : ""))}
     ${row(t("v_repair_sent"), r.sentDate ? esc(dmy(r.sentDate)) : "—")}${row(t("v_repair_done"), r.doneDate ? esc(dmy(r.doneDate)) : "—")}
@@ -2650,7 +2664,7 @@ function accDialog(vid, aid){
       <label class="f full">${t("v_note")} <span class="opt">· ${t("optional")}</span><textarea class="input" name="note" rows="2">${esc(a?.note || "")}</textarea></label>`,
     onSubmit: async fd => {
       const f = Number(fd.fault); if (!fd.date || !fd.no.trim() || !Number.isInteger(f) || f < 0 || f > 100) fail(t("v_acc_bad"));
-      const rec = { id: a?.id || "a" + uid(), date: fd.date, no: fd.no.trim(), fault: f, fine: f > 0 ? (a && a.fault > 0 && a.fine ? a.fine : vFineRate()) : 0, note: (fd.note || "").trim() };
+      const rec = { id: a?.id || "a" + uid(), date: fd.date, no: fd.no.trim(), fault: f, fine: f > 0 ? (a && a.fault > 0 && a.fine ? a.fine : vFineRate()) : 0, note: (fd.note || "").trim(), repSent: f > 0 && !!a?.repSent, repDate: f > 0 && a?.repSent ? (a.repDate || "") : "" };
       const list = a ? (v.accidents || []).map(z => z.id === aid ? rec : z) : [...(v.accidents || []), rec];
       await db.doc("vehicle/" + vid).update({ accidents: list, updatedAt: Date.now() });
       toast(t("empSaved"));
@@ -4735,6 +4749,13 @@ document.addEventListener("click", async e => {
     }
     if (act === "acc-new") { accDialog(id, null); return; }
     if (act === "acc-edit") { accDialog(id, b.dataset.aid); return; }
+    if (act === "acc-rep") {
+      const aid = b.dataset.aid, v = state.vehicles[id], a = (v?.accidents || []).find(z => z.id === aid); if (!a) return;
+      const on = !a.repSent;
+      openDialog({ title: on ? t("acr_mark") : t("acr_undo"), submit: t("save"), body: `<p class="full">${on ? t("acr_mark_q", { a: fmt0(a.fine) }) : t("acr_undo_q", { a: fmt0(a.fine) })}</p>${on ? `<label class="f full">${t("date")}<input class="input" name="d" type="date" value="${esc(todayKey())}"></label>` : ""}`,
+        onSubmit: async fd => { const list = (v.accidents || []).map(z => z.id === aid ? { ...z, repSent: on, repDate: on ? (fd.d || todayKey()) : "" } : z); await db.doc("vehicle/" + id).update({ accidents: list, updatedAt: Date.now() }); toast(t("empSaved")); } });
+      return;
+    }
     if (act === "acc-del") {
       const aid = b.dataset.aid, v = state.vehicles[id], a = (v?.accidents || []).find(z => z.id === aid);
       openDialog({ title: t("delete"), danger: true, submit: t("delete"), body: `<p class="full">${t("v_acc_del_q", { a: esc(a?.no || "") })}</p>`,
@@ -6722,6 +6743,9 @@ boot();
 Object.assign(I18N.en, { ov_emp:"Employees", ov_total:"total", ov_working:"Working", ov_notwork:"Not working", ov_pending:"Pending", ov_veh:"Vehicles", ov_inuse:"In use", ov_free:"Free", ov_shop:"In workshop" });
 Object.assign(I18N.bn, { ov_emp:"কর্মী", ov_total:"মোট", ov_working:"কাজ করছে", ov_notwork:"কাজ করছে না", ov_pending:"অপেক্ষায়", ov_veh:"গাড়ি", ov_inuse:"ব্যবহার হচ্ছে", ov_free:"ফাঁকা", ov_shop:"মেরামতে" });
 Object.assign(I18N.ar, { ov_emp:"الموظفون", ov_total:"الإجمالي", ov_working:"يعمل", ov_notwork:"لا يعمل", ov_pending:"قيد الانتظار", ov_veh:"المركبات", ov_inuse:"قيد الاستخدام", ov_free:"متاحة", ov_shop:"في الورشة" });
+Object.assign(I18N.en, { acr_total:"Accidents", acr_fault:"At fault (fee)", acr_sent:"Report submitted", acr_pend:"Report pending", acr_paid_rent:"paid to rent company", acr_unpaid_rent:"not yet paid to rent company", acr_col:"Report", acr_mark:"Mark report submitted", acr_undo:"Undo (mark pending)", acr_nofee:"No fault — no fee", acr_note:"{a} SAR has been deducted from the driver but is not yet paid to the rent company.", acr_mark_q:"Report submitted and {a} SAR paid to the rent company?", acr_undo_q:"Mark this report as NOT submitted ({a} SAR not yet paid to the rent company)?" });
+Object.assign(I18N.bn, { acr_total:"মোট এক্সিডেন্ট", acr_fault:"ভুল আছে (ফি)", acr_sent:"রিপোর্ট জমা", acr_pend:"রিপোর্ট বাকি", acr_paid_rent:"রেন্ট কোম্পানিকে দেওয়া হয়েছে", acr_unpaid_rent:"রেন্ট কোম্পানিকে এখনো দেওয়া হয়নি", acr_col:"রিপোর্ট", acr_mark:"রিপোর্ট জমা হয়েছে", acr_undo:"বাতিল (বাকি করুন)", acr_nofee:"ভুল নেই — ফি নেই", acr_note:"কর্মীর থেকে {a} রিয়াল কেটে নেওয়া হয়েছে, কিন্তু রেন্ট কোম্পানিকে এখনো দেওয়া হয়নি।", acr_mark_q:"রিপোর্ট জমা হয়েছে এবং রেন্ট কোম্পানিকে {a} রিয়াল দেওয়া হয়েছে?", acr_undo_q:"এই রিপোর্ট জমা হয়নি বলে চিহ্নিত করবেন? (রেন্ট কোম্পানিকে {a} রিয়াল এখনো দেওয়া হয়নি)" });
+Object.assign(I18N.ar, { acr_total:"الحوادث", acr_fault:"بخطأ (رسوم)", acr_sent:"تم تسليم التقرير", acr_pend:"التقرير معلّق", acr_paid_rent:"مدفوع لشركة التأجير", acr_unpaid_rent:"لم يُدفع لشركة التأجير بعد", acr_col:"التقرير", acr_mark:"تم تسليم التقرير", acr_undo:"تراجع (معلّق)", acr_nofee:"بلا خطأ — بلا رسوم", acr_note:"تم خصم {a} ريال من السائق ولم تُدفع بعد لشركة التأجير.", acr_mark_q:"تم تسليم التقرير ودفع {a} ريال لشركة التأجير؟", acr_undo_q:"تحديد التقرير كغير مُسلَّم ({a} ريال لم تُدفع بعد لشركة التأجير)؟" });
 </script>
 
 </body></html>
