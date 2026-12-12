@@ -105,6 +105,7 @@ svg.ic{display:block;flex:none}.empty i svg{margin:0 auto}
 .scanbtn svg{margin:0}
 .kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.kpis>div{background:#f2f6fc;border-radius:12px;padding:9px 10px}.kpis small{display:block;font-size:10.5px;color:var(--mut)}.kpis b{font-size:15px;color:var(--pri)}.kpis em{font-size:10px;font-style:normal;opacity:.7}.yh{font:800 13px inherit;font-family:inherit;color:var(--pri);margin:12px 0 2px;padding-bottom:3px;border-bottom:2px solid var(--acc);display:inline-block}.urow{border-top:1px solid var(--line);padding:11px 0}.urow:first-child{border-top:0}.urow .nm{font-weight:700}.urow .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .prev{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#e9edf3}.prev img{display:block;width:100%;margin-bottom:6px}.vis{border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:10px;background:#fbfcfe}.vh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.vh b{font-size:14px;color:var(--pri)}.vis ul{margin:8px 0 0;padding:0;list-style:none}.vis li{display:flex;gap:7px;align-items:center;padding:4px 0;border-top:1px dashed var(--line);font-weight:600;font-size:13px}
+.jobc{display:block;width:100%;text-align:start;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:9px;background:#fff;font:inherit;color:inherit;cursor:pointer;box-shadow:0 1px 4px rgba(15,28,51,.06)}.jobc.done{background:#f6fbf8;cursor:default}.jt{display:flex;justify-content:space-between;align-items:center;gap:8px}.sub.warn{display:flex;gap:5px;align-items:center;color:var(--warn);font-weight:600;margin-top:4px}.jbanner{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#f6b72e,#ec9a0b);color:#2b1d00;border-radius:16px;padding:12px 16px;margin-bottom:12px}.jbanner b{font-size:15px;display:block}.jbanner small{font-size:12px;opacity:.85}.dot{width:12px;height:12px;border-radius:50%;background:#2b1d00;animation:pl 1.2s infinite}@keyframes pl{50%{opacity:.25}}.chk{display:flex;gap:12px;align-items:center;padding:12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;font-weight:600;cursor:pointer}.chk input{width:22px;height:22px;flex:none;accent-color:var(--pri2)}
 </style></head><body>
 <header><button id="back" class="hide" data-act="back" aria-label="Back"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><img src="../icon.png" alt=""><div><b>ASB Maintenance</b><small id="who"></small></div><div class="sp"></div>
 <div class="lang" id="lang"><button data-lang="bn">বাং</button><button data-lang="en">EN</button><button data-lang="ar">عربي</button></div></header>
@@ -192,6 +193,9 @@ Object.assign(L.ar, { login_note:"المشرف العام: بريد وكلمة �
 Object.assign(L.bn, { stmt_btn:"ইনভয়েস / মেমো ডাউনলোড", period:"সময়কাল", custom:"নিজে বেছে নিন", from_d:"শুরুর তারিখ", to_d:"শেষ তারিখ", incl_cost:"খরচসহ দেখান", gen:"তৈরি করুন", dl_pdf:"PDF ডাউনলোড", dl_img:"ছবি ডাউনলোড", rep_l:"প্রতিনিধি", center_l:"সার্ভিস সেন্টার", ws_hist_t:"এই গাড়ির কাজের ইতিহাস", visit_l:"কাজের তারিখ", asb_entry:"ASB অফিস" });
 Object.assign(L.en, { stmt_btn:"Download invoice / memo", period:"Period", custom:"Custom range", from_d:"From", to_d:"To", incl_cost:"Include costs", gen:"Generate", dl_pdf:"Download PDF", dl_img:"Download image", rep_l:"Representative", center_l:"Service center", ws_hist_t:"Work history of this vehicle", visit_l:"Work date", asb_entry:"ASB office" });
 Object.assign(L.ar, { stmt_btn:"تنزيل فاتورة / كشف", period:"الفترة", custom:"نطاق مخصص", from_d:"من", to_d:"إلى", incl_cost:"تضمين التكاليف", gen:"إنشاء", dl_pdf:"تنزيل PDF", dl_img:"تنزيل صورة", rep_l:"المندوب", center_l:"مركز الخدمة", ws_hist_t:"سجل أعمال هذه المركبة", visit_l:"تاريخ العمل", asb_entry:"مكتب ASB" });
+Object.assign(L.bn, { login_t:"লগইন", ws_home_t:"যে গাড়িগুলোর কাজ চলছে", ws_none_jobs:"এখন কোনো গাড়ির কাজ চলছে না", recv_new:"নতুন গাড়ি গ্রহণ করুন", step1_t:"গাড়ি যাচাই করুন", chk_plate:"গাড়ির প্লেট নম্বর মিলেছে", chk_driver:"ড্রাইভার (নাম ও ছবি) মিলেছে", complaint_l:"ড্রাইভার কী সমস্যা বলছে / কী কাজ লাগবে", complaint_ph:"ড্রাইভারের কাছ থেকে জেনে লিখুন", complaint_s:"সমস্যা", km_in:"বর্তমান কিমি (মিটার)", start_work:"কাজ শুরু করুন", working:"কাজ চলছে", since_l:"শুরু", ago_l:"আগে", upd_pending:"কাজ শেষে তথ্য আপডেট করতে ভুলবেন না", fin_t:"কাজ শেষ — কী কী করা হয়েছে?", fin_hint:"যা যা করা হয়েছে সেগুলো বেছে নিন, তারপর প্রতিটির টাকা লিখুন", finish_btn:"কাজ শেষ করে জমা দিন", cancel_job:"ভুল গ্রহণ হয়েছে — বাতিল করুন", job_done:"কাজ জমা হয়েছে", job_cancelled:"বাতিল হয়েছে", recent_done:"সম্প্রতি শেষ হয়েছে", need_verify:"দুটি যাচাই টিক দিন", need_complaint:"সমস্যা বা কাজের কথা লিখুন", open_exists:"এই গাড়ির কাজ আগেই চলছে", jobs_adm:"চলমান কাজ", d_unit:"দিন", h_unit:"ঘ", m_unit:"মি", amt_l:"টাকা" });
+Object.assign(L.en, { login_t:"Log in", ws_home_t:"Cars currently in service", ws_none_jobs:"No cars in service right now", recv_new:"Receive a new car", step1_t:"Verify the car", chk_plate:"The plate number matches the car", chk_driver:"The driver (name & photo) matches", complaint_l:"Driver's problem / work needed", complaint_ph:"Write what the driver tells you", complaint_s:"Problem", km_in:"Current odometer (km)", start_work:"Start work", working:"Working", since_l:"Started", ago_l:"ago", upd_pending:"Don't forget to update the details when the work is done", fin_t:"Work finished — what was done?", fin_hint:"Select everything that was done, then enter the amount for each", finish_btn:"Finish & submit", cancel_job:"Wrong check-in — cancel", job_done:"Job submitted", job_cancelled:"Cancelled", recent_done:"Recently finished", need_verify:"Tick both verification boxes", need_complaint:"Write the problem or the work needed", open_exists:"This car already has work in progress", jobs_adm:"Jobs in progress", d_unit:"d", h_unit:"h", m_unit:"m", amt_l:"Amount" });
+Object.assign(L.ar, { login_t:"تسجيل الدخول", ws_home_t:"المركبات قيد العمل حاليًا", ws_none_jobs:"لا توجد مركبات قيد العمل الآن", recv_new:"استلام مركبة جديدة", step1_t:"التحقق من المركبة", chk_plate:"رقم اللوحة مطابق للمركبة", chk_driver:"السائق (الاسم والصورة) مطابق", complaint_l:"مشكلة السائق / العمل المطلوب", complaint_ph:"اكتب ما يذكره السائق", complaint_s:"المشكلة", km_in:"قراءة العداد الحالية (كم)", start_work:"بدء العمل", working:"قيد العمل", since_l:"بدأ", ago_l:"منذ", upd_pending:"لا تنسَ تحديث التفاصيل بعد انتهاء العمل", fin_t:"انتهى العمل — ماذا تم؟", fin_hint:"اختر كل ما تم تنفيذه ثم أدخل مبلغ كل بند", finish_btn:"إنهاء وإرسال", cancel_job:"استلام خاطئ — إلغاء", job_done:"تم إرسال العمل", job_cancelled:"تم الإلغاء", recent_done:"انتهت مؤخرًا", need_verify:"فعّل مربعي التحقق", need_complaint:"اكتب المشكلة أو العمل المطلوب", open_exists:"هذه المركبة لديها عمل جارٍ", jobs_adm:"الأعمال الجارية", d_unit:"ي", h_unit:"س", m_unit:"د", amt_l:"المبلغ" });
 /* ───────── icons (inline SVG, stroke style) ───────── */
 const gearPath = (() => { const pts = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, d = r => [(r[1] * Math.cos(a + r[0] * Math.PI / 180) + 12).toFixed(2), (r[1] * Math.sin(a + r[0] * Math.PI / 180) + 12).toFixed(2)].join(","); pts.push(d([-17, 7.6]), d([-10, 10]), d([10, 10]), d([17, 7.6])); } return "M" + pts.join("L") + "Z"; })();
 const IC = {
@@ -305,7 +309,7 @@ const svcIc = (k, s) => svg(k === "other" ? "pencil" : BYK[k] ? CAT[BYK[k].cat].
 const keyName = k => k.startsWith("other:") ? (k.slice(6) || t("other_tag")) : svcName(k);
 
 /* ───────── state ───────── */
-const S = { role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, cat: "", sel: [], ws: false, uid: "", center: "", found: [], showAll: false, users: null, wsHist: {}, month: "", q: "", series: "", urls: {}, email: "" };
+const S = { role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, cat: "", sel: [], ws: false, uid: "", center: "", found: [], showAll: false, users: null, wsHist: {}, jobs: [], job: null, mj: {}, month: "", q: "", series: "", urls: {}, email: "" };
 const ready = () => !!S.role;
 function toast(m) { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2400); }
 
@@ -320,7 +324,7 @@ async function loadColl(coll) {
   }
   return m;
 }
-async function loadAll() { [S.emp, S.veh, S.mt] = await Promise.all([loadColl("employees"), loadColl("vehicle"), loadColl("maint")]); }
+async function loadAll() { [S.emp, S.veh, S.mt, S.mj] = await Promise.all([loadColl("employees"), loadColl("vehicle"), loadColl("maint"), loadColl("mjob")]); }
 async function saveDoc(coll, id, data) { const { error } = await sb.from("docs").upsert({ coll, id, data }, { onConflict: "coll,id" }); if (error) throw error; }
 async function delDoc(coll, id) { const { error } = await sb.from("docs").delete().eq("coll", coll).eq("id", id); if (error) throw error; }
 async function signed(path) {
@@ -354,6 +358,56 @@ const lastKm = vid => recs().filter(r => r.vid === vid && +r.km > 0).reduce((m, 
 const fmtDate = d => d ? d.split("-").reverse().join("/") : "";
 const seriesOf = v => platePart(v.plate).l;
 
+/* ───────── service-center job flow ───────── */
+const hm = ms => { const d = new Date(+ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+const ago = ms => { const m = Math.max(0, Math.floor((Date.now() - ms) / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60); return d ? d + t("d_unit") + " " + h + t("h_unit") : h ? h + t("h_unit") + " " + (m % 60) + t("m_unit") : (m % 60) + t("m_unit"); };
+function ingestJob(j) {
+  S.veh[j.vid] = { plate: j.plate, type: j.type, model: j.model, empId: j.vid + "_d" };
+  const d = j.drv || {}; S.emp[j.vid + "_d"] = { fullName: d.name || "", residentId: d.iqama || "", mobile: d.mobile || "", photoUrl: d.photoUrl || "" };
+}
+async function refreshJobs() {
+  const { data, error } = await sb.rpc("ws_jobs_list"); if (error) throw error;
+  S.jobs = data || []; S.jobs.forEach(ingestJob);
+  if (S.job) { const f = S.jobs.find(j => j.id === S.job.id); if (f) S.job = f; }
+}
+function wsPick(id) {
+  S.sel = []; S.q = ""; S.found = []; S.cur = id;
+  const j = S.jobs.find(x => x.vid === id && x.status === "working");
+  if (j) { S.job = j; S.page = "dash"; toast(t("open_exists")); } else { S.job = null; S.page = "verify"; }
+  render(); window.scrollTo(0, 0);
+}
+function jobCard(j) {
+  const w = j.status === "working";
+  return `<button class="jobc ${w ? "" : "done"}" data-act="${w ? "openjob" : "noop"}" data-id="${esc(j.id)}"><div class="jt">${plateHtml(j.plate, "sm")}<span class="pill ${w ? "p-warn" : "p-ok"}">${w ? "● " + t("working") + " · " + ago(j.openedAt) : "✓ " + (j.total ? money(j.total) + " SAR" : t("job_done"))}</span></div>
+    <div class="nm" style="font-weight:700;margin-top:6px">${esc((j.drv && j.drv.name) || "")}</div><div class="sub">${esc(j.complaint || "")}</div>
+    ${w ? `<div class="sub warn">${svg("bell", 13)} ${t("upd_pending")}</div>` : ""}</button>`;
+}
+function vWsHome() {
+  const w = S.jobs.filter(j => j.status === "working"), d = S.jobs.filter(j => j.status === "done");
+  return `<div class="card hero"><h2>${esc(S.center || BRAND)}</h2><p>${esc(S.name || "")}</p><button class="scanbtn" data-act="recv">${svg("plus", 22)}${t("recv_new")}</button></div>
+    <div class="card"><h2 style="display:flex;gap:7px;align-items:center">${svg("wrench", 20)} ${t("ws_home_t")} <span class="pill p-warn">${w.length}</span></h2>${w.length ? w.map(jobCard).join("") : `<div class="empty">${t("ws_none_jobs")}</div>`}</div>
+    ${d.length ? `<div class="card"><h3>${t("recent_done")}</h3>${d.slice(0, 5).map(jobCard).join("")}</div>` : ""}`;
+}
+function vVerify() {
+  const v = S.veh[S.cur];
+  return drvCard(v, true) + `<div class="card"><h2 style="display:flex;gap:7px;align-items:center">${svg("check", 20)} ${t("step1_t")}</h2><form id="vf">
+    <label class="chk"><input type="checkbox" name="c1"><span>${t("chk_plate")}</span></label><label class="chk"><input type="checkbox" name="c2"><span>${t("chk_driver")}</span></label>
+    <label class="f" style="margin-top:12px">${t("complaint_l")}<textarea name="complaint" rows="3" placeholder="${esc(t("complaint_ph"))}"></textarea></label>
+    <label class="f">${t("km_in")}<input type="number" name="km" inputmode="numeric" min="0"></label>
+    <div id="verr" class="err"></div><button class="btn acc full" type="submit">${t("start_work")}</button></form></div>`;
+}
+function vJobWs() {
+  const j = S.job, v = S.veh[S.cur], no = S.sel.filter(s => s.k === "other").length;
+  return `<div class="jbanner"><span class="dot"></span><div><b>${t("working")}</b><small>${t("since_l")} ${hm(j.openedAt)} · ${ago(j.openedAt)}</small></div></div>` + drvCard(v, true)
+    + `<div class="card"><h3>${t("complaint_l")}</h3><div style="font-weight:600;line-height:1.5">${esc(j.complaint)}</div><div class="kv kvi" style="margin-top:8px">${svg("user", 14)} ${t("rep_l")}: <b>${esc(j.rep || "")}</b> · ${t("km_in")}: <b>${j.kmIn ? money(j.kmIn) : "—"}</b></div></div>`
+    + `<div class="card"><h2>${t("fin_t")}</h2><div class="hint">${t("fin_hint")}</div><div class="cats">${CATS.map(catTile).join("")}<button class="cat wide" data-act="cat" data-c="o" style="--c1:#64748b;--c2:#334155">${no ? `<span class="bd">${no}</span>` : ""}<span class="ci">${svg("pencil", 24)}</span><b>${t("cat_o")}</b></button></div></div>`
+    + `<div class="short" style="grid-template-columns:1fr"><button class="sc" data-act="go" data-p="hist"><i>${svg("history", 20)}</i>${t("ws_hist_t")}</button></div>`
+    + `<div style="text-align:center;margin:16px 0"><button class="btn bad sm" data-act="canceljob">${t("cancel_job")}</button></div>`;
+}
+function jobsAdminCard() {
+  const l = Object.entries(S.mj || {}).map(([id, j]) => ({ id, ...j })).filter(j => j.status === "working").sort((a, b) => b.openedAt - a.openedAt);
+  return `<div class="card" id="jobsAdm"><h2 style="display:flex;gap:7px;align-items:center">${svg("wrench", 20)} ${t("jobs_adm")} <span class="pill ${l.length ? "p-warn" : "p-ok"}">${l.length}</span></h2>${l.length ? l.map(j => `<div class="rec"><div class="top"><span>${plateHtml(j.plate, "sm")}</span><span class="pill p-warn">${ago(j.openedAt)}</span></div><div class="sub">${esc(j.center || "")} · ${esc(j.rep || "")}</div><div class="sub">${esc((j.drv && j.drv.name) || "")}</div><div class="sub">${esc(j.complaint || "")}</div></div>`).join("") : `<div class="empty">${t("ws_none_jobs")}</div>`}</div>`;
+}
 /* ───────── views ───────── */
 function drvCard(v, compact) {
   const d = drvOf(v);
@@ -398,7 +452,7 @@ function chips() {
   return `<div class="chips" id="chips"><button class="chip ${S.series ? "" : "on"}" data-act="ser" data-s="">${t("all")} · ${vehList().length}</button>${Object.entries(m).sort().map(([s, n]) => `<button class="chip ${S.series === s ? "on" : ""}" data-act="ser" data-s="${esc(s)}">${esc(s.split("").join(" "))} · ${n}</button>`).join("")}</div>`;
 }
 function picker() {
-  return `<div class="card hero"><h2>${t("find_car")}</h2><p>${t("find_sub")}</p><button class="scanbtn" data-act="scan">${svg("camera", 22)}${t("scan_plate")}</button></div>
+  return (S.ws ? "" : jobsAdminCard()) + `<div class="card hero"><h2>${t("find_car")}</h2><p>${t("find_sub")}</p><button class="scanbtn" data-act="scan">${svg("camera", 22)}${t("scan_plate")}</button></div>
     ${S.ws ? "" : `<div class="short" style="margin-bottom:12px"><button class="sc" data-act="go" data-p="cost"><i>${svg("cash", 20)}</i>${t("tab_cost")}</button><button class="sc" data-act="go" data-p="rem"><i>${svg("bell", 20)}</i>${t("tab_rem")}</button><button class="sc" data-act="go" data-p="users"><i>${svg("users", 20)}</i>${t("users_tile")}</button></div>`}
     <div class="card"><input id="q" placeholder="${esc(t("search_ph"))}" value="${esc(S.q)}" autocomplete="off" style="margin-bottom:10px">${S.ws ? "" : (S.showAll ? chips() : "")}<div id="plist">${S.ws ? plist(S.found.filter(id => S.veh[id]).map(id => ({ id, ...S.veh[id] }))) : (S.showAll || S.q.trim() ? plist(filtered()) : `<div class="empty">${t("find_hint")}</div>`)}</div>
     ${S.ws ? "" : `<div style="text-align:center;margin-top:8px"><button class="btn sec sm" data-act="showall">${S.showAll ? t("hide_all") : t("show_all")}</button></div>`}</div>`;
@@ -413,6 +467,7 @@ function catTile(c) {
   return `<button class="cat" data-act="cat" data-c="${c.id}" style="--c1:${c.c1};--c2:${c.c2}">${n ? `<span class="bd">${n}</span>` : ""}<span class="ci">${svg(c.ic, 26)}</span><b>${t("cat_" + c.id)}</b><small>${c.items.length} ${t("n_svc")}</small></button>`;
 }
 function vDash() {
+  if (S.ws) return vJobWs();
   const v = S.veh[S.cur], no = S.sel.filter(s => s.k === "other").length;
   return drvCard(v) + `<div class="card"><h2>${t("svc_title")}</h2><div class="hint">${t("tap_hint")}</div>
     <div class="cats">${CATS.map(catTile).join("")}
@@ -434,7 +489,8 @@ function recHtml(r, withPlate) {
   const bits = Object.entries(ex).filter(([, x]) => x && x !== false).map(([k, x]) => { const f = fl.find(z => z.k === k); return x === true ? "✔ " + esc(t(f?.l || k)) : esc(f?.t === "sel" ? t(x) : x); });
   const ph = (arr, tag) => (arr || []).length ? `<div class="sub" style="margin-top:5px">${tag}</div><div class="thumbs">${arr.map(p => `<img data-p="${esc(p)}" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`).join("")}</div>` : "";
   return `<div class="rec"><div class="top"><span class="rt">${svcIc(r.type, 18)} ${esc(svcName(r.type, r))}${withPlate ? " " + plateHtml(r.plate, "sm") : ""}</span><span>${r.cost ? money(r.cost) + " SAR" : ""}</span></div>
-    <div class="sub">${fmtDate(r.date)}${r.km ? " · " + money(r.km) + " " + t("kmu") : ""}${r.workshop ? " · " + esc(r.workshop) : ""}</div>
+    <div class="sub">${fmtDate(r.date)}${r.km ? " · " + money(r.km) + " " + t("kmu") : ""}${r.workshop ? " · " + esc(r.workshop) : ""}${r.rep ? " · " + esc(r.rep) : ""}</div>
+    ${r.complaint ? `<div class="sub">${t("complaint_s")}: ${esc(r.complaint)}</div>` : ""}
     ${bits.length ? `<div class="sub">${bits.join(" · ")}</div>` : ""}${r.note ? `<div class="sub">${esc(r.note)}</div>` : ""}
     ${r.nextKm || r.nextDate ? `<div class="sub">${t("next")}: ${r.nextKm ? money(r.nextKm) + " " + t("kmu") : ""}${r.nextKm && r.nextDate ? " / " : ""}${r.nextDate ? fmtDate(r.nextDate) : ""}</div>` : ""}
     ${r.invoiceNo ? `<div class="sub">${t("invoice_no")}: <b>${esc(r.invoiceNo)}</b></div>` : ""}
@@ -450,11 +506,11 @@ async function loadWsHist() { const { data } = await sb.rpc("ws_vehicle_history"
 function vHistWs() {
   const v = S.veh[S.cur], rows = S.wsHist[S.cur];
   if (!rows) { loadWsHist(); return drvCard(v, true) + `<div class="empty">${t("loading")}</div>`; }
-  const m = new Map(); rows.forEach(r => { const key = [r.date, r.rep, r.invoiceNo, r.workshop].join("|"); if (!m.has(key)) m.set(key, { date: r.date, rep: r.rep, invoiceNo: r.invoiceNo, workshop: r.workshop, km: 0, items: [] }); const g = m.get(key); g.km = Math.max(g.km, +r.km || 0); g.items.push(r); });
+  const m = new Map(); rows.forEach(r => { const key = [r.date, r.rep, r.invoiceNo, r.workshop].join("|"); if (!m.has(key)) m.set(key, { date: r.date, rep: r.rep, complaint: r.complaint, invoiceNo: r.invoiceNo, workshop: r.workshop, km: 0, items: [] }); const g = m.get(key); g.km = Math.max(g.km, +r.km || 0); g.items.push(r); });
   const vs = [...m.values()].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   return drvCard(v, true) + `<div class="card"><h2 style="margin:0 0 10px;display:flex;gap:7px;align-items:center">${svg("history", 20)} ${t("ws_hist_t")}</h2>
     ${vs.length ? vs.map(g => `<div class="vis"><div class="vh"><b>${fmtDate(g.date)}</b>${g.km ? `<span class="kv">${money(g.km)} ${t("kmu")}</span>` : ""}</div>
-      <div class="kv kvi">${svg("shop", 14)} ${t("center_l")}: <b>${esc(g.workshop || "—")}</b></div><div class="kv kvi">${svg("user", 14)} ${t("rep_l")}: <b>${esc(g.rep === "ASB" ? t("asb_entry") : g.rep || "—")}</b></div>${g.invoiceNo ? `<div class="kv kvi">${svg("note", 14)} ${t("invoice_no")}: <b>${esc(g.invoiceNo)}</b></div>` : ""}
+      <div class="kv kvi">${svg("shop", 14)} ${t("center_l")}: <b>${esc(g.workshop || "—")}</b></div><div class="kv kvi">${svg("user", 14)} ${t("rep_l")}: <b>${esc(g.rep === "ASB" ? t("asb_entry") : g.rep || "—")}</b></div>${g.complaint ? `<div class="kv kvi">${svg("note", 14)} ${t("complaint_s")}: <b>${esc(g.complaint)}</b></div>` : ""}${g.invoiceNo ? `<div class="kv kvi">${svg("note", 14)} ${t("invoice_no")}: <b>${esc(g.invoiceNo)}</b></div>` : ""}
       <ul>${g.items.map(r => `<li>${svcIc(r.type, 15)} ${esc(svcName(r.type, r))}</li>`).join("")}</ul></div>`).join("") : `<div class="empty"><i>${svg("wrench", 30)}</i>${t("no_rec2")}</div>`}</div>`;
 }
 function vHist() {
@@ -524,19 +580,28 @@ function vUsers() {
 function render() {
   const app = $("#app"); applyLang();
   if (!ready()) return;
-  if (["dash", "cat", "hist"].includes(S.page) && !(S.cur && S.veh[S.cur])) S.page = "home";
-  if (S.ws && !["home", "dash", "cat", "hist"].includes(S.page)) S.page = S.cur ? "dash" : "home";
+  if (S.ws) {
+    if (!["home", "find", "verify", "dash", "cat", "hist"].includes(S.page)) S.page = "home";
+    if (["dash", "cat", "hist"].includes(S.page) && !S.job) S.page = "home";
+    if (S.page === "verify" && !(S.cur && S.veh[S.cur])) S.page = "find";
+    const nw = S.jobs.filter(j => j.status === "working").length; $("#who").textContent = (S.center || S.email) + (nw ? " · ● " + nw : "");
+  } else if (["dash", "cat", "hist"].includes(S.page) && !(S.cur && S.veh[S.cur])) S.page = "home";
   const p = S.page;
   $("#back").classList.toggle("hide", p === "home");
   const sb = $("#selbar"), showSel = S.sel.length && (p === "dash" || p === "cat");
   sb.classList.toggle("hide", !showSel);
   if (showSel) sb.innerHTML = `<button class="btn acc" data-act="cont">${svg("check", 18)} ${t("cont")} (${S.sel.length})</button>`;
-  app.innerHTML = p === "home" ? picker() : p === "dash" ? vDash() : p === "cat" ? vCat() : p === "hist" ? vHist() : p === "cost" ? vCost() : p === "users" ? vUsers() : vRem();
+  app.innerHTML = p === "home" ? (S.ws ? vWsHome() : picker()) : p === "find" ? picker() : p === "verify" ? vVerify() : p === "dash" ? vDash() : p === "cat" ? vCat() : p === "hist" ? vHist() : p === "cost" ? vCost() : p === "users" ? vUsers() : vRem();
   hydrateThumbs();
 }
 function goBack() {
   const p = S.page;
-  if (p === "cat" || p === "hist") S.page = "dash";
+  if (S.ws) {
+    if (p === "cat" || p === "hist") S.page = "dash";
+    else if (p === "verify") { S.cur = null; S.page = "find"; }
+    else { S.cur = null; S.job = null; S.sel = []; S.q = ""; S.found = []; S.page = "home"; }
+  }
+  else if (p === "cat" || p === "hist") S.page = "dash";
   else if (p === "cost" || p === "rem") S.page = S.cur ? "dash" : "home";
   else if (p === "users") S.page = "home";
   else { S.cur = null; S.sel = []; S.q = ""; S.page = "home"; }
@@ -558,7 +623,7 @@ async function start(session) {
   S.role = role; S.ws = role === "WORKSHOP"; S.canWrite = role === "SUPER_ADMIN"; S.email = session.user?.email || ""; S.uid = session.user?.id || ""; S.center = (me && me.center) || "";
   $("#who").textContent = S.ws ? (S.center || S.email) : S.email;
   try {
-    if (S.ws) { const { data, error: e2 } = await sb.rpc("ws_my_recent"); if (e2) throw e2; S.mt = {}; (data || []).forEach(r => S.mt[r.id] = r.data); S.emp = {}; S.veh = {}; }
+    if (S.ws) { S.mt = {}; S.emp = {}; S.veh = {}; S.name = (me && me.name) || ""; await refreshJobs(); }
     else await loadAll();
   } catch (e) { console.warn(e); $("#app").innerHTML = `<div class="card err">${t("load_err")}: ${esc(e.message || e)}</div>`; return; }
   render();
@@ -579,10 +644,10 @@ function addDays(n) { return new Date(Date.now() + n * 864e5).toISOString().slic
 function newRecord() {
   if (!S.sel.length) return;
   const v = S.veh[S.cur], km0 = lastKm(S.cur), one = S.sel.length === 1, df = one && DEF[S.sel[0].k];
-  sheet(`<h2 style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${svg("wrench", 20)} ${t("new_rec")} ${plateHtml(v.plate, "sm")}</h2>
+  sheet(`<h2 style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${svg("wrench", 20)} ${S.ws ? t("finish_btn") : t("new_rec")} ${plateHtml(v.plate, "sm")}</h2>
   <form id="rf"><div class="card" style="padding:8px 12px">${S.sel.map((s, i) => `<div class="srow"><span>${svcIc(s.k, 18)}<span>${esc(svcName(s.k, s))}</span></span><input type="number" name="c_${i}" inputmode="decimal" min="0" step="0.01" placeholder="${esc(t("cost_ph"))} SAR"></div>`).join("")}<div class="kv" style="margin-top:6px">${t("cost_note")}</div></div>
   <div class="grid2"><label class="f">${t("date")}<input type="date" name="date" value="${todayKey()}" required></label>
-  <label class="f">${t("km")}<input type="number" name="km" inputmode="numeric" min="0" placeholder="${km0 ? t("km_last") + " " + km0 : ""}"></label></div>
+  <label class="f">${t("km")}<input type="number" name="km" inputmode="numeric" min="0" value="${S.ws && S.job && S.job.kmIn ? S.job.kmIn : ""}" placeholder="${km0 ? t("km_last") + " " + km0 : ""}"></label></div>
   ${S.ws ? "" : `<label class="f">${t("workshop")}<input name="workshop"></label>`}
   <label class="f">${t("invoice_no")}<input name="invoiceNo" maxlength="60"></label>
   <label class="f">${t("invoice_ph")}${S.ws ? " *" : ""}<input type="file" name="invoice" accept="image/*" multiple ${S.ws ? "required" : ""}></label>
@@ -593,7 +658,7 @@ function newRecord() {
   <label class="f">${t("after")}<input type="file" name="after" accept="image/*" multiple></label>
   <label class="f">${t("note")}<textarea name="note" rows="2"></textarea></label>
   <div id="rerr" class="err"></div>
-  <div class="row"><button type="button" class="btn sec" data-act="closesheet">${t("cancel")}</button><button class="btn" type="submit">${t("save")}</button></div></form>`);
+  <div class="row"><button type="button" class="btn sec" data-act="closesheet">${t("cancel")}</button><button class="btn" type="submit">${S.ws ? t("finish_btn") : t("save")}</button></div></form>`);
 }
 document.addEventListener("submit", async e => {
   if (e.target.id !== "rf") return;
@@ -605,9 +670,9 @@ document.addEventListener("submit", async e => {
     const invoice = inv.length ? await uploadPhotos(inv, S.cur) : [], before = bf.length ? await uploadPhotos(bf, S.cur) : [], after = af.length ? await uploadPhotos(af, S.cur) : [];
     const items = S.sel.map((s0, i) => ({ k: s0.k, title: s0.title, cost: r2(fd.get("c_" + i)) }));
     if (S.ws) {
-      const { data, error } = await sb.rpc("ws_add_records", { p: { vid: S.cur, date: fd.get("date"), km: +fd.get("km") || 0, note: String(fd.get("note") || "").trim(), invoiceNo: String(fd.get("invoiceNo") || "").trim(), before, after, invoice, items } });
+      const { error } = await sb.rpc("ws_job_finish", { p: { job: S.job.id, date: fd.get("date"), km: +fd.get("km") || 0, note: String(fd.get("note") || "").trim(), invoiceNo: String(fd.get("invoiceNo") || "").trim(), before, after, invoice, items } });
       if (error) throw error;
-      const { data: rr } = await sb.rpc("ws_my_recent"); S.mt = {}; (rr || []).forEach(r => S.mt[r.id] = r.data);
+      await refreshJobs(); S.job = null; S.cur = null; S.sel = []; closeSheet(); S.page = "home"; render(); window.scrollTo(0, 0); toast(t("job_done")); return;
     } else {
       const d = drvOf(v), drv = d ? { name: d.fullName, iqama: d.residentId, mobile: d.mobile } : null;
       const base = { vid: S.cur, plate: v.plate, date: fd.get("date"), km: +fd.get("km") || 0, workshop: String(fd.get("workshop") || "").trim(), note: String(fd.get("note") || "").trim(), before, after, invoice, invoiceNo: String(fd.get("invoiceNo") || "").trim(), drv, by: S.email, createdAt: Date.now() };
@@ -640,7 +705,7 @@ if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prot
 const loadImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 function visitsOf(list) {
   const m = new Map();
-  list.forEach(r => { const key = [r.date || "", r.workshop || "", r.invoiceNo || "", (r.drv && r.drv.name) || "", r.by || ""].join("|"); if (!m.has(key)) m.set(key, { date: r.date || "", workshop: r.workshop || "", invoiceNo: r.invoiceNo || "", driver: (r.drv && r.drv.name) || "", km: 0, items: [] }); const v = m.get(key); v.km = Math.max(v.km, +r.km || 0); v.items.push(r); });
+  list.forEach(r => { const key = [r.date || "", r.workshop || "", r.invoiceNo || "", (r.drv && r.drv.name) || "", r.by || ""].join("|"); if (!m.has(key)) m.set(key, { complaint: r.complaint || "", date: r.date || "", workshop: r.workshop || "", invoiceNo: r.invoiceNo || "", driver: (r.drv && r.drv.name) || "", km: 0, items: [] }); const v = m.get(key); v.km = Math.max(v.km, +r.km || 0); v.items.push(r); });
   return [...m.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 async function renderStatement(v, list, opt) {
@@ -686,13 +751,15 @@ async function renderStatement(v, list, opt) {
     // measure block
     const head2 = [vi.driver ? "Driver · السائق   " + vi.driver : "", vi.km ? "Odometer: " + money(vi.km) + " km" : ""].filter(Boolean).join("   ·   ");
     const rows = vi.items.map(r => { const ar = r.type !== "other" && BYK[r.type] ? BYK[r.type].n.ar : "", en = r.type === "other" ? (r.title || "") : (BYK[r.type] ? BYK[r.type].n.en : (r.type in JOBS ? JOBS[r.type] && t("j_" + r.type) : String(r.type))); const enL = wrap(en, SW - 30, 12, 400, false), arL = ar ? wrap(ar, SW - 30, 11, 400, true) : []; return { r, enL, arL, h: 12 + enL.length * 16 + arL.length * 15 }; });
-    const bh = 28 + (head2 ? 18 : 0) + rows.reduce((s, q) => s + q.h, 0) + (costs ? 24 : 6);
+    const cl = vi.complaint ? wrap("Problem · المشكلة   " + vi.complaint, PW - 90, 10.5, 400, false) : [];
+    const bh = 28 + (head2 ? 18 : 0) + cl.length * 14 + rows.reduce((s, q) => s + q.h, 0) + (costs ? 24 : 6);
     if (y + bh > LIM) { newPage(); tableHead(); }
-    rr(30, y, PW - 60, 26 + (head2 ? 18 : 0), 8, "#eaf1fb");
+    rr(30, y, PW - 60, 26 + (head2 ? 18 : 0) + cl.length * 14, 8, "#eaf1fb");
     txt(fmtDate(vi.date), VX, y + 17, { s: 12, w: 800, c: "#0f2a4d" });
     const head1 = [vi.workshop, vi.invoiceNo ? "Invoice " + vi.invoiceNo : ""].filter(Boolean).join("   ·   "); txt(head1, AX, y + 17, { s: 11, c: "#334155", a: "right" });
     if (head2) txt(head2, VX, y + 36, { s: 10.5, c: "#475569" });
-    y += 26 + (head2 ? 18 : 0);
+    cl.forEach((ln, i) => txt(ln, VX, y + 26 + (head2 ? 18 : 0) + 11 + i * 14 - 4, { s: 10.5, c: "#475569" }));
+    y += 26 + (head2 ? 18 : 0) + cl.length * 14;
     for (const q of rows) {
       idx++; const ty = y + 16;
       txt(String(idx), VX, ty, { s: 11, c: "#64748b" });
@@ -758,6 +825,23 @@ document.addEventListener("submit", async e => {
   btn.disabled = false; btn.textContent = t("gen");
 });
 
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "vf") return;
+  e.preventDefault(); const f = e.target, fd = new FormData(f), btn = f.querySelector("button[type=submit]");
+  if (!(fd.get("c1") && fd.get("c2"))) { $("#verr").textContent = t("need_verify"); return; }
+  const cmp = String(fd.get("complaint") || "").trim(); if (cmp.length < 2) { $("#verr").textContent = t("need_complaint"); return; }
+  btn.disabled = true;
+  try {
+    const { data, error } = await sb.rpc("ws_job_open", { p: { vid: S.cur, verified: "true", complaint: cmp, km: +fd.get("km") || 0 } }); if (error) throw error;
+    await refreshJobs(); S.job = S.jobs.find(j => j.id === data.id) || null; S.sel = [];
+    if (!S.job) throw new Error("job not found"); S.page = "dash"; render(); window.scrollTo(0, 0);
+  } catch (er) { $("#verr").textContent = t("save_fail") + ": " + (er.message || er); btn.disabled = false; }
+});
+setInterval(async () => {
+  if (!ready() || document.hidden || S.page !== "home") return;
+  try { if (S.ws) { await refreshJobs(); render(); } else { S.mj = await loadColl("mjob"); const el = $("#jobsAdm"); if (el) el.outerHTML = jobsAdminCard(); } } catch (e) { console.warn(e); }
+}, 60000);
+
 /* ───────── plate scanner ───────── */
 let scanStream = null, scanOn = false, ocrWorker = null;
 function normDigits(s) { return s.replace(/[Oo]/g, "0").replace(/[Il|]/g, "1"); }
@@ -793,7 +877,7 @@ async function matchResult(text) {
 }
 function chosen(res) {
   if (res.startsWith("multi:")) { stopScan(); const ids = res.slice(6).split(","); sheet(`<h2>${t("which_car")}</h2>${ids.map(id => `<div class="rec"><div class="top"><span>${plateHtml(S.veh[id].plate)}</span><button class="btn sm" data-act="sel" data-id="${esc(id)}">${t("this_one")}</button></div></div>`).join("")}`); return; }
-  stopScan(); closeSheet(); S.cur = res; S.sel = []; S.q = ""; S.page = "dash"; render(); window.scrollTo(0, 0); toast("✔ " + S.veh[res].plate);
+  stopScan(); closeSheet(); if (S.ws) { wsPick(res); return; } S.cur = res; S.sel = []; S.q = ""; S.page = "dash"; render(); window.scrollTo(0, 0); toast("✔ " + S.veh[res].plate);
 }
 async function startScan() {
   if (!navigator.mediaDevices?.getUserMedia) return fileScan();
@@ -853,6 +937,13 @@ document.addEventListener("click", async e => {
     try { await callUsers({ action: "delete", user_id: b.dataset.id }); await loadUsers(); } catch (er) { toast(t("u_fail") + ": " + er.message); }
   }
   else if (a === "pick") { S.cur = null; S.sel = []; S.q = ""; S.series = ""; S.page = "home"; render(); window.scrollTo(0, 0); }
+  else if (a === "sel" && S.ws) { closeSheet(); wsPick(b.dataset.id); }
+  else if (a === "recv") { S.page = "find"; S.q = ""; S.found = []; render(); window.scrollTo(0, 0); }
+  else if (a === "openjob") { const j = S.jobs.find(x => x.id === b.dataset.id); if (j) { S.job = j; S.cur = j.vid; S.sel = []; S.page = "dash"; render(); window.scrollTo(0, 0); } }
+  else if (a === "canceljob") {
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = t("del_sure"); setTimeout(() => { b.dataset.sure = ""; b.textContent = t("cancel_job"); }, 3000); return; }
+    try { const { error } = await sb.rpc("ws_job_cancel", { jid: S.job.id, reason: "" }); if (error) throw error; await refreshJobs(); S.job = null; S.cur = null; S.sel = []; S.page = "home"; render(); toast(t("job_cancelled")); } catch (er) { toast(t("save_fail") + ": " + (er.message || er)); }
+  }
   else if (a === "sel") { S.cur = b.dataset.id; S.sel = []; S.q = ""; S.series = ""; S.page = "dash"; closeSheet(); render(); window.scrollTo(0, 0); }
   else if (a === "ser") { S.series = b.dataset.s; const sc = $("#chips")?.scrollLeft || 0; render(); const c2 = $("#chips"); if (c2) c2.scrollLeft = sc; }
   else if (a === "scan") startScan();
