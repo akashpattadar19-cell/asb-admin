@@ -313,7 +313,7 @@ const svcIc = (k, s) => svg(k === "other" ? "pencil" : BYK[k] ? CAT[BYK[k].cat].
 const keyName = k => k.startsWith("other:") ? (k.slice(6) || t("other_tag")) : svcName(k);
 
 /* ───────── state ───────── */
-const S = { role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, cat: "", sel: [], ws: false, uid: "", center: "", found: [], showAll: false, users: null, wsHist: {}, jobs: [], job: null, mj: {}, month: "", q: "", series: "", urls: {}, email: "" };
+const S = { role: "", canWrite: false, emp: {}, veh: {}, mt: {}, cur: null, page: "home", jobType: null, cat: "", sel: [], ws: false, uid: "", center: "", found: [], showAll: false, users: null, wsHist: {}, seenP: new Set(), jobs: [], job: null, mj: {}, month: "", q: "", series: "", urls: {}, email: "" };
 const ready = () => !!S.role;
 function toast(m) { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2400); }
 
@@ -504,7 +504,7 @@ function vCat() {
 function recHtml(r, withPlate) {
   const ex = r.extra || {}, fl = JOBS[r.type]?.fields || [];
   const bits = Object.entries(ex).filter(([, x]) => x && x !== false).map(([k, x]) => { const f = fl.find(z => z.k === k); return x === true ? "✔ " + esc(t(f?.l || k)) : esc(f?.t === "sel" ? t(x) : x); });
-  const ph = (arr, tag) => (arr || []).length ? `<div class="sub" style="margin-top:5px">${tag}</div><div class="thumbs">${arr.map(p => `<img data-p="${esc(p)}" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`).join("")}</div>` : "";
+  const ph = (arr0, tag) => { const arr = (arr0 || []).filter(x => !S.seenP.has(x)); arr.forEach(x => S.seenP.add(x)); return arr.length ? `<div class="sub" style="margin-top:5px">${tag}</div><div class="thumbs">${arr.map(p => `<img data-p="${esc(p)}" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">`).join("")}</div>` : ""; };
   return `<div class="rec"><div class="top"><span class="rt">${svcIc(r.type, 18)} ${esc(svcName(r.type, r))}${withPlate ? " " + plateHtml(r.plate, "sm") : ""}</span><span>${r.cost ? money(r.cost) + " SAR" : ""}</span></div>
     <div class="sub">${fmtDate(r.date)}${r.km ? " · " + money(r.km) + " " + t("kmu") : ""}${r.workshop ? " · " + esc(r.workshop) : ""}${r.rep ? " · " + esc(r.rep) : ""}</div>
     ${r.complaint ? `<div class="sub">${t("complaint_s")}: ${esc(r.complaint)}</div>` : ""}
@@ -595,7 +595,7 @@ function vUsers() {
       <div class="btns"><button class="btn sec sm" data-act="upass" data-id="${esc(u.user_id)}">${t("u_newpass")}</button><button class="btn sec sm" data-act="uact" data-id="${esc(u.user_id)}" data-on="${u.active ? "" : "1"}">${u.active ? t("u_deact") : t("u_act")}</button><button class="btn bad sm" data-act="udel" data-id="${esc(u.user_id)}">${t("u_del")}</button></div></div>`).join("") : `<div class="empty">${t("u_none")}</div>`}</div>`;
 }
 function render() {
-  const app = $("#app"); applyLang();
+  const app = $("#app"); applyLang(); S.seenP = new Set();
   if (!ready()) return;
   if (S.ws) {
     if (!["home", "find", "verify", "dash", "cat", "hist"].includes(S.page)) S.page = "home";
