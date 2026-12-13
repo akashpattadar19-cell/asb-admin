@@ -648,6 +648,9 @@ const store = {
 try { document.documentElement.dataset.skin = store.get("asb-skin") || "water"; } catch {}
 let lang = store.get("asb-lang") || ((navigator.language || "").startsWith("ar") ? "ar" : (navigator.language || "").startsWith("bn") ? "bn" : "en");
 if (!T[lang]) lang = "en";
+Object.assign(T.en, { pf_viol: "Assessment violation rate", pf_x_viol: "Share of assessed orders with a violation. Lower is better." });
+Object.assign(T.bn, { pf_viol: "অ্যাসেসমেন্ট ভায়োলেশন রেট", pf_x_viol: "মূল্যায়ন করা অর্ডারের মধ্যে কতটিতে ভায়োলেশন হয়েছে তার হার। যত কম ততই ভালো।" });
+Object.assign(T.ar, { pf_viol: "معدل مخالفات التقييم", pf_x_viol: "نسبة الطلبات المقيَّمة التي وقعت فيها مخالفة. كلما كانت أقل كان أفضل." });
 Object.assign(T.en, { vf_t: "Verified time", vf_today: "Today", vf_of: "of {h} h", vf_ok: "Verified ✔", vf_not: "Not yet verified", vf_m: "Verified days this month", vf_days: "Days", vf_rule: "A day is verified when the app is used or your location works properly for 12 hours out of 24. Keep ASB Driver open in the background and location on.", vf_load: "Loading…", vf_h: "h", vf_min: "min" });
 Object.assign(T.bn, { vf_t: "ভেরিফায়েড সময়", vf_today: "আজ", vf_of: "{h} ঘণ্টার মধ্যে", vf_ok: "ভেরিফায়েড ✔", vf_not: "এখনো ভেরিফায়েড হয়নি", vf_m: "এই মাসে ভেরিফায়েড দিন", vf_days: "দিন", vf_rule: "২৪ ঘণ্টার মধ্যে ১২ ঘণ্টা অ্যাপ ব্যবহার বা লোকেশন ঠিকমতো চললে দিনটি ভেরিফায়েড হয়। ASB Driver অ্যাপ ব্যাকগ্রাউন্ডে চালু ও লোকেশন অন রাখুন।", vf_load: "লোড হচ্ছে…", vf_h: "ঘ", vf_min: "মি" });
 Object.assign(T.ar, { vf_t: "الوقت الموثّق", vf_today: "اليوم", vf_of: "من {h} ساعة", vf_ok: "موثّق ✔", vf_not: "لم يُوثَّق بعد", vf_m: "الأيام الموثّقة هذا الشهر", vf_days: "الأيام", vf_rule: "يُوثَّق اليوم عند استخدام التطبيق أو عمل الموقع بشكل سليم لمدة 12 ساعة من 24. أبقِ ASB Driver يعمل في الخلفية والموقع مفعّلاً.", vf_load: "جارٍ التحميل…", vf_h: "س", vf_min: "د" });
@@ -1017,7 +1020,7 @@ function vPerfPage(m){
   return `<div class="subhead"><button class="back" data-subback>‹ ${t("back")}</button><h2>${t("perf")}</h2><button class="iconbtn cal-btn ${S.calOpen ? "on" : ""}" data-cal aria-label="Calendar">📅</button></div>` + cal +
     (S.perfDay ? `<div class="pf-past">${t("pf_viewing", { d: longDate(S.perfDay) })} <button class="link" data-platest>${t("pf_latest")} ›</button></div>` : "") +
     (S.perfDayLoading ? `<section class="card"><div class="spin" style="margin:20px auto;border-color:var(--line);border-top-color:var(--cab-2)"></div></section>` : (!S.perfDay && perfLocked(m)) ? `<section class="card"><div class="pf-lock"><span class="pf-lock-ic">${icon("lock")}</span><b>${t("pf_lock_t")}</b><p class="muted" style="margin:6px 0 0">${t("pf_lock_b", { n: toGo(m), o: fmt0(+m.month.o || 0) })}</p></div></section>` : (perfCard(pf) || `<section class="card"><div class="empty">${t("pf_none")}</div></section>`)) + histPerf(m) + `<section class="card"><h3>${t("pf_what")}</h3><div class="list">
-    ${[["pf_grade","pf_x_grade"],["pf_rank","pf_x_rank"],["pf_forced","pf_x_forced"],["pf_ontime","pf_x_ontime"],["pf_complete","pf_x_complete"],["pf_early","pf_x_early"]].map(([a, b]) => `<div class="li"><div class="t"><b>${t(a)}</b><small>${t(b)}</small></div></div>`).join("")}</div></section>`;
+    ${[["pf_grade","pf_x_grade"],["pf_rank","pf_x_rank"],["pf_forced","pf_x_forced"],["pf_ontime","pf_x_ontime"],["pf_complete","pf_x_complete"],["pf_early","pf_x_early"],["pf_viol","pf_x_viol"]].map(([a, b]) => `<div class="li"><div class="t"><b>${t(a)}</b><small>${t(b)}</small></div></div>`).join("")}</div></section>`;
 }
 /* Rank and Unrank ladder: under 380 or D rating = company decides; 380–499 × price per order;
    500+ = level-2 salary + extra × rating price; 600+ = level-3 salary + extra × rating price (Rank salary depends on rating). */
@@ -1316,6 +1319,7 @@ function perfCard(pf){
   const head = !has(prev) ? "" : up > down ? `<div class="perf-head up">${t("pf_better", { n: up })}</div>` : down > up ? `<div class="perf-head down">${t("pf_worse", { n: down })}</div>` : `<div class="perf-head same">${t("perf_same2")}</div>`;
   const arrow = k => { const d = pDelta(k, prev[k], cur[k]); return d > 0 ? `<span class="chg up">▲</span>` : d < 0 ? `<span class="chg down">▼</span>` : ""; };
   const pct = v => v === undefined || v === null ? "—" : `${(+v).toFixed(2)}%`;
+  const violRow = () => cur.av == null ? "" : `<div class="pr"><span class="muted">${t("pf_viol")}</span><span>${pct(prev.av)}</span><span class="num today ${+cur.av > 0 ? "warnv" : ""}">${pct(cur.av)} ${(() => { const d = pDelta("av", cur.av, prev.av); return d > 0 ? `<span class="chg up">▲</span>` : d < 0 ? `<span class="chg down">▼</span>` : ""; })()}</span></div>`;
   const graded = cur.g && cur.g !== "-";
   const gDelta = pDelta("g", prev.g, cur.g);
   const rateRow = (k, label) => `<div class="pr"><span class="muted">${label}</span><span>${pct(prev[k])}</span><span class="num today ${cur[k] != null && +cur[k] < 100 ? "warnv" : ""}">${pct(cur[k])} ${arrow(k)}</span></div>`;
@@ -1328,7 +1332,7 @@ function perfCard(pf){
           : `<div class="muted" style="font-size:14px;margin-top:4px">${t("pf_ungraded")}</div>`}</div>
     </div>
     <div class="pr phd"><span></span><span>${has(prev) ? prevLabel : "—"}</span><span class="today">${curLabel}</span></div>
-    ${rateRow("fa", t("pf_forced"))}${rateRow("ot", t("pf_ontime"))}${rateRow("cr", t("pf_complete"))}${rateRow("ne", t("pf_early"))}
+    ${rateRow("fa", t("pf_forced"))}${rateRow("ot", t("pf_ontime"))}${rateRow("cr", t("pf_complete"))}${rateRow("ne", t("pf_early"))}${violRow()}
   </section>`;
 }
 const longDate = iso => new Date(iso + "T12:00:00Z").toLocaleDateString(lang === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : lang === "bn" ? "bn-BD-u-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
