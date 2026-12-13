@@ -805,7 +805,7 @@ function vApp(){
   if (!m) return `<div class="login" style="justify-content:center"><div class="brand">${SHIELD}<div class="spin"></div></div></div>`;
   const p = m.profile;
   const outstanding = duesOf(m).filter(x => !x.waived).reduce((s, f) => s + (+f.remaining || 0), 0);
-  let body = S.sub === "gchat" && gcOn(m) ? vGc() : S.sub === "chat" ? vDm() : S.sub === "notices" ? vNotices(m) : S.sub === "veh" ? vVehPage(m) : S.sub === "fuel" ? vFuelPage(m) : S.sub === "changes" ? vChanges() : S.sub === "acc" && ACC_ON.test(String(m.profile?.fullName || "")) ? vAccPage() : S.sub === "ai" && AI_APPEAL && AI_ON.test(String(m.profile?.fullName || "")) ? vAiPage() : S.sub === "editp" ? vEditProfile(m) : S.sub === "reports" ? vReports() : S.tab === "home" ? (S.sub === "perf" ? vPerfPage(m) : S.sub === "target" ? vTargetPage(m) : S.sub === "ordd" ? vOrddPage(m) : S.sub === "aip" && AI_ON.test(String(m.profile?.fullName || "")) ? subHead("🤖 " + t("aip_btn")) + aiPerfCard(m) : S.sub === "history" ? vHistoryPage(m) : S.sub === "vehicle" ? vVehiclePage() : S.sub === "vcond" ? vCondPage() : vHome(m)) : S.tab === "fines" ? vDues(m) : S.tab === "salary" ? (S.slip ? vSlip(m, S.slip) : vSalary(m)) : vProfile(m);
+  let body = S.sub === "km" ? vKmPage() : S.sub === "gchat" && gcOn(m) ? vGc() : S.sub === "chat" ? vDm() : S.sub === "notices" ? vNotices(m) : S.sub === "veh" ? vVehPage(m) : S.sub === "fuel" ? vFuelPage(m) : S.sub === "changes" ? vChanges() : S.sub === "acc" && ACC_ON.test(String(m.profile?.fullName || "")) ? vAccPage() : S.sub === "ai" && AI_APPEAL && AI_ON.test(String(m.profile?.fullName || "")) ? vAiPage() : S.sub === "editp" ? vEditProfile(m) : S.sub === "reports" ? vReports() : S.tab === "home" ? (S.sub === "perf" ? vPerfPage(m) : S.sub === "target" ? vTargetPage(m) : S.sub === "ordd" ? vOrddPage(m) : S.sub === "aip" && AI_ON.test(String(m.profile?.fullName || "")) ? subHead("🤖 " + t("aip_btn")) + aiPerfCard(m) : S.sub === "history" ? vHistoryPage(m) : S.sub === "vehicle" ? vVehiclePage() : S.sub === "vcond" ? vCondPage() : vHome(m)) : S.tab === "fines" ? vDues(m) : S.tab === "salary" ? (S.slip ? vSlip(m, S.slip) : vSalary(m)) : vProfile(m);
   const last = S.lastAt ? new Date(S.lastAt).toLocaleTimeString(lang === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : "en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
   if (S.token && S.langSent !== S.token + lang) { S.langSent = S.token + lang; try { rpc("driver_set_lang", { p_token: S.token, p_lang: lang }).catch(() => { S.langSent = ""; }); } catch {} }
   if (window.ASBAndroid?.locStart) {
@@ -1286,7 +1286,8 @@ function vHome(m){
     ${fEntries(m.fuel).length ? `<div class="fp-mini">${fEntries(m.fuel).slice(-3).map(x => `<span><small>${esc(fRange(x))}</small><b>${fmt(x.a)}</b></span>`).join("")}</div>` : ""}
   </button>
   <div class="tiles"><button class="tile" data-sub="vehicle"><div class="tile-top"><span class="tile-ic" style="font-size:16px">🚗</span><span class="tile-go">›</span></div><b>${t("vh_tile")}</b><small class="muted">${(S.data?.vehicles || [])[0]?.plate ? `<span class="num">${esc(S.data.vehicles[0].plate)}</span>` : t("vh_none")}</small></button>
-    <button class="tile" data-sub="vcond"><div class="tile-top"><span class="tile-ic" style="font-size:16px">📸</span><span class="tile-go">›</span></div><b>${t("vc_title")}</b><small class="muted">${t("vc_sub")}${(S.data?.vconds || []).length ? " · " + (S.data.vconds || []).length : ""}</small></button></div>
+    <button class="tile" data-sub="vcond"><div class="tile-top"><span class="tile-ic" style="font-size:16px">📸</span><span class="tile-go">›</span></div><b>${t("vc_title")}</b><small class="muted">${t("vc_sub")}${(S.data?.vconds || []).length ? " · " + (S.data.vconds || []).length : ""}</small></button>
+    <button class="tile" data-sub="km"><div class="tile-top"><span class="tile-ic" style="font-size:16px">📍</span><span class="tile-go">›</span></div><b>${t("km_tile")}</b><small class="muted">${t("km_sub")}</small></button></div>
 ${(() => { const i = m.internet || {}; if (!i.lastPaid && !(+i.amount > 0)) return ""; const nx = i.lastPaid ? addDaysD(i.lastPaid, 30) : "", dl = nx ? dUntil(nx) : null, over = dl != null && dl <= 0; return `
   <section class="card inet-card"><div class="row"><h3 style="margin:0">🌐 ${t("inet_m")}</h3>${nx ? `<span class="pill ${over ? "p-bad" : dl <= 5 ? "p-warn" : "p-good"} nodot">${over ? t("inet_over_d", { n: -dl }) : t("inet_left_d", { n: dl })}</span>` : ""}</div>
     <div class="big" style="font-size:26px;margin-top:6px">${fmt(i.amount || 0)} <span class="muted" style="font-size:14px;font-family:var(--f-body)">${t("sar")}</span></div>
@@ -1983,6 +1984,36 @@ document.addEventListener("click", async e => {
   }
 });
 document.addEventListener("click", e => { const im = e.target.closest("img[data-zoom]"); if (!im) return; e.stopImmediatePropagation(); const o = document.createElement("div"); o.style.cssText = "position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:8px"; o.innerHTML = `<img src="${im.src}" style="max-width:100%;max-height:100%;border-radius:8px" alt="">`; o.onclick = () => o.remove(); document.body.append(o); }, true);
+Object.assign(T.en, { km_t: "My kilometers", km_tile: "My km", km_range: "Pick dates", km_from: "From", km_to: "To", km_total: "Total km", km_month: "Total this month", km_days: "Day by day (this month)", km_sub: "Estimated from the app location", km_loading: "Loading…", km_msg: "ℹ️ This rule starts next month.\nThe company ASB Driver app must be on the same phone where you run the Keeta app, and location must be ON.\nKeep the app connected to the internet at all times. Your kilometers are counted from the app's location, and the engine oil change is scheduled from it. If the car is driven more than the app shows, you may be fined.\nHow does the company know you are working? The time your Keeta app stays ON is automatically matched at the end of the month.\n💚 You are the pride of our company. Thank you sincerely for your hard work, honesty and dedication." });
+Object.assign(T.bn, { km_t: "আমার কিলোমিটার", km_tile: "আমার কিমি", km_range: "তারিখ বেছে নিন", km_from: "থেকে", km_to: "পর্যন্ত", km_total: "মোট কিমি", km_month: "এই মাসে মোট", km_days: "দিন অনুযায়ী (এই মাস)", km_sub: "অ্যাপের লোকেশন থেকে আনুমানিক", km_loading: "লোড হচ্ছে…", km_msg: "ℹ️ এই নিয়ম আগামী মাস থেকে শুরু হবে।\nআপনি যে মোবাইলে Keeta অ্যাপ চালান, সেই একই মোবাইলে কোম্পানির ASB Driver অ্যাপ থাকতে হবে এবং লোকেশন অন থাকতে হবে।\nঅ্যাপ সবসময় ইন্টারনেটে সংযুক্ত রাখুন। অ্যাপের লোকেশন থেকে আপনার কিলোমিটার গণনা করা হয় এবং এর ভিত্তিতেই ইঞ্জিন অয়েল পরিবর্তন করা হয়। অ্যাপে দেখানো কিমির চেয়ে বেশি গাড়ি চললে জরিমানা হতে পারে।\nআপনি কাজ করছেন কিনা কোম্পানি কীভাবে বুঝবে? আপনি Keeta অ্যাপ যতক্ষণ অন রাখবেন, মাস শেষে সেই সময়ের সাথে স্বয়ংক্রিয়ভাবে মেলানো হয়।\n💚 আপনারা আমাদের কোম্পানির গর্ব। আপনাদের পরিশ্রম, সততা ও নিষ্ঠার জন্য আন্তরিক ধন্যবাদ।" });
+Object.assign(T.ar, { km_t: "كيلومتراتي", km_tile: "كيلومتراتي", km_range: "اختر التواريخ", km_from: "من", km_to: "إلى", km_total: "إجمالي الكيلومترات", km_month: "إجمالي هذا الشهر", km_days: "يوماً بيوم (هذا الشهر)", km_sub: "تقديرية من موقع التطبيق", km_loading: "جارٍ التحميل…", km_msg: "ℹ️ تبدأ هذه القاعدة من الشهر القادم.\nيجب أن يكون تطبيق ASB Driver الخاص بالشركة على نفس الهاتف الذي تشغّل عليه تطبيق Keeta، وأن يكون الموقع (GPS) مفعّلاً.\nأبقِ التطبيق متصلاً بالإنترنت دائماً. يتم احتساب الكيلومترات من موقع التطبيق، وعلى أساسها يتم تغيير زيت المحرك. إذا سارت السيارة أكثر من الكيلومترات المعروضة في التطبيق فقد تتعرض لغرامة.\nكيف تعرف الشركة أنك تعمل؟ مدة تشغيل تطبيق Keeta لديك تُطابَق تلقائياً مع نهاية الشهر.\n💚 أنتم فخر شركتنا. شكراً جزيلاً لكم على جهدكم وأمانتكم وإخلاصكم." });
+const KM = { days: null, from: null, to: null, busy: false, err: false };
+const kmDay = n => { const z = new Date(Date.now() + 3 * 3600e3); return z.toISOString().slice(0, 10); };
+async function loadKm(from) {
+  KM.busy = true; KM.err = false; render();
+  try { const r = await rpc("driver_km", { p_token: S.token, p_from: from || null, p_to: null }); if (r.ok) { KM.days = r.days || []; if (!KM.from) KM.from = KM.to = r.today || kmDay(); } else KM.err = true; } catch { KM.err = true; }
+  KM.busy = false; render();
+}
+document.addEventListener("change", e => {
+  if (!e.target || !e.target.id || e.target.id.indexOf("kmDate") !== 0) return;
+  const f = document.getElementById("kmDateF"), tt = document.getElementById("kmDateT"); if (!f || !tt) return;
+  let a = f.value, b = tt.value; if (!a || !b) return; if (a > b) { if (e.target.id === "kmDateF") b = a; else a = b; }
+  KM.from = a; KM.to = b;
+  if (KM.days && KM.days.length && a < KM.days[0].d) loadKm(a); else render();
+});
+function vKmPage() {
+  const days = KM.days || [], sum = (a, b) => days.filter(x => x.d >= a && x.d <= b).reduce((t0, x) => t0 + (+x.km || 0), 0), mStart = (KM.to || kmDay()).slice(0, 7) + "-01";
+  const f = KM.from || kmDay(), tt = KM.to || kmDay(), monthDays = days.filter(x => x.d >= mStart).slice().reverse();
+  return subHead("📍 " + t("km_t")) + (KM.busy && !KM.days ? `<section class="card"><div class="muted">${t("km_loading")}</div></section>` : `
+  <section class="card"><div class="muted" style="font-size:12px">${t("km_sub")}</div>
+    <h3 style="margin:8px 0 6px">📅 ${t("km_range")}</h3>
+    <div style="display:flex;gap:8px;align-items:end"><label style="flex:1;font-size:12px" class="muted">${t("km_from")}<input type="date" id="kmDateF" value="${f}" max="${kmDay()}" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid var(--line,#d6dbe6);font:inherit"></label><label style="flex:1;font-size:12px" class="muted">${t("km_to")}<input type="date" id="kmDateT" value="${tt}" max="${kmDay()}" style="width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid var(--line,#d6dbe6);font:inherit"></label></div>
+    <div class="li" style="margin-top:12px"><span class="muted">${t("km_total")}</span><b class="num" style="font-size:26px">${fmt0(Math.round(sum(f, tt)))} <small style="font-size:13px">km</small></b></div>
+    <div class="li"><span class="muted">${t("km_month")}</span><b class="num" style="font-size:18px">${fmt0(Math.round(sum(mStart, kmDay())))} km</b></div>
+    ${KM.err ? `<div class="muted" style="color:#B42318">${t("offline")}</div>` : ""}
+    <div style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(242,189,69,.16);border:1px solid rgba(242,189,69,.5);font-size:13px;line-height:1.65">${t("km_msg").split("\n").map(x => `<p style="margin:0 0 8px">${x}</p>`).join("")}</div></section>
+  <section class="card"><h3 style="margin-top:0">${t("km_days")}</h3><div class="list">${monthDays.map(x => `<div class="li"><span>${esc(dmy(x.d))}</span><b class="num">${fmt0(Math.round(+x.km || 0))} km</b></div>`).join("")}</div></section>`);
+}
 const VR = { text: "", busy: false };
 document.addEventListener("input", e => { if (e.target && e.target.id === "vrepTx") VR.text = e.target.value; });
 document.addEventListener("click", async e => {
@@ -2444,6 +2475,7 @@ document.addEventListener("click", async e => {
     return render();
   }
   if (el.closest(".ntc") && S.data?.m) markNoticesSeen(S.data.m);
+  if (el.dataset.sub === "km") { KM.days = null; KM.from = KM.to = null; loadKm(); }
   if (el.dataset.sub === "changes") { CH.items = null; CH.ask = null; }
   if (el.dataset.sub === "editp") S.ep = null;
   if (el.dataset.sub === "reports") RP.items = null;
