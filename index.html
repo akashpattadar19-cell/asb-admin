@@ -2052,7 +2052,7 @@ async function loadActivity(){
   if (ACT.loading) return; ACT.loading = true;
   try {
     const [l, q] = await Promise.all([
-      (() => { let r = sb.from("audit_log").select("*").order("at", { ascending: false }); const am = state.actMonth; r = am ? r.gte("at", am + "-01T00:00:00Z").lt("at", mShift(am, 1) + "-01T00:00:00Z").limit(1500) : r.limit(400); return r; })(),
+      (async () => { const am = state.actMonth, out = []; for (let from = 0; from < 20000; from += 1000) { let r = sb.from("audit_log").select("*").order("at", { ascending: false }); if (am) r = r.gte("at", am + "-01T00:00:00Z").lt("at", mShift(am, 1) + "-01T00:00:00Z"); const x = await r.range(from, from + 999); if (x.error) return { data: out.length ? out : null, error: x.error }; out.push(...(x.data || [])); if ((x.data || []).length < 1000) break; } return { data: out }; })(),
       sb.from("audit_questions").select("*").order("asked_at", { ascending: false }).limit(300)]);
     ACT.list = l.data ?? []; ACT.qs = q.data ?? []; ACT.loaded = true;
     ACT.openQ = ACT.qs.filter(x => !x.answer).length;
