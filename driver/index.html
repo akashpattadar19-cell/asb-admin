@@ -764,7 +764,7 @@ async function tryLogin(){
       S.token = r.token; store.set("asb-token", r.token, S.remember); store.set("asb-rid", rid); store.set("asb-remember", S.remember ? "1" : "0");
       S.view = "app"; S.tab = "home"; render(); await refresh(true); return;
     }
-    S.err = r.error === "pending" ? t("su_pending") : r.error === "locked" ? t("locked", { n: r.minutes || 15 }) : r.error === "wrong" ? (r.left > 0 ? t("wrong", { n: r.left }) : t("wrong0")) : t("wrong0");
+    S.err = r.error === "pending" ? t("su_pending") : r.error === "deactivated" ? t("deactivated") : r.error === "locked" ? t("locked", { n: r.minutes || 15 }) : r.error === "wrong" ? (r.left > 0 ? t("wrong", { n: r.left }) : t("wrong0")) : t("wrong0");
     render(); $("#dots")?.classList.add("shake");
   } catch { S.busy = false; S.pin = ""; S.err = t("offline"); render(); }
 }
