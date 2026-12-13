@@ -2234,6 +2234,31 @@ async function refresh(force){
   S.refreshing = false; render();
 }
 setInterval(() => { const a = document.activeElement; if (document.visibilityState === "visible" && !(a && (a.id === "gcText" || a.id === "dmText"))) refresh(); }, REFRESH_MS);
+/* Forced update: inside the Android app, a version older than the published one is locked until updated. */
+const APK_DL = "https://github.com/asblogistics/asblogistics.github.io/raw/main/app/ASB-Driver.apk";
+const LOCKT = {
+  en: { h: "Update required", p: "A new version of ASB Driver is ready. The app will not open until you update.", b: "Update now", s: "After the download, open the file and tap Install. If asked, allow installing from this source.", v: "Your version", n: "Required" },
+  bn: { h: "আপডেট করা জরুরি", p: "ASB Driver-এর নতুন সংস্করণ এসেছে। আপডেট না করলে অ্যাপ খুলবে না।", b: "এখনই আপডেট করুন", s: "ডাউনলোড শেষে ফাইলটি খুলে Install চাপুন। অনুমতি চাইলে অনুমতি দিন।", v: "আপনার সংস্করণ", n: "প্রয়োজনীয়" },
+  ar: { h: "التحديث مطلوب", p: "يتوفر إصدار جديد من ASB Driver. لن يعمل التطبيق حتى تقوم بالتحديث.", b: "حدّث الآن", s: "بعد التنزيل افتح الملف واضغط تثبيت. إذا طُلب منك، اسمح بالتثبيت من هذا المصدر.", v: "إصدارك", n: "المطلوب" }
+};
+let lockBusy = 0;
+async function verCheck(){
+  if (!window.ASBAndroid || Date.now() - lockBusy < 15000) return; lockBusy = Date.now();
+  let mine = 0; try { mine = parseInt(window.ASBAndroid.appVer?.()) || 0; } catch {}
+  let need = 0, name = "";
+  try { const r = await fetch("../app/version.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) return; const j = await r.json(); need = +j.code || 0; name = j.name || ""; } catch { return; }
+  const el = document.getElementById("lockOv");
+  if (need && mine < need) {
+    const L = LOCKT[lang] || LOCKT.en;
+    const html = `<div style="max-width:420px;width:100%;text-align:center"><div style="font-size:54px">⬆️</div><h2 style="margin:10px 0 8px;font-size:24px">${L.h}</h2><p style="font-size:16px;line-height:1.6;margin:0 0 18px">${L.p}</p>
+      <a href="${APK_DL}" style="display:block;background:#F2BD45;color:#0A2A47;font-weight:700;font-size:19px;padding:15px;border-radius:14px;text-decoration:none">${L.b}</a>
+      <p style="font-size:13px;opacity:.8;line-height:1.6;margin:16px 0 0">${L.s}</p><p style="font-size:12px;opacity:.6;margin:10px 0 0">${L.v}: ${mine || "—"} · ${L.n}: ${esc(name)}</p></div>`;
+    if (el) el.innerHTML = html; else document.body.insertAdjacentHTML("beforeend", `<div id="lockOv" dir="${lang === "ar" ? "rtl" : "ltr"}" style="position:fixed;inset:0;z-index:2147483647;background:#0A2A47;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto">${html}</div>`);
+  } else if (el) el.remove();
+}
+verCheck(); setInterval(verCheck, 60000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { lockBusy = 0; verCheck(); } });
+
 /* tell the office the app is open: one small ping a minute while it is on screen */
 let lastPing = 0;
 async function ping(){
