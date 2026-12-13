@@ -2141,12 +2141,6 @@ function vActivity(){
     <select class="input" id="aColl"><option value="">${t("act_all_kinds")}</option>${colls.map(c => `<option value="${c}" ${fc === c ? "selected" : ""}>${t(c)}</option>`).join("")}</select>
     <button class="chip warn ${onlyQ ? "on" : ""}" data-act="act-onlyq"><b>${ACT.openQ}</b> ${t("act_open_q")}</button>
   </div>
-  ${(() => {
-    const all = Object.values(state.dreq || {}).sort((a1, b1) => b1.at - a1.at), pend = all.filter(r => r.status === "pending"), done = all.filter(r => r.status !== "pending").slice(0, 8), isS = auth.role === "SUPER_ADMIN";
-    const row = r => `<div class="dr-row"><div><b>${esc(empName(r.employeeId))}</b> · ${r.kind === "delete" ? `<span class="pill p-bad nodot">${t("act_deleted")}</span> ${fmt(r.oldAmount)}` : `<span class="old">${fmt(r.oldAmount)}</span> → <b class="new">${fmt(r.newAmount)}</b> SAR`}<div class="sub">${esc(adminName(r.by))} · ${new Date(r.at).toLocaleString("en-GB", { timeZone: "Asia/Riyadh", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}${r.reason ? " · 💬 " + esc(String(r.reason).slice(0, 80)) : ""}</div></div>
-      <div>${r.status === "pending" ? (isS ? `<button class="btn sm" data-act="dr-ok" data-id="${r.id}">✓ ${t("dr_approve")}</button> <button class="btn ghost sm danger-t" data-act="dr-no" data-id="${r.id}">✗</button>` : `<span class="pill p-warn nodot">${t("dr_wait")}</span>`) : `<span class="pill ${r.status === "approved" ? "p-good" : "p-bad"} nodot">${t(r.status === "approved" ? "dr_ok" : "dr_rej")}</span><div class="sub">${esc(adminName(r.decidedBy))}</div>`}</div></div>`;
-    return pend.length || done.length ? `<section class="panel dr-panel"><h3 style="margin:0 0 6px">${t("dr_title")} ${pend.length ? `<span class="pill p-warn nodot">${pend.length}</span>` : ""}</h3>${pend.map(row).join("")}${done.length ? `<details><summary class="sub">${t("dr_done")}</summary>${done.map(row).join("")}</details>` : ""}</section>` : "";
-  })()}
   ${sumHtml}
   <section class="panel">${list.length ? `<div class="scroll"><table class="act">
     <thead><tr><th>${t("date")}</th><th>${t("act_admin")}</th><th>${t("employee")}</th><th>${t("act_what")}</th><th>${t("act_changes")}</th><th>${t("act_reason")}</th></tr></thead>
@@ -3808,14 +3802,6 @@ function dueDialog(path, empId, onlyAdvance){
       if (rec.waived && !x?.waived) rec.waivedAt = Date.now();
       const toColl = fd.type === "ADVANCE" ? "advances" : "fines";
       if (toColl === "fines") rec.category = fd.type;
-      const needAppr = x && auth.role !== "SUPER_ADMIN" && (amount !== +x.amount || (rec.waived && !x.waived));
-      if (needAppr) {
-        if (coll !== toColl) fail("Change the type in a separate edit (needs the super admin).");
-        if (toColl === "advances") rec.category = null;
-        const rid = "r" + uid();
-        await db.doc("duereq/" + rid).set({ id: rid, kind: "edit", path, employeeId: x.employeeId, oldAmount: +x.amount, newAmount: amount, rec, reason: rec.reason, by: auth.session?.user?.email || "", at: Date.now(), status: "pending" });
-        toast(t("dr_sent")); return;
-      }
       if (x && coll === toColl) { if (toColl === "advances") rec.category = null; await db.doc(path).set({ ...x, ...rec }); }
       else {
         const nid = (toColl === "fines" ? "f" : "a") + uid();
@@ -5235,29 +5221,7 @@ document.addEventListener("click", async e => {
       return;
     }
     if (act === "due-del") {
-      openDialog({ title: t("delete"), body: `<p class="full">${t("du_del_q")}</p>`, submit: t("delete"), danger: true, onSubmit: async () => {
-        if (auth.role !== "SUPER_ADMIN") {
-          const [c0, i0] = id.split("/"), x0 = (c0 === "fines" ? state.fines : state.adv)[i0] || {}, rid = "r" + uid();
-          await db.doc("duereq/" + rid).set({ id: rid, kind: "delete", path: id, employeeId: x0.employeeId, oldAmount: +x0.amount, newAmount: 0, reason: x0.reason || "", by: auth.session?.user?.email || "", at: Date.now(), status: "pending" });
-          toast(t("dr_sent")); return;
-        }
-        await db.doc(id).delete(); toast(t("bin_moved")); } });
-      return;
-    }
-    if (act === "dr-ok" || act === "dr-no") {
-      const r = state.dreq?.[id]; if (!r || r.status !== "pending" || auth.role !== "SUPER_ADMIN") return;
-      openDialog({ title: act === "dr-ok" ? t("dr_approve") : t("dr_reject"), submit: act === "dr-ok" ? t("dr_approve") : t("dr_reject"), danger: act === "dr-no",
-        body: `<p class="full">${esc(empName(r.employeeId))}: <b>${fmt(r.oldAmount)}</b> → <b>${r.kind === "delete" ? t("act_deleted") : fmt(r.newAmount)}</b><br><span class="sub">${esc(adminName(r.by))}</span></p>`,
-        onSubmit: async () => {
-          const me = auth.session?.user?.email || "";
-          if (act === "dr-ok") {
-            const [c0, i0] = r.path.split("/"), cur = (c0 === "fines" ? state.fines : state.adv)[i0];
-            if (!cur) fail(t("dbErr"));
-            if (r.kind === "delete") await db.doc(r.path).delete(); else await db.doc(r.path).set({ ...cur, ...r.rec });
-            await sendNotice("due_edit", [r.employeeId], { amount: r.newAmount });
-          }
-          await db.doc("duereq/" + id).update({ status: act === "dr-ok" ? "approved" : "rejected", decidedBy: me, decidedAt: Date.now() });
-          toast(t("empSaved")); } });
+      openDialog({ title: t("delete"), body: `<p class="full">${t("du_del_q")}</p>`, submit: t("delete"), danger: true, onSubmit: async () => { await db.doc(id).delete(); toast(t("bin_moved")); } });
       return;
     }
     if (act === "act-reload") { ACT.loaded = false; render(); return; }
@@ -6843,7 +6807,6 @@ async function startAdmin(session){
   db.collection("employees").onSnapshot(s => { state.emp = docsMap(s); done(); soon(); }, console.warn);
   db.collection("fines").onSnapshot(s => { state.fines = docsMap(s); done(); soon(); }, console.warn);
   db.collection("advances").onSnapshot(s => { state.adv = docsMap(s); done(); soon(); }, console.warn);
-  db.collection("duereq").onSnapshot(s => { state.dreq = docsMap(s); soon(); }, console.warn);
   db.collection("fuelneed").onSnapshot(s => { state.fuelneed = docsMap(s); soon(); }, console.warn);
   db.doc("config/whatsapp").onSnapshot(s => { state.wa = s.exists ? s.data() : null; soon(); }, console.warn);
   db.doc("config/tgmanagers").onSnapshot(s => { state.tgm = s.exists ? s.data() : null; soon(); }, console.warn);
