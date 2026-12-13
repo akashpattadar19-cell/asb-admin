@@ -648,6 +648,9 @@ const store = {
 try { document.documentElement.dataset.skin = store.get("asb-skin") || "water"; } catch {}
 let lang = store.get("asb-lang") || ((navigator.language || "").startsWith("ar") ? "ar" : (navigator.language || "").startsWith("bn") ? "bn" : "en");
 if (!T[lang]) lang = "en";
+Object.assign(T.en, { vf_t: "Verified time", vf_today: "Today", vf_of: "of {h} h", vf_ok: "Verified ✔", vf_not: "Not yet verified", vf_m: "Verified days this month", vf_days: "Days", vf_rule: "A day is verified when the app is used or your location works properly for 12 hours out of 24. Keep ASB Driver open in the background and location on.", vf_load: "Loading…", vf_h: "h", vf_min: "min" });
+Object.assign(T.bn, { vf_t: "ভেরিফায়েড সময়", vf_today: "আজ", vf_of: "{h} ঘণ্টার মধ্যে", vf_ok: "ভেরিফায়েড ✔", vf_not: "এখনো ভেরিফায়েড হয়নি", vf_m: "এই মাসে ভেরিফায়েড দিন", vf_days: "দিন", vf_rule: "২৪ ঘণ্টার মধ্যে ১২ ঘণ্টা অ্যাপ ব্যবহার বা লোকেশন ঠিকমতো চললে দিনটি ভেরিফায়েড হয়। ASB Driver অ্যাপ ব্যাকগ্রাউন্ডে চালু ও লোকেশন অন রাখুন।", vf_load: "লোড হচ্ছে…", vf_h: "ঘ", vf_min: "মি" });
+Object.assign(T.ar, { vf_t: "الوقت الموثّق", vf_today: "اليوم", vf_of: "من {h} ساعة", vf_ok: "موثّق ✔", vf_not: "لم يُوثَّق بعد", vf_m: "الأيام الموثّقة هذا الشهر", vf_days: "الأيام", vf_rule: "يُوثَّق اليوم عند استخدام التطبيق أو عمل الموقع بشكل سليم لمدة 12 ساعة من 24. أبقِ ASB Driver يعمل في الخلفية والموقع مفعّلاً.", vf_load: "جارٍ التحميل…", vf_h: "س", vf_min: "د" });
 const t = (k, v) => { let s = T[lang][k] ?? T.en[k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replace("{" + a + "}", b); return s; };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -805,7 +808,7 @@ function vApp(){
   if (!m) return `<div class="login" style="justify-content:center"><div class="brand">${SHIELD}<div class="spin"></div></div></div>`;
   const p = m.profile;
   const outstanding = duesOf(m).filter(x => !x.waived).reduce((s, f) => s + (+f.remaining || 0), 0);
-  let body = S.sub === "km" ? vKmPage() : S.sub === "gchat" && gcOn(m) ? vGc() : S.sub === "chat" ? vDm() : S.sub === "notices" ? vNotices(m) : S.sub === "veh" ? vVehPage(m) : S.sub === "fuel" ? vFuelPage(m) : S.sub === "changes" ? vChanges() : S.sub === "acc" && ACC_ON.test(String(m.profile?.fullName || "")) ? vAccPage() : S.sub === "ai" && AI_APPEAL && AI_ON.test(String(m.profile?.fullName || "")) ? vAiPage() : S.sub === "editp" ? vEditProfile(m) : S.sub === "reports" ? vReports() : S.tab === "home" ? (S.sub === "perf" ? vPerfPage(m) : S.sub === "target" ? vTargetPage(m) : S.sub === "ordd" ? vOrddPage(m) : S.sub === "aip" && AI_ON.test(String(m.profile?.fullName || "")) ? subHead("🤖 " + t("aip_btn")) + aiPerfCard(m) : S.sub === "history" ? vHistoryPage(m) : S.sub === "vehicle" ? vVehiclePage() : S.sub === "vcond" ? vCondPage() : vHome(m)) : S.tab === "fines" ? vDues(m) : S.tab === "salary" ? (S.slip ? vSlip(m, S.slip) : vSalary(m)) : vProfile(m);
+  let body = S.sub === "ver" ? vVerPage() : S.sub === "km" ? vKmPage() : S.sub === "gchat" && gcOn(m) ? vGc() : S.sub === "chat" ? vDm() : S.sub === "notices" ? vNotices(m) : S.sub === "veh" ? vVehPage(m) : S.sub === "fuel" ? vFuelPage(m) : S.sub === "changes" ? vChanges() : S.sub === "acc" && ACC_ON.test(String(m.profile?.fullName || "")) ? vAccPage() : S.sub === "ai" && AI_APPEAL && AI_ON.test(String(m.profile?.fullName || "")) ? vAiPage() : S.sub === "editp" ? vEditProfile(m) : S.sub === "reports" ? vReports() : S.tab === "home" ? (S.sub === "perf" ? vPerfPage(m) : S.sub === "target" ? vTargetPage(m) : S.sub === "ordd" ? vOrddPage(m) : S.sub === "aip" && AI_ON.test(String(m.profile?.fullName || "")) ? subHead("🤖 " + t("aip_btn")) + aiPerfCard(m) : S.sub === "history" ? vHistoryPage(m) : S.sub === "vehicle" ? vVehiclePage() : S.sub === "vcond" ? vCondPage() : vHome(m)) : S.tab === "fines" ? vDues(m) : S.tab === "salary" ? (S.slip ? vSlip(m, S.slip) : vSalary(m)) : vProfile(m);
   const last = S.lastAt ? new Date(S.lastAt).toLocaleTimeString(lang === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : "en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
   if (S.token && S.langSent !== S.token + lang) { S.langSent = S.token + lang; try { rpc("driver_set_lang", { p_token: S.token, p_lang: lang }).catch(() => { S.langSent = ""; }); } catch {} }
   if (window.ASBAndroid?.locStart) {
@@ -1269,6 +1272,7 @@ function vHome(m){
   return `<div class="${T3 ? "t3home" : "hm-wrap"}">${T3 ? `<div class="t3-strip"><b>👑 ASB Champion · TOP 3</b>${t3Line(m)}</div>` : ""}${banners}${kmStrip()}
   <section class="card hero">
     <div class="hero-wm"></div>
+    ${vfIcon()}
     <div class="hero-grid">${ava(p.photo, p.fullName, 60, "border-radius:22px;border:3px solid var(--gold)")}
       <div><div class="lbl">${t("rank")}</div>${perfLocked(m) ? `<div class="rank">—</div><div style="font-size:13px;font-weight:600;opacity:.85">🔒 ${t("rank_lock", { n: toGo(m) })}</div>` : `<div class="rank">${mm.rank ? "#" + mm.rank : "—"}</div><div style="font-size:15px;font-weight:600">${mm.rank ? t("of", { n: mm.of }) : t("norank")}</div>`}</div></div>
     <div class="hero-stats" style="grid-template-columns:1fr">
@@ -2000,6 +2004,32 @@ document.addEventListener("change", e => {
   KM.from = a; KM.to = b;
   if (KM.days && KM.days.length && a < KM.days[0].d) loadKm(a); else render();
 });
+const VF = { data: null, tried: false, busy: false, err: false };
+async function loadVf() {
+  VF.busy = true; VF.err = false;
+  try { const r = await rpc("driver_active", { p_token: S.token }); if (r.ok) VF.data = r; else VF.err = true; } catch { VF.err = true; }
+  VF.busy = false; render();
+}
+const vfMin = m => { m = Math.max(0, Math.round(+m || 0)); return Math.floor(m / 60) + t("vf_h") + " " + String(m % 60).padStart(2, "0") + t("vf_min"); };
+function vfIcon() {
+  if (!/\(TEST\)/.test(S.data?.m?.profile?.fullName || "")) return "";   // demo account only until the office says go live
+  if (!VF.data && !VF.tried) { VF.tried = true; loadVf(); }
+  const d = VF.data, td = d && (d.days || []).find(x => x.d === d.today), c = !d ? "#9AA6B2" : td && td.ok ? "#1FA45B" : "#F2BD45";
+  return `<button data-sub="ver" aria-label="${t("vf_t")}" style="position:absolute;top:10px;inset-inline-end:10px;z-index:2;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg></button>`;
+}
+function vVerPage() {
+  const d = VF.data;
+  if (!d) return subHead("🛡 " + t("vf_t")) + `<section class="card"><div class="muted">${VF.err ? t("offline") : t("vf_load")}</div></section>`;
+  const days = d.days || [], td = days.find(x => x.d === d.today) || { min: 0, ok: false }, thr = d.thr || 720, pct = Math.min(100, Math.round(td.min * 100 / thr)), R = 34, C = 2 * Math.PI * R;
+  return subHead("🛡 " + t("vf_t")) + `
+  <section class="card"><div style="display:flex;align-items:center;gap:14px">
+    <svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" fill="none" stroke="rgba(120,130,140,.25)" stroke-width="8"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="${td.ok ? "#1FA45B" : "#F2BD45"}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">${pct}%</text></svg>
+    <div style="flex:1"><div class="muted" style="font-size:12px">${t("vf_today")} · ${t("vf_of", { h: thr / 60 })}</div><b class="num" style="font-size:22px">${vfMin(td.min)}</b>
+      <div style="margin-top:2px;font-size:13px;font-weight:700;color:${td.ok ? "#1FA45B" : "#9A5B00"}">${td.ok ? t("vf_ok") : t("vf_not")}</div></div></div>
+    <div class="li" style="margin-top:10px;font-size:13px"><span class="muted">${t("vf_m")}</span><b class="num" style="font-size:18px">${d.verified} <small style="font-size:11px">${t("vf_days")}</small></b></div>
+    <div class="muted" style="font-size:11.5px;line-height:1.6;margin-top:6px">${t("vf_rule")}</div></section>
+  <section class="card"><div class="list" style="font-size:12.5px">${days.map(x => `<div class="li" style="padding:6px 0"><span>${esc(dmy(x.d))}</span><span class="num" style="flex:1;text-align:end;margin-inline-end:10px">${vfMin(x.min)}</span><b style="color:${x.ok ? "#1FA45B" : "#9AA6B2"}">${x.ok ? "✔" : "–"}</b></div>`).join("")}</div></section>`;
+}
 function kmStrip() {
   if (!KM.days && !KM.tried) { KM.tried = true; (async () => { try { const r = await rpc("driver_km", { p_token: S.token, p_from: null, p_to: null }); if (r.ok) { KM.days = r.days || []; if (r.tol != null) KM.tol = +r.tol; render(); } } catch {} })(); }
   const days = KM.days || [], td = kmDay(), ms = td.slice(0, 7) + "-01", a = days.filter(x => x.d === td).reduce((q, x) => q + (+x.km || 0), 0), b = days.filter(x => x.d >= ms).reduce((q, x) => q + (+x.km || 0), 0);
@@ -2504,6 +2534,7 @@ document.addEventListener("click", async e => {
     return render();
   }
   if (el.closest(".ntc") && S.data?.m) markNoticesSeen(S.data.m);
+  if (el.dataset.sub === "ver") { VF.data = null; loadVf(); }
   if (el.dataset.sub === "km") { KM.days = null; KM.from = KM.to = null; loadKm(); }
   if (el.dataset.sub === "changes") { CH.items = null; CH.ask = null; }
   if (el.dataset.sub === "editp") S.ep = null;
