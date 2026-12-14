@@ -811,7 +811,7 @@ function vApp(){
   if (!m) return `<div class="login" style="justify-content:center"><div class="brand">${SHIELD}<div class="spin"></div></div></div>`;
   const p = m.profile;
   const outstanding = duesOf(m).filter(x => !x.waived).reduce((s, f) => s + (+f.remaining || 0), 0);
-  let body = S.sub === "ver" ? vVerPage() : S.sub === "km" ? vKmPage() : S.sub === "gchat" && gcOn(m) ? vGc() : S.sub === "chat" ? vDm() : S.sub === "notices" ? vNotices(m) : S.sub === "veh" ? vVehPage(m) : S.sub === "fuel" ? vFuelPage(m) : S.sub === "changes" ? vChanges() : S.sub === "acc" && ACC_ON.test(String(m.profile?.fullName || "")) ? vAccPage() : S.sub === "ai" && AI_APPEAL && AI_ON.test(String(m.profile?.fullName || "")) ? vAiPage() : S.sub === "editp" ? vEditProfile(m) : S.sub === "reports" ? vReports() : S.tab === "home" ? (S.sub === "perf" ? vPerfPage(m) : S.sub === "target" ? vTargetPage(m) : S.sub === "ordd" ? vOrddPage(m) : S.sub === "aip" && AI_ON.test(String(m.profile?.fullName || "")) ? subHead("🤖 " + t("aip_btn")) + aiPerfCard(m) : S.sub === "history" ? vHistoryPage(m) : S.sub === "vehicle" ? vVehiclePage() : S.sub === "vcond" ? vCondPage() : vHome(m)) : S.tab === "fines" ? vDues(m) : S.tab === "salary" ? (S.slip ? vSlip(m, S.slip) : vSalary(m)) : vProfile(m);
+  let body = S.sub === "near" && nbOn() ? vNearPage() : S.sub === "ver" ? vVerPage() : S.sub === "km" ? vKmPage() : S.sub === "gchat" && gcOn(m) ? vGc() : S.sub === "chat" ? vDm() : S.sub === "notices" ? vNotices(m) : S.sub === "veh" ? vVehPage(m) : S.sub === "fuel" ? vFuelPage(m) : S.sub === "changes" ? vChanges() : S.sub === "acc" && ACC_ON.test(String(m.profile?.fullName || "")) ? vAccPage() : S.sub === "ai" && AI_APPEAL && AI_ON.test(String(m.profile?.fullName || "")) ? vAiPage() : S.sub === "editp" ? vEditProfile(m) : S.sub === "reports" ? vReports() : S.tab === "home" ? (S.sub === "perf" ? vPerfPage(m) : S.sub === "target" ? vTargetPage(m) : S.sub === "ordd" ? vOrddPage(m) : S.sub === "aip" && AI_ON.test(String(m.profile?.fullName || "")) ? subHead("🤖 " + t("aip_btn")) + aiPerfCard(m) : S.sub === "history" ? vHistoryPage(m) : S.sub === "vehicle" ? vVehiclePage() : S.sub === "vcond" ? vCondPage() : vHome(m)) : S.tab === "fines" ? vDues(m) : S.tab === "salary" ? (S.slip ? vSlip(m, S.slip) : vSalary(m)) : vProfile(m);
   const last = S.lastAt ? new Date(S.lastAt).toLocaleTimeString(lang === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : "en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
   if (S.token && S.langSent !== S.token + lang) { S.langSent = S.token + lang; try { rpc("driver_set_lang", { p_token: S.token, p_lang: lang }).catch(() => { S.langSent = ""; }); } catch {} }
   if (window.ASBAndroid?.locStart) {
@@ -1272,7 +1272,7 @@ function vHome(m){
   const banners = pinBanner(m) + headlineBanner(m) + homeNotices(m);   // build with the current "seen" mark…
   armHomeSeen();              // …then, after it has been on screen a moment, mark it seen so it won't float again
   const T3 = isTop3(m);
-  return `<div class="${T3 ? "t3home" : "hm-wrap"}">${T3 ? `<div class="t3-strip"><b>👑 ASB Champion · TOP 3</b>${t3Line(m)}</div>` : ""}${banners}${kmStrip()}
+  return `<div class="${T3 ? "t3home" : "hm-wrap"}">${T3 ? `<div class="t3-strip"><b>👑 ASB Champion · TOP 3</b>${t3Line(m)}</div>` : ""}${banners}${kmStrip()}${nbStrip()}
   <section class="card hero">
     <div class="hero-wm"></div>
     ${vfIcon()}
@@ -2034,6 +2034,59 @@ function vVerPage() {
     <div class="muted" style="font-size:11.5px;line-height:1.6;margin-top:6px">${t("vf_rule")}</div></section>
   <section class="card"><div class="list" style="font-size:12.5px">${days.map(x => `<div class="li" style="padding:6px 0"><span>${esc(dmy(x.d))}</span><span class="num" style="flex:1;text-align:end;margin-inline-end:10px">${vfMin(x.min)}</span><b style="color:${x.ok ? "#1FA45B" : "#9AA6B2"}">${x.ok ? "✔" : "–"}</b></div>`).join("")}</div></section>`;
 }
+
+/* ── nearby drivers + help request ── */
+const NB = { data: null, busy: false, form: false, kind: "", sending: false };
+const nbOn = () => /\(TEST\)/.test(S.data?.m?.profile?.fullName || "");
+async function loadNb() {
+  if (NB.busy || !S.token) return; NB.busy = true;
+  try { const r = await rpc("driver_nearby", { p_token: S.token }); NB.data = r; NB.err = false; } catch { NB.err = true; }
+  NB.busy = false; if (S.sub === "near") { const a = document.activeElement; if (!(a && a.id === "nbNote")) render(); }
+}
+const nbDist = m => m < 1000 ? Math.max(50, Math.round(m / 50) * 50) + " m" : (m / 1000).toFixed(1) + " km";
+const nbAge = s2 => s2 < 90 ? t("nb_now") : Math.round(s2 / 60) + " " + t("nb_min");
+const nbMap = (la, lo) => `https://www.google.com/maps?q=${la},${lo}`;
+function nbStrip() {
+  if (!nbOn()) return "";
+  if (!NB.data && !NB.tried) { NB.tried = true; loadNb(); }
+  const d = NB.data; if (d?.off) return "";
+  const n = d?.list?.length, h = (d?.help || []).filter(x => !x.mine).length;
+  return `<button class="card" data-sub="near" style="display:flex;flex-direction:row;align-items:center;gap:8px;padding:8px 12px;margin:0 0 10px;cursor:pointer;width:100%;text-align:start;font:inherit;color:inherit;border:0${h ? ";outline:2px solid #D92D20" : ""}"><span style="font-size:15px">${h ? "🆘" : "👥"}</span><b style="font-size:13px;flex:1">${t("nb_tile")}</b>${h ? `<span style="font-size:12px;color:#D92D20;font-weight:700">${h} ${t("nb_help_n")}</span>` : n != null ? `<span style="font-size:12px"><b class="num">${n}</b> ${t("nb_near")}</span>` : ""}<span style="opacity:.6">›</span></button>`;
+}
+function vNearPage() {
+  const d = NB.data, head = subHead("👥 " + t("nb_title"));
+  if (!d) return head + `<section class="card"><div class="muted">${t("km_loading")}</div></section>`;
+  if (d.noloc) return head + `<section class="card"><div class="muted" style="font-size:13px;line-height:1.6">${t("nb_noloc")}</div></section>`;
+  const kinds = [["accident", "🚗💥", t("nb_k_acc")], ["breakdown", "🔧", t("nb_k_brk")], ["other", "🆘", t("nb_k_oth")]];
+  const form = NB.form ? `<section class="card" style="border:2px solid #D92D20"><div style="display:flex;gap:6px;flex-wrap:wrap">${kinds.map(k => `<button class="btn" data-nb="kind" data-k="${k[0]}" style="flex:1;min-width:90px;${NB.kind === k[0] ? "background:#D92D20;color:#fff" : ""}">${k[1]}<br><small>${k[2]}</small></button>`).join("")}</div>
+    <input id="nbNote" maxlength="200" placeholder="${t("nb_note")}" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border-radius:10px;border:1px solid rgba(128,128,128,.4);font:inherit">
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-nb="cancel" style="flex:1">${t("nb_cancel")}</button><button class="btn" data-nb="send" ${NB.kind && !NB.sending ? "" : "disabled"} style="flex:2;background:#D92D20;color:#fff">${t("nb_send")}</button></div>
+    <div class="muted" style="font-size:11px;margin-top:6px">${t("nb_send_note")}</div></section>`
+    : `<button class="btn" data-nb="open" style="width:100%;padding:14px;font-size:16px;font-weight:700;background:#D92D20;color:#fff;margin:0 0 10px;border-radius:14px">🆘 ${t("nb_need")}</button>`;
+  const hl = (d.help || []).map(h => `<section class="card" style="border:2px solid #D92D20"><div style="display:flex;justify-content:space-between;gap:8px"><b>🆘 ${esc(h.mine ? t("nb_you") : h.name)}</b><span class="muted" style="font-size:12px">${nbAge((Date.now() - h.at) / 1000)}</span></div>
+    <div style="font-size:13px;margin-top:4px">${esc({ accident: t("nb_k_acc"), breakdown: t("nb_k_brk") }[h.kind] || t("nb_k_oth"))}${h.note ? " — " + esc(h.note) : ""}</div>
+    ${h.mine ? "" : `<div style="font-size:13px;margin-top:4px">📍 <b class="num">${nbDist(h.d)}</b> ${t("nb_away")}</div>`}
+    ${(h.helpers || []).length ? `<div style="font-size:12px;margin-top:4px;color:#6CE9A6;font-weight:600">✅ ${t("nb_coming")}: ${h.helpers.map(esc).join("، ")}</div>` : ""}
+    <div style="display:flex;gap:8px;margin-top:8px">${h.mine ? `<button class="btn" data-nb="close" data-id="${esc(h.id)}" style="flex:1">${t("nb_safe")}</button>` : `<a class="btn" href="${nbMap(h.la, h.lo)}" style="flex:1;text-align:center;text-decoration:none">🧭 ${t("nb_map")}</a><button class="btn" data-nb="reply" data-id="${esc(h.id)}" ${h.iHelp ? "disabled" : ""} style="flex:1;background:#067647;color:#fff">${h.iHelp ? "✅" : "🤝"} ${t("nb_come")}</button>`}</div></section>`).join("");
+  const list = (d.list || []).map(x => `<div class="li" style="padding:8px 0;align-items:center"><span><b>${esc(x.name)}</b><div class="muted" style="font-size:11px">${nbAge(x.age)}</div></span><span style="text-align:end"><b class="num">${nbDist(x.d)}</b><div><a href="${nbMap(x.la, x.lo)}" style="font-size:12px">🧭 ${t("nb_map")}</a></div></span></div>`).join("");
+  return head + form + hl + `<section class="card"><h3 style="margin:0 0 4px;font-size:13px">${t("nb_list")} (${(d.list || []).length})</h3><div class="muted" style="font-size:11px;margin-bottom:4px">${t("nb_priv").replace("{k}", Math.round(d.radiusKm || 15))}</div><div class="list">${list || `<div class="muted" style="padding:8px 0">${t("nb_none")}</div>`}</div></section>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-nb]"); if (!b) return; const a = b.dataset.nb;
+  if (a === "open") { NB.form = true; NB.kind = ""; return render(); }
+  if (a === "cancel") { NB.form = false; return render(); }
+  if (a === "kind") { NB.kind = b.dataset.k; const v = $("#nbNote")?.value || ""; render(); const i = $("#nbNote"); if (i) i.value = v; return; }
+  if (a === "send") { if (!NB.kind || NB.sending) return; NB.sending = true; const note = $("#nbNote")?.value || "";
+    try { const r = await rpc("driver_help", { p_token: S.token, p_kind: NB.kind, p_note: note }); toast(r.ok ? t("nb_sent") : r.error === "dup" ? t("nb_dup") : t("nb_noloc_s")); if (r.ok) NB.form = false; } catch { toast(t("offline")); }
+    NB.sending = false; await loadNb(); return render(); }
+  if (a === "reply") { try { await rpc("driver_help_reply", { p_token: S.token, p_id: b.dataset.id }); toast(t("nb_thanks")); } catch { toast(t("offline")); } await loadNb(); return; }
+  if (a === "close") { try { await rpc("driver_help_close", { p_token: S.token, p_id: b.dataset.id }); } catch { toast(t("offline")); } await loadNb(); return; }
+});
+setInterval(() => { if (document.visibilityState === "visible" && S.view === "app" && S.token && nbOn() && (S.sub === "near" || NB.data)) loadNb(); }, 15000);
+
+Object.assign(T.en, {nb_tile:"Nearby drivers",nb_title:"Drivers near me",nb_near:"near you",nb_help_n:"need help",nb_now:"now",nb_min:"min ago",nb_noloc:"Your location is not live. Turn on location and keep the app open to see nearby drivers. You see others only while your own location is on.",nb_k_acc:"Accident",nb_k_brk:"Breakdown",nb_k_oth:"Other",nb_note:"What happened? (optional)",nb_cancel:"Cancel",nb_send:"Send help request",nb_send_note:"Nearby drivers and the office will see your location.",nb_need:"I need help",nb_you:"Your request",nb_away:"away",nb_coming:"On the way",nb_safe:"I am OK — close",nb_map:"Map",nb_come:"I am coming",nb_list:"Drivers nearby",nb_priv:"Only drivers who are online, within {k} km. Position is approximate.",nb_none:"No drivers nearby right now.",nb_sent:"Help request sent",nb_dup:"You already sent a request a moment ago",nb_noloc_s:"Your location is not live",nb_thanks:"Thank you, they were told"});
+Object.assign(T.bn, {nb_tile:"কাছের কর্মী",nb_title:"আমার কাছের কর্মী",nb_near:"কাছে",nb_help_n:"সাহায্য চাইছে",nb_now:"এখন",nb_min:"মিনিট আগে",nb_noloc:"আপনার লোকেশন চালু নেই। কাছের কর্মীদের দেখতে লোকেশন চালু রাখুন ও অ্যাপ খোলা রাখুন। নিজের লোকেশন চালু থাকলেই অন্যদের দেখা যায়।",nb_k_acc:"দুর্ঘটনা",nb_k_brk:"গাড়ি নষ্ট",nb_k_oth:"অন্য",nb_note:"কী হয়েছে? (ঐচ্ছিক)",nb_cancel:"বাতিল",nb_send:"সাহায্যের অনুরোধ পাঠান",nb_send_note:"কাছের কর্মীরা ও অফিস আপনার লোকেশন দেখবে।",nb_need:"আমার সাহায্য দরকার",nb_you:"আপনার অনুরোধ",nb_away:"দূরে",nb_coming:"আসছে",nb_safe:"আমি ঠিক আছি — বন্ধ করুন",nb_map:"ম্যাপ",nb_come:"আমি আসছি",nb_list:"কাছের কর্মী",nb_priv:"শুধু অনলাইন কর্মী, {k} কিমির মধ্যে। অবস্থান আনুমানিক।",nb_none:"এখন কাছে কেউ নেই।",nb_sent:"সাহায্যের অনুরোধ পাঠানো হয়েছে",nb_dup:"আপনি একটু আগেই অনুরোধ পাঠিয়েছেন",nb_noloc_s:"আপনার লোকেশন চালু নেই",nb_thanks:"ধন্যবাদ, তাকে জানানো হয়েছে"});
+Object.assign(T.ar, {nb_tile:"السائقون القريبون",nb_title:"السائقون القريبون مني",nb_near:"بالقرب منك",nb_help_n:"يطلبون مساعدة",nb_now:"الآن",nb_min:"د",nb_noloc:"موقعك غير مفعّل. فعّل الموقع وأبقِ التطبيق مفتوحاً لرؤية السائقين القريبين. ترى الآخرين فقط أثناء تفعيل موقعك.",nb_k_acc:"حادث",nb_k_brk:"عطل",nb_k_oth:"أخرى",nb_note:"ماذا حدث؟ (اختياري)",nb_cancel:"إلغاء",nb_send:"إرسال طلب مساعدة",nb_send_note:"سيرى السائقون القريبون والمكتب موقعك.",nb_need:"أحتاج مساعدة",nb_you:"طلبك",nb_away:"بعيد",nb_coming:"في الطريق",nb_safe:"أنا بخير — إغلاق",nb_map:"الخريطة",nb_come:"أنا قادم",nb_list:"السائقون القريبون",nb_priv:"السائقون المتصلون فقط ضمن {k} كم. الموقع تقريبي.",nb_none:"لا يوجد سائقون قريبون الآن.",nb_sent:"تم إرسال طلب المساعدة",nb_dup:"أرسلت طلباً قبل قليل",nb_noloc_s:"موقعك غير مفعّل",nb_thanks:"شكراً، تم إبلاغه"});
 function kmStrip() {
   if (!KM.days && !KM.tried) { KM.tried = true; (async () => { try { const r = await rpc("driver_km", { p_token: S.token, p_from: null, p_to: null }); if (r.ok) { KM.days = r.days || []; if (r.tol != null) KM.tol = +r.tol; render(); } } catch {} })(); }
   const days = KM.days || [], td = kmDay(), ms = td.slice(0, 7) + "-01", a = days.filter(x => x.d === td).reduce((q, x) => q + (+x.km || 0), 0), b = days.filter(x => x.d >= ms).reduce((q, x) => q + (+x.km || 0), 0);
@@ -2538,6 +2591,7 @@ document.addEventListener("click", async e => {
     return render();
   }
   if (el.closest(".ntc") && S.data?.m) markNoticesSeen(S.data.m);
+  if (el.dataset.sub === "near") { NB.data = null; NB.form = false; loadNb(); }
   if (el.dataset.sub === "ver") { VF.data = null; loadVf(); }
   if (el.dataset.sub === "km") { KM.days = null; KM.from = KM.to = null; loadKm(); }
   if (el.dataset.sub === "changes") { CH.items = null; CH.ask = null; }
