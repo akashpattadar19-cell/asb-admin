@@ -2115,10 +2115,10 @@ async function ptLoad() {
     const key = "asb-pt", c = (() => { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch { return null; } })();
     if (c && Date.now() - c.t < 864e5 && ptDist(c.la, c.lo, r.la, r.lo) < 2500) PT.items = ptParse(c.raw, PT.me);
     else {
-      const q = `[out:json][timeout:25];nwr["amenity"="fuel"](around:8000,${r.la},${r.lo});out center tags 400;`; let raw = null;
-      for (const u of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
-        try { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 25000); const f = await fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ac.signal }); clearTimeout(tm); if (f.ok) { raw = await f.json(); break; } } catch {}
-      }
+      const q = `[out:json][timeout:25];nwr["amenity"="fuel"](around:8000,${r.la},${r.lo});out center tags 300;`; let raw = null;
+      const hosts = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+      const one = async u => { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 22000); try { const f = await fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ac.signal }); if (!f.ok) throw new Error("h" + f.status); const j = await f.json(); if (!j || !Array.isArray(j.elements)) throw new Error("bad"); return j; } finally { clearTimeout(tm); } };
+      try { raw = await Promise.any(hosts.map(one)); } catch (e) { PT.errInfo = String((e && e.errors && e.errors[0] && e.errors[0].message) || e); }
       if (!raw) PT.err = "1"; else { PT.items = ptParse(raw, PT.me); try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), la: r.la, lo: r.lo, raw: { elements: (raw.elements || []).map(e => ({ lat: e.lat, lon: e.lon, center: e.center, tags: { name: e.tags?.name, "name:en": e.tags?.["name:en"], "name:ar": e.tags?.["name:ar"], brand: e.tags?.brand, operator: e.tags?.operator } })) } })); } catch {} }
     }
   } catch { PT.err = "1"; }
@@ -2140,7 +2140,7 @@ function vPetrolPage() {
   const head = subHead("⛽ " + t("pt_title"));
   if (PT.noloc) return head + `<section class="card"><div class="muted" style="font-size:13px;line-height:1.6">${t("nb_noloc")}</div></section>`;
   if (!PT.city) return head + `<section class="card"><div class="muted" style="font-size:13px;line-height:1.6">${t("pt_city")}</div></section>`;
-  if (PT.err) return head + `<section class="card"><div class="muted" style="font-size:13px">${t("pt_err")}</div><button class="btn" data-pt="retry" style="margin-top:8px">${t("pt_retry")}</button></section>`;
+  if (PT.err) return head + `<section class="card"><div class="muted" style="font-size:13px">${t("pt_err")}</div><div class="muted" style="font-size:10px;margin-top:4px;direction:ltr">${esc(PT.errInfo || "")}</div><button class="btn" data-pt="retry" style="margin-top:8px">${t("pt_retry")}</button></section>`;
   if (!PT.items) return head + `<section class="card"><div class="muted">${t("pt_loading")}</div></section>`;
   setTimeout(ptMapSync, 0);
   const list = PT.items.slice(0, 25).map(x => `<div class="li" style="padding:4px 0;align-items:center;font-size:12px"><span><b style="font-size:12.5px">⛽ ${esc(x.n)}</b></span><span style="text-align:end;white-space:nowrap"><b class="num">${nbDist(x.d)}</b> <a href="${nbMap(x.la, x.lo)}" style="font-size:11px;margin-inline-start:6px">🧭</a></span></div>`).join("");
