@@ -2105,6 +2105,13 @@ function ptParse(json, me) {
   }
   return out.sort((x, y) => x.d - y.d).slice(0, 400);
 }
+async function ptFetch(me, rad, lim) {
+  const q = `[out:json][timeout:25];nwr["amenity"="fuel"](around:${rad},${me.la},${me.lo});out center tags ${lim};`;
+  const hosts = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+  const one = async u => { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 28000); try { const f = await fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ac.signal }); if (!f.ok) throw new Error("h" + f.status); const j = await f.json(); if (!j || !Array.isArray(j.elements)) throw new Error("bad"); return j; } finally { clearTimeout(tm); } };
+  try { return await Promise.any(hosts.map(one)); } catch (e) { PT.errInfo = String((e && e.errors && e.errors[0] && e.errors[0].message) || e); return null; }
+}
+const ptSlim = raw => ({ elements: (raw.elements || []).map(e => ({ lat: e.lat, lon: e.lon, center: e.center, tags: Object.fromEntries(PT_TAGS.map(k => [k, e.tags?.[k]]).filter(x => x[1])) })) });
 async function ptLoad() {
   if (PT.busy) return; PT.busy = true; PT.err = ""; PT.noloc = false;
   try {
@@ -2113,15 +2120,14 @@ async function ptLoad() {
     PT.me = { la: r.la, lo: r.lo };
     PT.city = PT_CITIES.some(c => r.la >= c.la1 && r.la <= c.la2 && r.lo >= c.lo1 && r.lo <= c.lo2);
     if (!PT.city) { PT.busy = false; return render(); }
-    const key = "asb-pt2", c = (() => { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch { return null; } })();
-    if (c && Date.now() - c.t < 864e5 && ptDist(c.la, c.lo, r.la, r.lo) < 2500) PT.items = ptParse(c.raw, PT.me);
-    else {
-      const q = `[out:json][timeout:25];nwr["amenity"="fuel"](around:15000,${r.la},${r.lo});out center tags 800;`; let raw = null;
-      const hosts = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
-      const one = async u => { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 22000); try { const f = await fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ac.signal }); if (!f.ok) throw new Error("h" + f.status); const j = await f.json(); if (!j || !Array.isArray(j.elements)) throw new Error("bad"); return j; } finally { clearTimeout(tm); } };
-      try { raw = await Promise.any(hosts.map(one)); } catch (e) { PT.errInfo = String((e && e.errors && e.errors[0] && e.errors[0].message) || e); }
-      if (!raw) PT.err = "1"; else { PT.items = ptParse(raw, PT.me); try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), la: r.la, lo: r.lo, raw: { elements: (raw.elements || []).map(e => ({ lat: e.lat, lon: e.lon, center: e.center, tags: Object.fromEntries(PT_TAGS.map(k => [k, e.tags?.[k]]).filter(x => x[1])) })) } })); } catch {} }
-    }
+    const key = "asb-pt3", c = (() => { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch { return null; } })();
+    if (c && Date.now() - c.t < 864e5 && ptDist(c.la, c.lo, r.la, r.lo) < 2500) { PT.items = ptParse(c.raw, PT.me); PT.busy = false; return render(); }
+    const near = await ptFetch(PT.me, 6000, 400);
+    if (!near) { PT.err = "1"; PT.busy = false; return render(); }
+    PT.items = ptParse(near, PT.me); PT.sig = ""; PT.busy = false; render();
+    const far = await ptFetch(PT.me, 15000, 1200);
+    if (far) { PT.items = ptParse(far, PT.me); PT.sig = ""; try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), la: r.la, lo: r.lo, raw: ptSlim(far) })); } catch {} if (S.sub === "petrol") render(); }
+    return;
   } catch { PT.err = "1"; }
   PT.busy = false; if (S.sub === "petrol") render();
 }
