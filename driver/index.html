@@ -2335,7 +2335,7 @@ function vProfile(m){
     ${row(t("card"), p.card ? `<span class="num">${/^\d{4}$/.test(p.card) ? "•••• " : ""}${esc(p.card)}</span>` : "—")}
     ${p.card && (+p.monthlyLimit || +p.dailyLimit) ? row(t("dlimit"), fmt0(p.dailyLimit) + " " + t("sar")) + row(t("mlimit"), fmt0(p.monthlyLimit) + " " + t("sar")) : ""}
     ${p.platform ? row(t("platform"), esc(p.platform)) : ""}</div></section>
-  ${floatCard()}${vehCard()}
+  ${floatCard()}
   <section class="card"><h3>🏦 ${t("bank_t")}</h3>${p.iban ? `<div class="list">${row(t("bank_name"), esc(p.bankName || "—"))}${row(t("iban"), `<span class="num" style="font-size:14px">${esc(ibanFmt(p.iban))}</span>`)}${p.accountName ? row(t("acc_name"), esc(p.accountName)) : ""}</div>` : `<div class="muted">${t("bank_none")}</div>`}</section>
   <button class="btn gold" data-sub="editp" style="width:100%">✏️ ${t("ep_edit")}</button>
   <section class="card"><h3>${t("language")}</h3><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[["en","English"],["bn","বাংলা"],["ar","العربية"]].map(([k,l]) => `<button data-lang="${k}" aria-pressed="${k===lang}">${l}</button>`).join("")}</div></section>
