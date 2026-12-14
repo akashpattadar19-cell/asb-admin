@@ -2046,6 +2046,12 @@ function nbLib(cb) {
   const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
   sc.onload = () => { NB.lib = 0; nbMapSync(); }; sc.onerror = () => { NB.lib = 2; nbMapSync(); }; document.head.append(sc);
 }
+function nbPartial() {
+  const d = NB.data; if (!d || d.noloc || d.off) return;
+  const h = $("#nbHelp"), l = $("#nbList"); const a = nbHelpHtml(d), b = nbListHtml(d);
+  if (h && NB.hS !== a) { h.innerHTML = a; NB.hS = a; } if (l && NB.lS !== b) { l.innerHTML = b; NB.lS = b; }
+  nbMapSync();
+}
 function nbMapSync() {
   const hold = $("#nbMapHold"); if (!hold || S.sub !== "near") return; const d = NB.data; if (!d || d.noloc || d.off) return;
   if (!window.L) { if (NB.lib === 2) hold.innerHTML = `<div class="muted" style="padding:12px;font-size:12px">${t("nb_nomap")}</div>`; else nbLib(() => {}); return; }
@@ -2057,6 +2063,8 @@ function nbMapSync() {
   }
   if (NB.el.parentNode !== hold) { hold.innerHTML = ""; hold.append(NB.el); }
   NB.map.invalidateSize();
+  const sig = JSON.stringify([d.me, (d.list || []).map(x => [x.la, x.lo, x.name, x.ph]), (d.help || []).map(x => [x.id, x.la, x.lo])]);
+  if (sig === NB.sig) return; NB.sig = sig;
   NB.layer.clearLayers(); const pts = [[d.me.la, d.me.lo]];
   L.circleMarker([d.me.la, d.me.lo], { radius: 9, color: "#fff", weight: 3, fillColor: "#2E90FA", fillOpacity: 1 }).bindTooltip(t("nb_you_pos"), { permanent: true, direction: "top", offset: [0, -8] }).addTo(NB.layer);
   (d.list || []).forEach(x => { pts.push([x.la, x.lo]); L.marker([x.la, x.lo], { icon: nbIcon(x.ph, x.name, "#12B76A", 40, String(x.name || "").split(" ")[0]) }).bindPopup(nbPopup(x.name, x.ph, x.d, "", x.la, x.lo)).addTo(NB.layer); });
@@ -2066,8 +2074,10 @@ function nbMapSync() {
 const nbOn = () => /\(TEST\)/.test(S.data?.m?.profile?.fullName || "");
 async function loadNb() {
   if (NB.busy || !S.token) return; NB.busy = true;
+  const first = !NB.data;
   try { const r = await rpc("driver_nearby", { p_token: S.token }); NB.data = r; NB.err = false; } catch { NB.err = true; }
-  NB.busy = false; if (S.sub === "near") { const a = document.activeElement; if (!(a && a.id === "nbNote")) render(); }
+  NB.busy = false;
+  if (S.sub === "near") { if (first || NB.data?.noloc || NB.data?.off || NB.mode !== (NB.data?.noloc ? "n" : "ok")) { NB.mode = NB.data?.noloc ? "n" : "ok"; const a = document.activeElement; if (!(a && a.id === "nbNote")) render(); } else nbPartial(); }
 }
 const nbDist = m => m < 1000 ? Math.max(50, Math.round(m / 50) * 50) + " m" : (m / 1000).toFixed(1) + " km";
 const nbAge = s2 => s2 < 90 ? t("nb_now") : Math.round(s2 / 60) + " " + t("nb_min");
@@ -2083,6 +2093,17 @@ function nbStrip() {
   const n = d?.list?.length, h = (d?.help || []).filter(x => !x.mine).length;
   return `<button class="card" data-sub="near" style="display:flex;flex-direction:row;align-items:center;gap:8px;padding:8px 12px;margin:0 0 10px;cursor:pointer;width:100%;text-align:start;font:inherit;color:inherit;border:0${h ? ";outline:2px solid #D92D20" : ""}"><span style="font-size:15px">${h ? "🆘" : "👥"}</span><b style="font-size:13px;flex:1">${t("nb_tile")}</b>${h ? `<span style="font-size:12px;color:#D92D20;font-weight:700">${h} ${t("nb_help_n")}</span>` : n != null ? `<span style="font-size:12px"><b class="num">${n}</b> ${t("nb_near")}</span>` : ""}<span style="opacity:.6">›</span></button>`;
 }
+function nbHelpHtml(d) {
+  return (d.help || []).map(h => `<section class="card" style="border:2px solid #D92D20"><div style="display:flex;justify-content:space-between;gap:8px"><b>🆘 ${esc(h.mine ? t("nb_you") : h.name)}</b><span class="muted" style="font-size:12px">${nbAge((Date.now() - h.at) / 1000)}</span></div>
+    <div style="font-size:13px;margin-top:4px">${esc({ accident: t("nb_k_acc"), breakdown: t("nb_k_brk") }[h.kind] || t("nb_k_oth"))}${h.note ? " — " + esc(h.note) : ""}</div>
+    ${h.mine ? "" : `<div style="font-size:13px;margin-top:4px">📍 <b class="num">${nbDist(h.d)}</b> ${t("nb_away")}</div>`}
+    ${(h.helpers || []).length ? `<div style="font-size:12px;margin-top:4px;color:#6CE9A6;font-weight:600">✅ ${t("nb_coming")}: ${h.helpers.map(esc).join("، ")}</div>` : ""}
+    <div style="display:flex;gap:8px;margin-top:8px">${h.mine ? `<button class="btn" data-nb="close" data-id="${esc(h.id)}" style="flex:1">${t("nb_safe")}</button>` : `<a class="btn" href="${nbMap(h.la, h.lo)}" style="flex:1;text-align:center;text-decoration:none">🧭 ${t("nb_dir")}</a><button class="btn" data-nb="reply" data-id="${esc(h.id)}" ${h.iHelp ? "disabled" : ""} style="flex:1;background:#067647;color:#fff">${h.iHelp ? "✅" : "🤝"} ${t("nb_come")}</button>`}</div></section>`).join("");
+}
+function nbListHtml(d) {
+  const list = (d.list || []).map(x => `<div class="li" style="padding:4px 0;align-items:center;font-size:12px"><span style="display:flex;gap:8px;align-items:center">${nbAv(x.ph, x.name, 28, "#12B76A")}<span><b style="font-size:12.5px">${esc(x.name)}</b> <span class="muted" style="font-size:10.5px">· ${nbAge(x.age)}</span></span></span><span style="text-align:end;white-space:nowrap"><b class="num">${nbDist(x.d)}</b> <a href="${nbMap(x.la, x.lo)}" style="font-size:11px;margin-inline-start:6px">🧭</a></span></div>`).join("");
+  return `<h3 style="margin:0 0 2px;font-size:12px">${t("nb_list")} (${(d.list || []).length})</h3><div class="list">${list || `<div class="muted" style="padding:6px 0;font-size:12px">${t("nb_none")}</div>`}</div>`;
+}
 function vNearPage() {
   const d = NB.data, head = subHead("👥 " + t("nb_title"));
   if (!d) return head + `<section class="card"><div class="muted">${t("km_loading")}</div></section>`;
@@ -2093,14 +2114,9 @@ function vNearPage() {
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-nb="cancel" style="flex:1">${t("nb_cancel")}</button><button class="btn" data-nb="send" ${NB.kind && !NB.sending ? "" : "disabled"} style="flex:2;background:#D92D20;color:#fff">${t("nb_send")}</button></div>
     <div class="muted" style="font-size:11px;margin-top:6px">${t("nb_send_note")}</div></section>`
     : `<button class="btn" data-nb="open" style="width:100%;padding:14px;font-size:16px;font-weight:700;background:#D92D20;color:#fff;margin:0 0 10px;border-radius:14px">🆘 ${t("nb_need")}</button>`;
-  const hl = (d.help || []).map(h => `<section class="card" style="border:2px solid #D92D20"><div style="display:flex;justify-content:space-between;gap:8px"><b>🆘 ${esc(h.mine ? t("nb_you") : h.name)}</b><span class="muted" style="font-size:12px">${nbAge((Date.now() - h.at) / 1000)}</span></div>
-    <div style="font-size:13px;margin-top:4px">${esc({ accident: t("nb_k_acc"), breakdown: t("nb_k_brk") }[h.kind] || t("nb_k_oth"))}${h.note ? " — " + esc(h.note) : ""}</div>
-    ${h.mine ? "" : `<div style="font-size:13px;margin-top:4px">📍 <b class="num">${nbDist(h.d)}</b> ${t("nb_away")}</div>`}
-    ${(h.helpers || []).length ? `<div style="font-size:12px;margin-top:4px;color:#6CE9A6;font-weight:600">✅ ${t("nb_coming")}: ${h.helpers.map(esc).join("، ")}</div>` : ""}
-    <div style="display:flex;gap:8px;margin-top:8px">${h.mine ? `<button class="btn" data-nb="close" data-id="${esc(h.id)}" style="flex:1">${t("nb_safe")}</button>` : `<a class="btn" href="${nbMap(h.la, h.lo)}" style="flex:1;text-align:center;text-decoration:none">🧭 ${t("nb_dir")}</a><button class="btn" data-nb="reply" data-id="${esc(h.id)}" ${h.iHelp ? "disabled" : ""} style="flex:1;background:#067647;color:#fff">${h.iHelp ? "✅" : "🤝"} ${t("nb_come")}</button>`}</div></section>`).join("");
-  const list = (d.list || []).map(x => `<div class="li" style="padding:8px 0;align-items:center"><span style="display:flex;gap:10px;align-items:center">${nbAv(x.ph, x.name, 38, "#12B76A")}<span><b>${esc(x.name)}</b><div class="muted" style="font-size:11px">${nbAge(x.age)}</div></span></span><span style="text-align:end"><b class="num">${nbDist(x.d)}</b><div><a href="${nbMap(x.la, x.lo)}" style="font-size:12px">🧭 ${t("nb_dir")}</a></div></span></div>`).join("");
   setTimeout(nbMapSync, 0);
-  return head + `<div id="nbMapHold" style="height:300px;border-radius:14px;overflow:hidden;margin:0 0 10px;border:1px solid rgba(255,255,255,.18)"></div>` + form + hl + `<section class="card"><h3 style="margin:0 0 4px;font-size:13px">${t("nb_list")} (${(d.list || []).length})</h3><div class="muted" style="font-size:11px;margin-bottom:4px">${t("nb_priv").replace("{k}", Math.round(d.radiusKm || 15))}</div><div class="list">${list || `<div class="muted" style="padding:8px 0">${t("nb_none")}</div>`}</div></section>`;
+  NB.hS = nbHelpHtml(d); NB.lS = nbListHtml(d);
+  return head + `<div id="nbMapHold" style="height:64vh;min-height:400px;border-radius:14px;overflow:hidden;margin:0 0 10px;border:1px solid rgba(255,255,255,.18)"></div>` + form + `<div id="nbHelp">${NB.hS}</div>` + `<section class="card" style="padding:8px 12px"><div class="muted" style="font-size:10.5px;margin-bottom:2px">${t("nb_priv").replace("{k}", Math.round(d.radiusKm || 15))}</div><div id="nbList">${NB.lS}</div></section>`;
 }
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-nb]"); if (!b) return; const a = b.dataset.nb;
@@ -2343,13 +2359,13 @@ function alertNew(m){
 }
 async function refresh(force){
   if (!S.token || S.view !== "app" || (S.refreshing && !force)) return;
-  S.refreshing = true; if (S.data) render();
+  S.refreshing = true; if (S.data && S.sub !== "near") render();
   try {
     const r = await rpc("driver_data", { p_token: S.token });
     if (!r.ok) return toLogin(r.error === "deactivated" ? t("deactivated") : t("expired"));
     if (r.m && r.m.notices) r.m.notices = r.m.notices.filter(n => !(+n.until) || +n.until > Date.now()); S.data = r; S.lastAt = Date.now(); if (S._lsent !== lang) { S._lsent = lang; rpc("driver_set_lang", { p_token: S.token, p_lang: lang }).catch(() => { S._lsent = ""; }); } S.working = r.working !== false; S.fuelRes = r.fuelRes || ""; S.fuelNa = !!r.fuelNa; if (!S.fuelBusy) S.fuelNeed = !!r.fuelNeed; ping(); androidSync(); alertNew(r.m); loadShifts();
   } catch { if (!S.data) toast(t("offline")); }
-  S.refreshing = false; render();
+  S.refreshing = false; if (S.sub !== "near") render();
 }
 setInterval(() => { const a = document.activeElement; if (document.visibilityState === "visible" && !(a && (a.id === "gcText" || a.id === "dmText"))) refresh(); }, REFRESH_MS);
 /* Forced update: inside the Android app, a version older than the published one is locked until updated. */
@@ -2622,7 +2638,7 @@ document.addEventListener("click", async e => {
     return render();
   }
   if (el.closest(".ntc") && S.data?.m) markNoticesSeen(S.data.m);
-  if (el.dataset.sub === "near") { NB.data = null; NB.form = false; NB.fit = false; if (NB.map) { try { NB.map.remove(); } catch {} NB.map = NB.el = null; } loadNb(); }
+  if (el.dataset.sub === "near") { NB.data = null; NB.form = false; NB.fit = false; NB.sig = ""; NB.hS = NB.lS = ""; NB.mode = ""; if (NB.map) { try { NB.map.remove(); } catch {} NB.map = NB.el = null; } loadNb(); }
   if (el.dataset.sub === "ver") { VF.data = null; loadVf(); }
   if (el.dataset.sub === "km") { KM.days = null; KM.from = KM.to = null; loadKm(); }
   if (el.dataset.sub === "changes") { CH.items = null; CH.ask = null; }
