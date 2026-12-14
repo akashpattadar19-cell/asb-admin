@@ -1272,7 +1272,7 @@ function vHome(m){
   const banners = pinBanner(m) + headlineBanner(m) + homeNotices(m);   // build with the current "seen" mark…
   armHomeSeen();              // …then, after it has been on screen a moment, mark it seen so it won't float again
   const T3 = isTop3(m);
-  return `<div class="${T3 ? "t3home" : "hm-wrap"}">${T3 ? `<div class="t3-strip"><b>👑 ASB Champion · TOP 3</b>${t3Line(m)}</div>` : ""}${banners}${kmStrip()}${nbStrip()}
+  return `<div class="${T3 ? "t3home" : "hm-wrap"}">${T3 ? `<div class="t3-strip"><b>👑 ASB Champion · TOP 3</b>${t3Line(m)}</div>` : ""}${banners}${nbOn() ? roundRow() : kmStrip() + nbStrip()}
   <section class="card hero">
     <div class="hero-wm"></div>
     ${vfIcon()}
@@ -2052,7 +2052,9 @@ function nbPartial() {
   if (h && NB.hS !== a) { h.innerHTML = a; NB.hS = a; } if (l && NB.lS !== b) { l.innerHTML = b; NB.lS = b; }
   nbMapSync();
 }
+const NBPOP = { className: "nbpop", maxWidth: 160, minWidth: 110 };
 function nbMapSync() {
+  if (!document.getElementById("nbCss")) { const st = document.createElement("style"); st.id = "nbCss"; st.textContent = ".nbpop .leaflet-popup-content{margin:7px 9px!important}.nbpop .leaflet-popup-content-wrapper{border-radius:12px}.nbpop .leaflet-popup-close-button{padding:3px 5px 0 0!important;font-size:15px!important}.nbpop .leaflet-popup-tip{width:12px;height:12px}"; document.head.append(st); }
   const hold = $("#nbMapHold"); if (!hold || S.sub !== "near") return; const d = NB.data; if (!d || d.noloc || d.off) return;
   if (!window.L) { if (NB.lib === 2) hold.innerHTML = `<div class="muted" style="padding:12px;font-size:12px">${t("nb_nomap")}</div>`; else nbLib(() => {}); return; }
   if (!NB.el) {
@@ -2067,8 +2069,8 @@ function nbMapSync() {
   if (sig === NB.sig) return; NB.sig = sig;
   NB.layer.clearLayers(); const pts = [[d.me.la, d.me.lo]];
   L.circleMarker([d.me.la, d.me.lo], { radius: 9, color: "#fff", weight: 3, fillColor: "#2E90FA", fillOpacity: 1 }).bindTooltip(t("nb_you_pos"), { permanent: true, direction: "top", offset: [0, -8] }).addTo(NB.layer);
-  (d.list || []).forEach(x => { pts.push([x.la, x.lo]); L.marker([x.la, x.lo], { icon: nbIcon(x.ph, x.name, "#12B76A", 40, String(x.name || "").split(" ")[0]) }).bindPopup(nbPopup(x.name, x.ph, x.d, "", x.la, x.lo)).addTo(NB.layer); });
-  (d.help || []).forEach(h => { if (!h.mine) pts.push([h.la, h.lo]); const mk = L.marker([h.la, h.lo], { zIndexOffset: 1000, icon: nbIcon(h.ph, h.name, "#D92D20", 46, "🆘 " + (h.mine ? t("nb_you") : String(h.name || "").split(" ")[0])) }); if (!h.mine) mk.bindPopup(nbPopup(h.name, h.ph, h.d, `<div style="color:#D92D20;font-weight:700">🆘 ${esc({ accident: t("nb_k_acc"), breakdown: t("nb_k_brk") }[h.kind] || t("nb_k_oth"))}${h.note ? " — " + esc(h.note) : ""}</div>`, h.la, h.lo)); mk.addTo(NB.layer); });
+  (d.list || []).forEach(x => { pts.push([x.la, x.lo]); L.marker([x.la, x.lo], { icon: nbIcon(x.ph, x.name, "#12B76A", 40, String(x.name || "").split(" ")[0]) }).bindPopup(nbPopup(x.name, x.ph, x.d, "", x.la, x.lo), NBPOP).addTo(NB.layer); });
+  (d.help || []).forEach(h => { if (!h.mine) pts.push([h.la, h.lo]); const mk = L.marker([h.la, h.lo], { zIndexOffset: 1000, icon: nbIcon(h.ph, h.name, "#D92D20", 46, "🆘 " + (h.mine ? t("nb_you") : String(h.name || "").split(" ")[0])) }); if (!h.mine) mk.bindPopup(nbPopup(h.name, h.ph, h.d, `<div style="color:#D92D20;font-weight:700;font-size:10.5px">🆘 ${esc({ accident: t("nb_k_acc"), breakdown: t("nb_k_brk") }[h.kind] || t("nb_k_oth"))}${h.note ? " — " + esc(h.note) : ""}</div>`, h.la, h.lo), NBPOP); mk.addTo(NB.layer); });
   if (!NB.fit && pts.length > 1) { NB.fit = true; try { NB.map.fitBounds(pts, { padding: [30, 30], maxZoom: 16 }); } catch {} }
 }
 const nbOn = () => /\(TEST\)/.test(S.data?.m?.profile?.fullName || "");
@@ -2084,8 +2086,15 @@ const nbAge = s2 => s2 < 90 ? t("nb_now") : Math.round(s2 / 60) + " " + t("nb_mi
 const nbMap = (la, lo) => `https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&travelmode=driving`;
 const nbPh = u => /^https:\/\//.test(u || "") ? esc(u) : "";
 const nbAv = (u, name, sz, ring) => nbPh(u) ? `<img src="${nbPh(u)}" alt="" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;border:3px solid ${ring};background:#1d3557;display:block;box-shadow:0 2px 6px rgba(0,0,0,.5)">` : `<div style="width:${sz}px;height:${sz}px;border-radius:50%;border:3px solid ${ring};background:#1d3557;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${Math.round(sz * .45)}px;box-shadow:0 2px 6px rgba(0,0,0,.5)">${esc(String(name || "?").trim().charAt(0).toUpperCase())}</div>`;
-const nbPopup = (name, ph, d, extra, la, lo) => `<div style="text-align:center;min-width:150px"><div style="display:flex;justify-content:center">${nbAv(ph, name, 60, "#12B76A")}</div><b style="display:block;margin-top:6px;font-size:14px">${esc(name)}</b><div style="font-size:12px;color:#555">${nbDist(d)} ${t("nb_away")}${extra || ""}</div><a href="${nbMap(la, lo)}" style="display:block;margin-top:8px;padding:9px;border-radius:10px;background:#1570EF;color:#fff;text-decoration:none;font-weight:700">🧭 ${t("nb_dir")}</a></div>`;
+const nbPopup = (name, ph, d, extra, la, lo) => `<div style="text-align:center;min-width:104px"><div style="display:flex;justify-content:center">${nbAv(ph, name, 36, "#12B76A")}</div><b style="display:block;margin-top:4px;font-size:12px;line-height:1.2">${esc(name)}</b><div style="font-size:10.5px;color:#555">${nbDist(d)} ${t("nb_away")}${extra || ""}</div><a href="${nbMap(la, lo)}" style="display:block;margin-top:5px;padding:5px 8px;border-radius:8px;background:#1570EF;color:#fff;text-decoration:none;font-weight:700;font-size:11.5px">🧭 ${t("nb_dir")}</a></div>`;
 const nbIcon = (u, name, ring, sz, label) => L.divIcon({ className: "", iconSize: [sz, sz + 18], iconAnchor: [sz / 2, sz / 2], html: `<div style="display:flex;flex-direction:column;align-items:center;width:${sz}px">${nbAv(u, name, sz, ring)}<span style="margin-top:2px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;padding:1px 5px;border-radius:8px;white-space:nowrap">${esc(label)}</span></div>` });
+function roundRow() {
+  kmStrip();
+  if (!NB.data && !NB.tried) { NB.tried = true; loadNb(); }
+  const d = NB.data, h = (d?.help || []).filter(x => !x.mine).length, today = kmDay(), a = (KM.days || []).filter(x => x.d === today).reduce((q, x) => q + (+x.km || 0), 0);
+  const btn = (sub, ic, label, badge, alert) => `<button data-sub="${sub}" style="all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;width:68px"><span style="position:relative;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,.12);border:1.5px solid ${alert ? "#D92D20" : "rgba(255,255,255,.3)"};box-shadow:0 4px 12px rgba(0,0,0,.3)${alert ? ",0 0 0 3px rgba(217,45,32,.35)" : ""};backdrop-filter:blur(6px)">${ic}${badge ? `<b style="position:absolute;top:-3px;inset-inline-end:-3px;min-width:18px;height:18px;border-radius:9px;background:${alert ? "#D92D20" : "#12B76A"};color:#fff;font-size:10.5px;display:flex;align-items:center;justify-content:center;padding:0 4px">${badge}</b>` : ""}</span><span style="font-size:10.5px;font-weight:600;line-height:1.1;text-align:center">${label}</span></button>`;
+  return `<div style="display:flex;gap:14px;margin:0 0 10px;padding:0 4px">${btn("km", "📍", t("km_tile") + (KM.days ? ` · ${fmt0(Math.round(a))}` : ""), "", false)}${d?.off ? "" : btn("near", h ? "🆘" : "👥", t("nb_tile"), h || (d?.list?.length ?? ""), !!h)}</div>`;
+}
 function nbStrip() {
   if (!nbOn()) return "";
   if (!NB.data && !NB.tried) { NB.tried = true; loadNb(); }
