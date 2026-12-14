@@ -2245,6 +2245,24 @@ function vKmPage() {
     <div style="margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid rgba(242,189,69,.55);background:rgba(242,189,69,.12)">${(() => { const L = t("km_msg").replace("{p}", fmt0(KM.tol)).split("\n"); return `<div style="padding:9px 12px;background:rgba(242,189,69,.35);font-weight:800;font-size:13px">${L[0]}</div><div style="padding:9px 12px;font-size:12.5px;line-height:1.65">${L.slice(1, -1).map(x => `<p style="margin:0 0 7px">${x}</p>`).join("")}</div><div style="padding:9px 12px;background:rgba(31,122,77,.16);font-weight:700;font-size:12.5px;line-height:1.6;text-align:center">${L[L.length - 1]}</div>`; })()}</div></section>
   <section class="card"><h3 style="margin:0 0 4px;font-size:13px">${t("km_days")}</h3><div class="list" style="font-size:12.5px">${monthDays.map(x => `<div class="li" style="padding:6px 0"><span>${esc(dmy(x.d))}</span><b class="num">${fmt0(Math.round(+x.km || 0))} km</b></div>`).join("")}</div></section>`);
 }
+Object.assign(T.en, { cb_t: "Your car is ready", cb_q: "Did you get your car back from the service center?", cb_btn: "✅ I got my car back", cb_done: "Confirmed — thank you", cb_at: "Confirmed on", cb_at_svc: "Your car was received by the service center" });
+Object.assign(T.bn, { cb_t: "আপনার গাড়ির কাজ শেষ", cb_q: "সার্ভিস সেন্টার থেকে কি গাড়ি ফেরত পেয়েছেন?", cb_btn: "✅ গাড়ি ফেরত পেয়েছি", cb_done: "নিশ্চিত হয়েছে — ধন্যবাদ", cb_at: "নিশ্চিত করেছেন", cb_at_svc: "সার্ভিস সেন্টার আপনার গাড়ি গ্রহণ করেছে" });
+Object.assign(T.ar, { cb_t: "سيارتك جاهزة", cb_q: "هل استلمت سيارتك من مركز الخدمة؟", cb_btn: "✅ استلمت سيارتي", cb_done: "تم التأكيد — شكراً", cb_at: "تم التأكيد في", cb_at_svc: "استلم مركز الخدمة سيارتك" });
+const CB = { busy: false };
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest("[data-cback]"); if (!b || CB.busy) return;
+  CB.busy = true; render();
+  try { const r = await rpc("driver_car_back", { p_token: S.token, p_job: b.dataset.cback }); if (r.ok) { toast(t("cb_done")); try { await refresh(true); } catch {} } else toast(t("offline")); } catch { toast(t("offline")); }
+  CB.busy = false; render();
+});
+const cbD = ms => { try { return esc(dmy(new Date(+ms).toISOString().slice(0, 10))); } catch { return ""; } };
+function backCard(v){
+  if (!/\(TEST\)/.test(S.data?.m?.profile?.fullName || "")) return "";   // demo only
+  const k = v.back; if (!k || !k.job) return "";
+  if (k.st === "working") return `<div style="background:#E8F0FB;border:1px solid #BCD0F0;color:#1d3f7a;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-weight:700">🔧 ${t("cb_at_svc")}${k.center ? ` <span style="font-weight:400">(${esc(k.center)})</span>` : ""}<div style="font-weight:400;font-size:12px;margin-top:2px">${cbD(k.openedAt)}</div></div>`;
+  if (k.at) return `<div style="background:#E8F5EE;border:1px solid #BFE3CF;color:#1F7A4D;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-weight:700">✓ ${t("cb_done")} <span style="font-weight:400;font-size:12px;color:#3d7a5a">· ${cbD(k.at)}</span></div>`;
+  return `<div style="background:#FFF6E0;border:1px solid #F2D58A;border-radius:14px;padding:12px;margin-bottom:12px;color:#3b2a00"><div style="font-weight:800;font-size:15px">🚗 ${t("cb_t")}</div><div style="margin:4px 0 10px;font-size:13.5px">${t("cb_q")}${k.center ? ` <span style="color:#7a5b10">(${esc(k.center)})</span>` : ""}</div><button class="btn" data-cback="${esc(k.job)}" style="width:100%" ${CB.busy ? "disabled" : ""}>${t("cb_btn")}</button></div>`;
+}
 const VR = { text: "", busy: false };
 document.addEventListener("input", e => { if (e.target && e.target.id === "vrepTx") VR.text = e.target.value; });
 document.addEventListener("click", async e => {
@@ -2266,7 +2284,7 @@ function vehCard(){
   const row = (k, v) => `<div class="li"><span class="muted">${k}</span><span style="text-align:end">${v}</span></div>`;
   return list.map(v => { const st = vehStatus(v), s = v.service || {}, r = v.repair || {}, b = v.sub || {}, acc = [...(v.accidents || [])].sort((a, c) => String(c.date).localeCompare(String(a.date)));
     const col = { ok: "#1F7A4D", service: "#2457A6", repair: "#B42318", sub: "#9A5B00" }[st];
-    return `<section class="card"><h3>🚗 ${t("vh_title")} <span class="muted" style="font-weight:400;font-size:11px">· ${t("vh_view")}</span></h3>
+    return `<section class="card">${backCard(v)}<h3>🚗 ${t("vh_title")} <span class="muted" style="font-weight:400;font-size:11px">· ${t("vh_view")}</span></h3>
       <div class="list">${row(t("vh_plate"), `<b class="num">${esc(v.plate || "—")}</b>`)}${row(t("vh_type"), esc(v.type || "—"))}${row(t("vh_status"), `<b style="color:${col}">${t("vh_" + st)}</b>`)}</div>
       ${v.oil && +v.oil.nextKm ? `<h3 style="margin-top:12px">🛢 ${t("vh_oil")}</h3><div class="list">${row(t("vh_oil_next"), `<b class="num" style="color:#9A5B00">${fmt0(v.oil.nextKm)} ${t("vh_km")}</b>`)}${row(t("vh_oil_last"), esc(dmy(v.oil.date)) + (+v.oil.km ? " · " + fmt0(v.oil.km) + " " + t("vh_km") : ""))}</div>` : ""}
       <h3 style="margin-top:12px">🛠 ${t("vh_rep_t")}</h3>
