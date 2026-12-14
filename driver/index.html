@@ -2016,7 +2016,6 @@ async function loadVf() {
 }
 const vfMin = m => { m = Math.max(0, Math.round(+m || 0)); return Math.floor(m / 60) + t("vf_h") + " " + String(m % 60).padStart(2, "0") + t("vf_min"); };
 function vfIcon() {
-  if (!/\(TEST\)/.test(S.data?.m?.profile?.fullName || "")) return "";   // demo account only until the office says go live
   if (!VF.data && !VF.tried) { VF.tried = true; loadVf(); }
   const d = VF.data, td = d && (d.days || []).find(x => x.d === d.today), c = !d ? "#9AA6B2" : td && td.ok ? "#1FA45B" : "#F2BD45";
   return `<button data-sub="ver" aria-label="${t("vf_t")}" style="position:absolute;top:10px;inset-inline-end:10px;z-index:2;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg></button>`;
