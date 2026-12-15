@@ -1116,8 +1116,8 @@ const fuelNeedPanel = () => { const ids = fuelNeedIds(); if (!ids.length) return
 const payExtra = () => payDoc()?.extra ?? [];
 const payOut = () => payDoc()?.out ?? [];
 const payEmps = () => { const m = state.payMonth; return Object.entries(state.emp).map(([id, e]) => [id, empView(id, e, m)]).filter(([, e]) => e.status === "ACTIVE").sort((a, b) => a[1].fullName.localeCompare(b[1].fullName)).filter(([id, e]) => (e.inPayroll !== false || payExtra().includes(id)) && !payOut().includes(id)); };
-const mapEmps = () => Object.entries(state.emp).filter(([,e]) => e.status === "ACTIVE" && (!e.isDemo || e.isAdmin)).sort((a,b)=>a[1].fullName.localeCompare(b[1].fullName));   // the live map also shows the Supervisor (admin) account
-const activeEmps = () => Object.entries(state.emp).filter(([,e]) => e.status === "ACTIVE" && !e.isDemo).sort((a,b)=>a[1].fullName.localeCompare(b[1].fullName));
+const mapEmps = () => Object.entries(state.emp).filter(([,e]) => e.status === "ACTIVE").sort((a,b)=>a[1].fullName.localeCompare(b[1].fullName));   // the live map also shows the Supervisor (admin) account
+const activeEmps = () => Object.entries(state.emp).filter(([,e]) => e.status === "ACTIVE" && !e.isAdmin).sort((a,b)=>a[1].fullName.localeCompare(b[1].fullName));
 function ranked(doc){
   const rows = Object.entries(doc?.rows ?? {}).filter(([id]) => state.emp[id]).map(([id, r]) => ({ id, o: +r.o || 0, f: +r.f || 0 }))
     .filter(r => r.o > 0).sort((a,b) => b.o - a.o);
@@ -1343,7 +1343,7 @@ function vDashboard(){
   const net = netByEmp(m), salaries = r2(Object.values(net).reduce((a,b)=>a+(+b||0),0));
   const invTotal = r2(Object.values(state.invoice[m]?.rows || {}).reduce((a,r)=>a+(+r.total||0),0) + Object.values(state.invoice[m]?.extra || {}).reduce((a,r)=>a+(+r.total||0),0)), hasInv = invTotal > 0, profit = r2(invTotal - salaries);
   const onlineN = actE.filter(([id])=>isOnline(id)).length;
-  const ovE = Object.values(state.emp).filter(e => e.status !== "DELETED" && !e.isDemo), ovWork = ovE.filter(e => e.status === "ACTIVE" && e.isActive !== false).length,
+  const ovE = Object.values(state.emp).filter(e => e.status !== "DELETED" && !e.isAdmin), ovWork = ovE.filter(e => e.status === "ACTIVE" && e.isActive !== false).length,
     ovNot = ovE.filter(e => e.status === "ACTIVE" && e.isActive === false).length, ovPend = ovE.filter(e => e.status === "PENDING").length, ovOth = Math.max(0, ovE.length - ovWork - ovNot - ovPend);
   const ovV = Object.values(state.vehicles || {}), ovUse = ovV.filter(v => v.empId && state.emp[v.empId] && state.emp[v.empId].status !== "DELETED").length, ovFree = ovV.length - ovUse,
     ovShop = ovV.filter(v => { const st = vStatus(v); return st === "service" || st === "repair"; }).length;
@@ -2319,7 +2319,7 @@ async function commitOrdd(from, to, rows){
 // commit a staged daily performance import
 async function commitPerf(d){
   if (Object.keys(d.rows).length) await db.doc("perf/" + d.day).set({ date: d.day, rows: d.rows, updatedAt: Date.now() });
-  await sendNotice("perf", d.touched.filter(id => state.emp[id] && !state.emp[id].isDemo), { day: d.day });
+  await sendNotice("perf", d.touched.filter(id => state.emp[id] && !state.emp[id].isAdmin), { day: d.day });
   if (d.nVol) await db.doc("totals/" + d.volMonth).set({ ...(state.totals[d.volMonth] ?? {}), month: d.volMonth, rows: d.tot, asOf: d.day, updatedAt: Date.now() });
   for (const [eid, jid] of Object.entries(d.setJahez || {})) if (state.emp[eid] && !state.emp[eid].jahezId) await db.doc("employees/" + eid).update({ jahezId: jid });
   await cleanupPerf();
@@ -2820,7 +2820,7 @@ function vVehChk(){
   const cfg = state.vehcfg || { mode: "demo", days: 10 }, canEdit = canEditView("vehchk");
   const checks = Object.entries(state.vehcheck || {}).map(([id, d]) => ({ id, ...d })).sort((a, b) => (b.from || 0) - (a.from || 0)), cur = checks[0];
   const subOf = id => (cur ? state.vehsub?.[cur.id + "_" + id] : null) || null;
-  const emps = Object.entries(state.emp).filter(([, e]) => e.status === "ACTIVE" && (cfg.mode === "all" || e.isDemo || cfg.mode === "off" ? true : true)).sort((a, b) => String(a[1].fullName).localeCompare(String(b[1].fullName)));
+  const emps = Object.entries(state.emp).filter(([, e]) => e.status === "ACTIVE" && (cfg.mode === "all" || e.isAdmin || cfg.mode === "off" ? true : true)).sort((a, b) => String(a[1].fullName).localeCompare(String(b[1].fullName)));
   const rows = emps.map(([id, e]) => ({ id, e, s: subOf(id)?.status || "none", sub: subOf(id) }));
   const F = state.vcF || "submitted", cnt = k => rows.filter(r => r.s === k).length;
   const list = rows.filter(r => r.s === F);
@@ -2833,7 +2833,7 @@ function vVehChk(){
     ${canEdit ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost sm" data-act="vc-start">🧪 ${t("vc_start")}</button>${cur ? `<button class="btn ghost sm" data-act="vc-late">⏱ ${t("vc_make_late")}</button><button class="btn ghost sm" data-act="vc-reset">↺ ${t("vc_reset")}</button>` : ""}</div>` : ""}</section>
   <div class="grade-sum">${["submitted", "none", "rejected", "approved"].map(k => `<button class="gs ${F === k ? "on" : ""}" data-act="vc-f" data-v="${k}">${vcPill(k)}<b>${cnt(k)}</b></button>`).join("")}</div>
   ${list.length ? `<section class="card"><div class="scroll"><table><thead><tr><th>${t("name")}</th><th>${t("vc_status")}</th><th>${t("vc_sent_at")}</th><th></th></tr></thead><tbody>
-    ${list.map(r => `<tr><td><b>${esc(r.e.fullName || r.id)}</b>${r.e.isDemo ? ` <span class="pill p-mute">DEMO</span>` : ""}</td><td>${vcPill(r.s)}${r.sub?.note ? `<div class="sub">${esc(r.sub.note)}</div>` : ""}</td>
+    ${list.map(r => `<tr><td><b>${esc(r.e.fullName || r.id)}</b>${r.e.isAdmin ? ` <span class="pill p-mute">ADMIN</span>` : ""}</td><td>${vcPill(r.s)}${r.sub?.note ? `<div class="sub">${esc(r.sub.note)}</div>` : ""}</td>
       <td class="nowrap">${r.sub?.at ? esc(new Date(+r.sub.at).toLocaleString("en-GB", { timeZone: "Asia/Riyadh", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })) : "—"}</td>
       <td>${r.sub ? `<button class="btn sm" data-act="vc-view" data-id="${esc(r.id)}">${t("ac_view")}</button>` : ""}</td></tr>`).join("")}</tbody></table></div></section>` : `<div class="empty">${t("vc_none")}</div>`}`;
 }
@@ -2862,7 +2862,7 @@ document.addEventListener("click", async e => {
     if (act === "vc-view") await vcOpen(b.dataset.id);
     else if (act === "vc-start") { const id = "T" + Date.now().toString(36), now = Date.now(); await db.doc("vehcheck/" + id).set({ month: monthKey(), from: now, due: now + 10 * 864e5, test: true, by: xMe() }); toast(t("saved")); }
     else if (act === "vc-late") { const cur = Object.entries(state.vehcheck || {}).map(([id, d]) => ({ id, ...d })).sort((a, b) => (b.from || 0) - (a.from || 0))[0]; if (cur) { await db.doc("vehcheck/" + cur.id).update({ due: Date.now() - 1000 }); toast(t("saved")); } }
-    else if (act === "vc-reset") { const cur = Object.entries(state.vehcheck || {}).map(([id, d]) => ({ id, ...d })).sort((a, b) => (b.from || 0) - (a.from || 0))[0]; const demo = Object.entries(state.emp).find(([, x]) => x.isDemo); if (cur && demo) { try { await db.doc("vehsub/" + cur.id + "_" + demo[0]).delete(); } catch {} toast(t("saved")); } }
+    else if (act === "vc-reset") { const cur = Object.entries(state.vehcheck || {}).map(([id, d]) => ({ id, ...d })).sort((a, b) => (b.from || 0) - (a.from || 0))[0]; const demo = Object.entries(state.emp).find(([, x]) => x.isAdmin); if (cur && demo) { try { await db.doc("vehsub/" + cur.id + "_" + demo[0]).delete(); } catch {} toast(t("saved")); } }
     else if (act === "vc-decide") {
       const sid = b.dataset.id, eid = b.dataset.e, d = b.dataset.d, note = (document.getElementById("vcNote")?.value || "").trim().slice(0, 200);
       if (d === "rejected" && !note) { toast(t("vc_note_req")); return; }
@@ -3633,7 +3633,7 @@ const DEMO_SAMPLES = {
   txt: () => ({ kind: "msg", title: "Test message", body: "This is a test message.", i18n: { en: { title: "Test message", body: "This is a test message for the demo account." }, bn: { title: "টেস্ট বার্তা", body: "এটি ডেমো অ্যাকাউন্টের জন্য একটি টেস্ট বার্তা।" }, ar: { title: "رسالة تجريبية", body: "هذه رسالة تجريبية لحساب العرض." } } }),
 };
 function demoTestDialog(){
-  const demo = Object.entries(state.emp).find(([, e]) => e.isDemo);
+  const demo = Object.entries(state.emp).find(([, e]) => e.isAdmin);
   if (!demo) return fail(t("dm_none"));
   openDialog({ title: "🧪 " + t("dm_btn"), submit: t("dm_send"),
     body: `<p class="sub">${t("dm_hint", { n: esc(demo[1].fullName || "") })}</p>
