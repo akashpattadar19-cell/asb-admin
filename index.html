@@ -1527,7 +1527,7 @@ function vEmpProfile(id){
   const adm = em => esc(adminName(em));
   return `
   <div class="head"><div><button class="btn ghost sm" data-act="emp-pback">← ${t("ep_back")}</button><h1 style="margin-top:8px;display:flex;gap:10px;align-items:center">${avatarHtml(e.photoUrl, e.fullName, 44)}<span>${esc(e.fullName || "—")}</span></h1></div>
-    <div class="tools"><button class="btn ghost" data-act="emp-edit" data-id="${id}" data-needs-write>${t("edit")}</button></div></div>
+    <div class="tools"><button class="btn" data-act="ep-pdf" data-id="${id}">📄 PDF</button><button class="btn ghost" data-act="emp-edit" data-id="${id}" data-needs-write>${t("edit")}</button></div></div>
   ${sec("👤", t("ep_details"), `<div class="list">${row(t("iqama"), `<span class="num">${esc(e.residentId || "—")}</span>`)}${row(t("mobile"), `<span class="num">${esc(e.mobile || "—")}</span>`)}${row(t("ep_plat"), esc(e.platform || "—") + (e.city ? " · " + esc(e.city) : ""))}${row(t("ep_paytype"), esc(e.payType || "TARGET"))}${row(t("ep_status"), esc(e.status || "—") + (e.isActive === false ? " · " + t("ep_notwork") : "") + (e.appBlocked ? " · ⛔ " + t("av_blocked") : ""))}${row(t("ep_car"), curCar ? `<b class="num">${esc(curCar.plate || "")}</b> · ${tsd(curCar.from)}` : esc(e.plate || "—"))}${row(t("ep_joined"), tsd(e.createdAt))}</div>`)}
   ${sec("🚗", t("ep_cars"), histTbl([t("ep_plate"), t("vh_from"), t("vh_to"), t("vh_days"), t("vh_by")], cars.map(x => `<tr><td><b class="num">${esc(x.plate || "")}</b></td><td class="nowrap">${x.from ? tsd(x.from) : `<span class="muted">${t("vh_unknown")}</span>`}</td><td class="nowrap">${x.to ? "↩ " + tsd(x.to) : `<span class="pill p-good nodot">${t("vh_now")}</span>`}</td><td class="num">${durDays(x)}</td><td class="muted">${adm(x.to ? x.toBy : x.by)}</td></tr>`)))}
   ${sec("💰", t("ep_sal"), histTbl([t("ep_month"), t("ep_orders"), t("ep_gross"), t("ep_ded"), t("ep_net")], pay.map(([m, x]) => `<tr><td class="num">${esc(m)}</td><td class="num">${fmt0(x.orders)}</td><td class="num">${fmt(x.gross)}</td><td class="num neg">${fmt(x.sded)}</td><td class="num"><b>${fmt(x.net)}</b></td></tr>`)))}
@@ -2671,7 +2671,7 @@ function vDetail(v){
   const yn = x => x ? t("v_yes") : t("v_no");
   return `
   <div class="head"><div><button class="btn ghost sm" data-act="veh-back">← ${t("v_back")}</button><h1 style="margin-top:8px">🚗 <span class="num">${esc(v.plate || "")}</span> ${vPill(st)}</h1><p>${esc(v.type || "")}</p></div>
-    <div class="tools"><button class="btn ghost" data-act="veh-edit" data-id="${esc(v.id)}" data-needs-write>${t("edit")}</button><button class="btn ghost danger-t" data-act="veh-del" data-id="${esc(v.id)}" data-needs-write>${t("delete")}</button></div></div>
+    <div class="tools"><button class="btn" data-act="veh-pdf" data-id="${esc(v.id)}">📄 PDF</button><button class="btn ghost" data-act="veh-edit" data-id="${esc(v.id)}" data-needs-write>${t("edit")}</button><button class="btn ghost danger-t" data-act="veh-del" data-id="${esc(v.id)}" data-needs-write>${t("delete")}</button></div></div>
   <section class="panel"><div class="list">${row(t("v_plate"), `<b class="num">${esc(v.plate || "—")}</b>`)}${row(t("v_type"), esc(v.type || "—"))}
     ${row(t("v_driver"), v.empId ? `<span style="display:inline-flex;gap:6px;align-items:center">${avatarHtml(state.emp[v.empId]?.photoUrl, state.emp[v.empId]?.fullName, 24)}<b>${esc(state.emp[v.empId]?.fullName || "—")}</b></span>` : `<span class="sub">${t("v_unassigned")}</span>`)}
     ${(() => { const e = state.emp[v.empId]; return e ? row(t("iqama"), `<span class="num">${esc(e.residentId || "—")}</span>`) + row(t("mobile"), `<span class="num">${esc(e.mobile || "—")}</span>`) + (e.platform ? row(t("platform"), esc(e.platform)) : "") + (e.jahezId ? row("Courier ID", `<span class="num">${esc(e.jahezId)}</span>`) : "") : ""; })()}
@@ -4927,6 +4927,8 @@ document.addEventListener("click", async e => {
     if (act === "emp-prof") { state.eprof = id; EPL.id = ""; EPL.rows = null; render(); window.scrollTo(0, 0); return; }
     if (act === "emp-pback") { state.eprof = ""; render(); return; }
     if (act === "veh-open") { state.vopen = id; render(); window.scrollTo(0, 0); return; }
+    if (act === "ep-pdf") { toast("…"); empProfilePdf(id).catch(e => { console.error(e); toast(t("pdf_na")); }); return; }
+    if (act === "veh-pdf") { vehProfilePdf(id).catch(e => { console.error(e); toast(t("pdf_na")); }); return; }
     if (act === "veh-back") { state.vopen = ""; render(); return; }
     if (act === "veh-fine") {
       openDialog({ title: t("v_fine_set"), submit: t("save"), body: `<label class="f full">${t("v_fine_set")} (${t("sar")})<input class="input num" name="fine" type="number" min="1" step="1" value="${vFineRate()}" required></label><p class="full sub">${t("v_fine_note")}</p>`,
@@ -6484,8 +6486,34 @@ async function xpExcel(v, o){
   const buf = XLSX.write(wb, { type: "array", bookType: "xlsx" });
   await downloads.save({ filename: `ASB-${S.file}-${todayKey()}.xlsx`, data: new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }) });
 }
-async function xpPdf(v, o){
-  const S = xpSets(v, o); if (!S || !S.tables) { toast(xl("nodata")); return; }
+const plainChg = x => Object.entries(x.changes || {}).map(([k, v]) => Array.isArray(v) ? `${k}: ${v[0] ?? "—"} → ${v[1] ?? "—"}` : k).join(", ") + (x.reason ? ` 💬 ${x.reason}` : "");
+async function empProfilePdf(id){
+  const e = state.emp[id]; if (!e) return;
+  const pay = Object.entries(state.payroll || {}).filter(([, d]) => Array.isArray(d.slips)).map(([m, d]) => [m, d.slips.find(x => x.id === id)]).filter(([, x]) => x).sort((a, b) => b[0].localeCompare(a[0]));
+  const dues = [...Object.entries(state.fines || {}).map(([k, x]) => ["fines", k, x]), ...Object.entries(state.adv || {}).map(([k, x]) => ["advances", k, x])].filter(([, , x]) => x.employeeId === id).sort((a, b) => String(b[2].date || "").localeCompare(String(a[2].date || "")));
+  const inet = state.internet?.[id] || {}, cars = assignsOf("emp", id), nm = x => String(adminName(x)).replace(/^👤\s*/, "");
+  let log = []; if (auth.role === "SUPER_ADMIN") { try { const r = await sb.from("audit_log").select("at,actor,action,coll,changes,before,reason").eq("emp_id", id).order("at", { ascending: false }).limit(500); log = r.data || []; } catch {} }
+  const T = [];
+  T.push({ t: "🚗 " + t("ep_cars"), head: [t("ep_plate"), t("vh_from"), t("vh_to"), t("vh_days"), t("vh_by")], w: [.2, .22, .24, .1, .24], rows: cars.map(x => [x.plate || "", x.from ? tsd(x.from) : t("vh_unknown"), x.to ? "↩ " + tsd(x.to) : t("vh_now"), String(durDays(x)), nm(x.to ? x.toBy : x.by)]) });
+  T.push({ t: "💰 " + t("ep_sal"), head: [t("ep_month"), t("ep_orders"), t("ep_gross"), t("ep_ded"), t("ep_net")], w: [.2, .16, .22, .2, .22], al: ["l", "r", "r", "r", "r"], rows: pay.map(([m, x]) => [m, fmt0(x.orders), fmt(x.gross), fmt(x.sded), fmt(x.net)]) });
+  T.push({ t: "💳 " + t("ep_dues"), head: [t("date"), t("ep_kind"), t("ep_amt"), t("ep_rem"), t("ep_reason")], w: [.16, .22, .16, .16, .3], al: ["l", "l", "r", "r", "l"], rows: dues.map(([c, k, x]) => [dmy(x.date), (c === "advances" ? t("nav_loans") : (x.category || t("nav_dues"))) + (x.waived ? " · " + t("ep_waived") : ""), fmt(x.amount), fmt(x.remaining), x.reason || ""]) });
+  T.push({ t: "🌐 " + t("ep_inet") + " · " + fmt0(inet.amount) + " " + t("sar"), head: [t("date"), t("ep_amt"), t("vh_by")], w: [.3, .3, .4], al: ["l", "r", "l"], rows: (inet.history || []).slice().reverse().map(h => [dmy(h.date), fmt(h.amount), nm(h.by)]) });
+  if (auth.role === "SUPER_ADMIN") T.push({ t: "🕒 " + t("ep_log"), head: [t("date"), t("act_col_admin"), t("ep_what"), t("ep_chg")], w: [.16, .2, .22, .42], cs: 18, rows: log.map(x => [tsd(new Date(x.at).getTime()), nm(x.actor), `${x.action} · ${x.coll}`, plainChg(x)]) });
+  const cur = cars.find(x => !x.to);
+  await xpPdf(null, null, { file: "employee-" + String(e.fullName || id).replace(/[^A-Za-z0-9]+/g, "_").slice(0, 30), title: (e.fullName || id), sub: `${t("iqama")}: ${e.residentId || "—"} · ${t("mobile")}: ${e.mobile || "—"} · ${e.platform || "—"}${e.city ? " / " + e.city : ""}${cur ? " · " + t("ep_car") + ": " + cur.plate : ""}`, tables: T.filter(x => x.rows.length) });
+}
+async function vehProfilePdf(id){
+  const v = state.vehicles[id] ? { ...state.vehicles[id], id } : null; if (!v) { toast(t("pdf_na")); return; }
+  const vas = assignsOf("veh", v.id), nm = x => String(adminName(x)).replace(/^👤\s*/, "");
+  const T = [{ t: "👥 " + t("vh_title"), head: [t("v_driver"), t("vh_from"), t("vh_to"), t("vh_days"), t("vh_by")], w: [.3, .2, .24, .08, .18], rows: vas.map(x => [empName(x.emp), x.from ? tsd(x.from) : t("vh_unknown"), x.to ? "↩ " + tsd(x.to) : t("vh_now"), String(durDays(x)), nm(x.to ? x.toBy : x.by)]) }];
+  const acc = [...(v.accidents || [])].sort((a, c) => String(c.date).localeCompare(String(a.date)));
+  T.push({ t: "🚨 " + t("v_acc"), head: [t("date"), t("v_acc_no"), t("v_acc_fault"), t("v_acc_fine")], w: [.25, .3, .2, .25], al: ["l", "l", "r", "r"], rows: acc.map(x => [dmy(x.date), x.no || "—", fmt0(x.fault) + "%", fmt0(x.fine)]) });
+  const mt = Object.values(state.maint || {}).filter(m => m.vid === v.id).sort((a, c) => String(c.date || "").localeCompare(String(a.date || "")));
+  T.push({ t: "🔧 " + t("nav_vehicles"), head: [t("date"), t("v_type"), "Workshop", "km"], w: [.2, .38, .27, .15], al: ["l", "l", "l", "r"], rows: mt.map(m => [dmy(m.date), m.title || m.type || "", m.workshop || "", +m.km ? fmt0(m.km) : ""]) });
+  await xpPdf(null, null, { file: "vehicle-" + String(v.plate || id).replace(/[^A-Za-z0-9]+/g, "_"), title: v.plate || id, sub: `${v.type || ""}${v.empId ? " · " + t("v_driver") + ": " + empName(v.empId) : ""}`, tables: T.filter(x => x.rows.length) });
+}
+async function xpPdf(v, o, S0){
+  const S = S0 || xpSets(v, o); if (!S || !S.tables) { toast(xl("nodata")); return; }
   const J = window.jspdf?.jsPDF; if (!J || !downloads) { toast(xl("na")); return; }
   const W = 1240, H = 1754, M = 70, R = W - M, FONT = '"Noto Sans Bengali","Noto Sans Arabic","Segoe UI",Roboto,Arial,sans-serif', rtl = lang === "ar";
   const logo = await (async () => { try { const rs = await fetch("logo.png"); return rs.ok ? await createImageBitmap(await rs.blob()) : null; } catch { return null; } })();
