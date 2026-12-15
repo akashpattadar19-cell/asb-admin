@@ -2322,7 +2322,7 @@ document.addEventListener("click", async e => {
 });
 const cbD = ms => { try { return esc(dmy(new Date(+ms).toISOString().slice(0, 10))); } catch { return ""; } };
 function backCard(v){
-  if (!/\(TEST\)/.test(S.data?.m?.profile?.fullName || "")) return "";   // demo only
+  if (VP.data?.me !== true) return "";   // admin / demo account only
   const k = v.back; if (!k || !k.job) return "";
   if (k.st === "working") return `<div style="background:#E8F0FB;border:1px solid #BCD0F0;color:#1d3f7a;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-weight:700">🔧 ${t("cb_at_svc")}${k.center ? ` <span style="font-weight:400">(${esc(k.center)})</span>` : ""}<div style="font-weight:400;font-size:12px;margin-top:2px">${cbD(k.openedAt)}</div></div>`;
   if (k.at) return `<div style="background:#E8F5EE;border:1px solid #BFE3CF;color:#1F7A4D;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-weight:700">✓ ${t("cb_done")} <span style="font-weight:400;font-size:12px;color:#3d7a5a">· ${cbD(k.at)}</span></div>`;
