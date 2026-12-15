@@ -379,6 +379,7 @@ tr.row-new td{box-shadow:inset 0 0 0 9999px rgba(242,189,69,.08)}
 .ml-main{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:start;cursor:pointer;color:inherit;font:inherit;min-width:0}
 .ml-t{display:flex;flex-direction:column;min-width:0;flex:1}.ml-t b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ml-t small{font-size:12px;color:var(--muted)}
 .mk{display:flex!important;align-items:center;justify-content:center;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);color:#fff;font:700 11.5px/1 system-ui,sans-serif}
+.zn-tag{background:#D92D20;color:#fff;font:700 11px/1 system-ui;padding:5px 9px;border-radius:12px;border:2px solid #fff;box-shadow:0 2px 6px #0006;white-space:nowrap;transform:translate(-50%,-50%);display:inline-block}
 .mk-vip{background:linear-gradient(135deg,#F5C84B,#D4930A)!important;border:3px solid #7C3AED;font-size:20px;box-shadow:0 0 0 3px #F5C84B88,0 3px 10px rgba(0,0,0,.45)}
 .ml-vip{background:linear-gradient(90deg,#FFF6D6,#FFFBEA);border:1.5px solid #E0A81B;border-radius:12px;margin-bottom:6px}
 .vip-tag{display:inline-block;margin-left:6px;font:700 10px/1 system-ui;font-style:normal;background:#D4930A;color:#fff;border-radius:8px;padding:3px 7px;letter-spacing:.4px;text-transform:uppercase;vertical-align:middle}
@@ -1777,7 +1778,7 @@ const hhmm = at => new Date(at).toLocaleTimeString("en-GB", { timeZone: "Asia/Ri
 const initials = n => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 async function loadLocs(){
   if (MAP.loading) return; MAP.loading = true;
-  try { const { data } = await sb.from("loc_last").select("*"); MAP.last = data ?? []; MAP.loaded = true; } catch {} finally { MAP.loading = false; }
+  try { const { data } = await sb.from("loc_last").select("*"); MAP.last = data ?? []; MAP.loaded = true; try { const z = await sb.from("docs").select("data").eq("coll", "config").eq("id", "zones").maybeSingle(); MAP.zones = z.data?.data?.on ? (z.data.data.zones || []) : []; } catch {} } catch {} finally { MAP.loading = false; }
   if (view() === "map") { const sd = $("#mapSide"); if (sd) sd.innerHTML = mapSide(); drawLive(); }
 }
 function vMap(){
@@ -1866,6 +1867,9 @@ function drawLive(){
       .bindPopup(`<b>${esc(e.fullName)}</b><br>${e.plate ? esc(e.plate) + " · " : ""}${esc(vehicleText(e))}<br>${hhmm(r.at)} (${mAgo(r.at)})${r.spd != null ? ` · ${Math.round(r.spd)} km/h` : ""}<br><a href="https://www.google.com/maps?q=${r.lat},${r.lng}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="#" data-act="map-route" data-id="${id}">${t("map_route")}</a>`)
       .addTo(MAP.live);
   }
+  (MAP.zones || []).forEach(z => { L.circle([z.lat, z.lng], { radius: Math.max(+z.r || 20, 25), color: "#D92D20", weight: 2, fillColor: "#D92D20", fillOpacity: .25, dashArray: "5 4" }).addTo(MAP.live);
+    L.marker([z.lat, z.lng], { zIndexOffset: 500, icon: L.divIcon({ className: "", html: `<div class="zn-tag">⛔ ${esc(z.name || "Danger zone")}</div>`, iconSize: [0, 0] }) })
+      .bindPopup(`<b style="color:#D92D20">⛔ ${esc(z.name || "Danger zone")}</b><br>${esc((+z.stayMin || 30) + " min · " + (+z.fine || 100) + " SAR")}<br><a href="https://www.google.com/maps?q=${z.lat},${z.lng}" target="_blank" rel="noopener">Google Maps ↗</a>`).addTo(MAP.live); ll.push([z.lat, z.lng]); });
   if (ll.length && !MAP.fitted) { MAP.fitted = true; MAP.map.fitBounds(ll, { padding: [40, 40], maxZoom: 14 }); }
 }
 async function loadRoute(){
