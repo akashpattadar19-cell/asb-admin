@@ -2079,9 +2079,9 @@ function nbMapSync() {
 }
 
 const znOn = () => VP.data?.me === true;   /* danger zones: admin account only until released */
-Object.assign(T.en, { zn_t: "Danger zone", zn_x: "Restricted location. While your Keeta ID is ON, do not stay here. If you stay {m} minutes the office is notified; if you are still here {g} minutes after the warning, a fine of {f} SAR is added automatically." });
-Object.assign(T.bn, { zn_t: "বিপজ্জনক এলাকা", zn_x: "নিষিদ্ধ স্থান। Keeta আইডি ON থাকা অবস্থায় এখানে থাকবেন না। {m} মিনিট থাকলে অফিসে জানানো হবে; সতর্কতার {g} মিনিট পরেও থাকলে {f} রিয়াল জরিমানা নিজে থেকে লেখা হবে।" });
-Object.assign(T.ar, { zn_t: "منطقة خطرة", zn_x: "مكان ممنوع. أثناء تشغيل حساب Keeta لا تبقَ هنا. عند البقاء {m} دقيقة يتم إبلاغ المكتب، وإذا بقيت {g} دقائق بعد التنبيه تُسجَّل غرامة {f} ريال تلقائياً." });
+Object.assign(T.en, { zn_t: "Danger zone", zn_x: "Restricted location. While your Keeta ID is ON, do not stay here. If you stay {m} minutes the office is notified. If you have an order at this place on your account, there is no problem. If not, and you are still here {g} minutes after the warning, a fine of {f} SAR is added automatically." });
+Object.assign(T.bn, { zn_t: "বিপজ্জনক এলাকা", zn_x: "নিষিদ্ধ স্থান। Keeta আইডি ON থাকা অবস্থায় এখানে থাকবেন না। {m} মিনিট থাকলে অফিসে জানানো হবে। আপনার একাউন্টে এই স্থানে অর্ডার থাকলে সমস্যা নেই। না থাকলে সতর্কতার {g} মিনিট পরেও থাকলে {f} রিয়াল জরিমানা নিজে থেকে লেখা হবে।" });
+Object.assign(T.ar, { zn_t: "منطقة خطرة", zn_x: "مكان ممنوع. أثناء تشغيل حساب Keeta لا تبقَ هنا. عند البقاء {m} دقيقة يتم إبلاغ المكتب. إذا كان لديك طلب في هذا المكان على حسابك فلا مشكلة. وإن لم يكن، وبقيت {g} دقائق بعد التنبيه، تُسجَّل غرامة {f} ريال تلقائياً." });
 // ---- VIP: ASB management (admin) account — where the Supervisor is / what he is doing
 const VP = { data: null, busy: false, tried: false, kind: "", asDrv: false, map: null, el: null, sig: "", hS: "" };
 const VP_KINDS = [["going", "🚗"], ["at", "📍"], ["office", "🏢"], ["meeting", "🤝"], ["inspect", "🔎"], ["workshop", "🔧"], ["break", "☕"], ["off", "🌙"]];
