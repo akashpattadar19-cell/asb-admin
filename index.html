@@ -1116,6 +1116,7 @@ const fuelNeedPanel = () => { const ids = fuelNeedIds(); if (!ids.length) return
 const payExtra = () => payDoc()?.extra ?? [];
 const payOut = () => payDoc()?.out ?? [];
 const payEmps = () => { const m = state.payMonth; return Object.entries(state.emp).map(([id, e]) => [id, empView(id, e, m)]).filter(([, e]) => e.status === "ACTIVE").sort((a, b) => a[1].fullName.localeCompare(b[1].fullName)).filter(([id, e]) => (e.inPayroll !== false || payExtra().includes(id)) && !payOut().includes(id)); };
+const mapEmps = () => Object.entries(state.emp).filter(([,e]) => e.status === "ACTIVE" && (!e.isDemo || e.isAdmin)).sort((a,b)=>a[1].fullName.localeCompare(b[1].fullName));   // the live map also shows the Supervisor (admin) account
 const activeEmps = () => Object.entries(state.emp).filter(([,e]) => e.status === "ACTIVE" && !e.isDemo).sort((a,b)=>a[1].fullName.localeCompare(b[1].fullName));
 function ranked(doc){
   const rows = Object.entries(doc?.rows ?? {}).filter(([id]) => state.emp[id]).map(([id, r]) => ({ id, o: +r.o || 0, f: +r.f || 0 }))
@@ -1787,7 +1788,7 @@ function vMap(){
 function mapSide(){
   if (!MAP.loaded) return `<div class="empty">${t("loading")}</div>`;
   if (MAP.sel) return routeSide();
-  const emps = activeEmps().map(([id, e]) => ({ id, e, r: lastOf(id), st: locSt(lastOf(id)) }));
+  const emps = mapEmps().map(([id, e]) => ({ id, e, r: lastOf(id), st: locSt(lastOf(id)) }));
   const q = (state.mq || "").trim().toLowerCase();
   const order = { live: 0, idle: 1, off: 2, wait: 3, none: 4 };
   const list = emps.filter(x => !q || [x.e.fullName, x.e.plate, x.e.residentId].some(v => String(v || "").toLowerCase().includes(q)))
@@ -1854,7 +1855,7 @@ function drawLive(){
   if (!MAP.map || MAP.sel) return;
   MAP.live.clearLayers(); MAP.routeL.clearLayers();
   const ll = [];
-  for (const [id, e] of activeEmps()) {
+  for (const [id, e] of mapEmps()) {
     const r = lastOf(id); if (!r?.lat) continue;
     const st = locSt(r); ll.push([r.lat, r.lng]);
     L.marker([r.lat, r.lng], { icon: L.divIcon({ className: "mk mk-" + st, html: `<b>${esc(initials(e.fullName))}</b>`, iconSize: [34, 34], iconAnchor: [17, 17] }) })
