@@ -379,6 +379,9 @@ tr.row-new td{box-shadow:inset 0 0 0 9999px rgba(242,189,69,.08)}
 .ml-main{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:start;cursor:pointer;color:inherit;font:inherit;min-width:0}
 .ml-t{display:flex;flex-direction:column;min-width:0;flex:1}.ml-t b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ml-t small{font-size:12px;color:var(--muted)}
 .mk{display:flex!important;align-items:center;justify-content:center;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);color:#fff;font:700 11.5px/1 system-ui,sans-serif}
+.mk-vip{background:linear-gradient(135deg,#F5C84B,#D4930A)!important;border:3px solid #7C3AED;font-size:20px;box-shadow:0 0 0 3px #F5C84B88,0 3px 10px rgba(0,0,0,.45)}
+.ml-vip{background:linear-gradient(90deg,#FFF6D6,#FFFBEA);border:1.5px solid #E0A81B;border-radius:12px;margin-bottom:6px}
+.vip-tag{display:inline-block;margin-left:6px;font:700 10px/1 system-ui;font-style:normal;background:#D4930A;color:#fff;border-radius:8px;padding:3px 7px;letter-spacing:.4px;text-transform:uppercase;vertical-align:middle}
 .mk-live{background:#16A34A}.mk-idle{background:#F59E0B}.mk-off{background:#DC2626}.mk-wait,.mk-none{background:#7A8796}.mk-start{background:#16A34A;font-size:10px}.mk-end{background:#DC2626;font-size:10px}
 .rt-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.rt-stats div{background:var(--sunk,#F1F4F7);border-radius:10px;padding:8px 10px}.rt-stats span{display:block;font-size:11.5px;color:var(--muted)}.rt-stats b{font-size:18px}
 .fu-ents{display:flex;flex-wrap:wrap;gap:6px}
@@ -1792,12 +1795,12 @@ function mapSide(){
   const q = (state.mq || "").trim().toLowerCase();
   const order = { live: 0, idle: 1, off: 2, wait: 3, none: 4 };
   const list = emps.filter(x => !q || [x.e.fullName, x.e.plate, x.e.residentId].some(v => String(v || "").toLowerCase().includes(q)))
-    .sort((a, b) => order[a.st] - order[b.st] || (b.r?.at ? new Date(b.r.at) : 0) - (a.r?.at ? new Date(a.r.at) : 0));
+    .sort((a, b) => (b.e.isAdmin ? 1 : 0) - (a.e.isAdmin ? 1 : 0) || order[a.st] - order[b.st] || (b.r?.at ? new Date(b.r.at) : 0) - (a.r?.at ? new Date(a.r.at) : 0));
   const n = k => emps.filter(x => x.st === k).length;
   return `<div class="map-chips"><span class="mc live"><i></i>${n("live")} ${t("map_live")}</span><span class="mc idle"><i></i>${n("idle")} ${t("map_idle")}</span><span class="mc off"><i></i>${n("off")} ${t("map_off")}</span><span class="mc none"><i></i>${n("none") + n("wait")} ${t("map_none")}</span></div>
   <input class="input" id="mq" placeholder="${t("search")}" value="${esc(state.mq || "")}" style="margin:8px 0">
-  <div class="map-list">${list.map(x => `<div class="ml-row">
-    <button class="ml-main" data-act="map-pan" data-id="${x.id}"><span class="dot ${x.st}"></span><span class="ml-t"><b>${esc(x.e.fullName)}</b><small>${x.e.plate ? esc(x.e.plate) + " · " : ""}${x.st === "live" ? t("map_live") : x.st === "idle" ? `${t("map_last")} ${mAgo(x.r.at)}` : x.st === "off" ? t(x.r.state === "gps_off" ? "map_gps_off" : "map_denied") : x.st === "wait" ? t("map_wait") : t("map_never")}</small></span></button>
+  <div class="map-list">${list.map(x => `<div class="ml-row${x.e.isAdmin ? " ml-vip" : ""}">
+    <button class="ml-main" data-act="map-pan" data-id="${x.id}"><span class="dot ${x.st}"></span><span class="ml-t"><b>${esc(x.e.fullName)}${x.e.isAdmin ? `<em class="vip-tag">★ ${esc(x.e.vipTitle || "Supervisor")}</em>` : ""}</b><small>${x.e.plate ? esc(x.e.plate) + " · " : ""}${x.st === "live" ? t("map_live") : x.st === "idle" ? `${t("map_last")} ${mAgo(x.r.at)}` : x.st === "off" ? t(x.r.state === "gps_off" ? "map_gps_off" : "map_denied") : x.st === "wait" ? t("map_wait") : t("map_never")}</small></span></button>
     <button class="btn ghost sm" data-act="map-route" data-id="${x.id}">${t("map_route")}</button></div>`).join("")}</div>`;
 }
 function routeSide(){
@@ -1858,7 +1861,7 @@ function drawLive(){
   for (const [id, e] of mapEmps()) {
     const r = lastOf(id); if (!r?.lat) continue;
     const st = locSt(r); ll.push([r.lat, r.lng]);
-    L.marker([r.lat, r.lng], { icon: L.divIcon({ className: "mk mk-" + st, html: `<b>${esc(initials(e.fullName))}</b>`, iconSize: [34, 34], iconAnchor: [17, 17] }) })
+    L.marker([r.lat, r.lng], { zIndexOffset: e.isAdmin ? 1000 : 0, icon: L.divIcon({ className: "mk mk-" + st + (e.isAdmin ? " mk-vip" : ""), html: e.isAdmin ? `<b>★</b>` : `<b>${esc(initials(e.fullName))}</b>`, iconSize: e.isAdmin ? [42, 42] : [34, 34], iconAnchor: e.isAdmin ? [21, 21] : [17, 17] }) })
       .bindTooltip(esc(e.fullName.split(" ").slice(0, 2).join(" ")), { direction: "top", offset: [0, -16] })
       .bindPopup(`<b>${esc(e.fullName)}</b><br>${e.plate ? esc(e.plate) + " · " : ""}${esc(vehicleText(e))}<br>${hhmm(r.at)} (${mAgo(r.at)})${r.spd != null ? ` · ${Math.round(r.spd)} km/h` : ""}<br><a href="https://www.google.com/maps?q=${r.lat},${r.lng}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="#" data-act="map-route" data-id="${id}">${t("map_route")}</a>`)
       .addTo(MAP.live);
