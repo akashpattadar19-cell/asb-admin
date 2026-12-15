@@ -1867,8 +1867,8 @@ function drawLive(){
       .bindPopup(`<b>${esc(e.fullName)}</b><br>${e.plate ? esc(e.plate) + " · " : ""}${esc(vehicleText(e))}<br>${hhmm(r.at)} (${mAgo(r.at)})${r.spd != null ? ` · ${Math.round(r.spd)} km/h` : ""}<br><a href="https://www.google.com/maps?q=${r.lat},${r.lng}" target="_blank" rel="noopener">Google Maps ↗</a> · <a href="#" data-act="map-route" data-id="${id}">${t("map_route")}</a>`)
       .addTo(MAP.live);
   }
-  (MAP.zones || []).forEach(z => { L.circle([z.lat, z.lng], { radius: Math.max(+z.r || 20, 25), color: "#D92D20", weight: 2, fillColor: "#D92D20", fillOpacity: .25, dashArray: "5 4" }).addTo(MAP.live);
-    if ((z.poly || []).length >= 3) L.polygon(z.poly, { color: "#FACC15", weight: 4, fillColor: "#FACC15", fillOpacity: .18 }).addTo(MAP.live);
+  (MAP.zones || []).forEach(z => { if (!((z.poly || []).length >= 3)) L.circle([z.lat, z.lng], { radius: Math.max(+z.r || 20, 25), color: "#D92D20", weight: 2, fillColor: "#D92D20", fillOpacity: .25, dashArray: "5 4" }).addTo(MAP.live);
+    if ((z.poly || []).length >= 3) L.polygon(z.poly, { color: "#D92D20", weight: 4, fillColor: "#D92D20", fillOpacity: .25 }).addTo(MAP.live);
     L.marker([z.lat, z.lng], { zIndexOffset: 500, icon: L.divIcon({ className: "", html: `<div class="zn-tag">⛔ ${esc(z.name || "Danger zone")}</div>`, iconSize: [0, 0] }) })
       .bindPopup(`<b style="color:#D92D20">⛔ ${esc(z.name || "Danger zone")}</b><br>${esc((+z.stayMin || 30) + " min · " + (+z.fine || 100) + " SAR")}<br><a href="https://www.google.com/maps?q=${z.lat},${z.lng}" target="_blank" rel="noopener">Google Maps ↗</a>`).addTo(MAP.live); ll.push([z.lat, z.lng]); });
   if (ll.length && !MAP.fitted) { MAP.fitted = true; MAP.map.fitBounds(ll, { padding: [40, 40], maxZoom: 14 }); }
