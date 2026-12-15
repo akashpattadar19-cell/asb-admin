@@ -2364,7 +2364,7 @@ function parseOrderDetails(text){
 }
 function vOrdd(){
   const draft = state.orddDraft?.rows ? state.orddDraft : null;
-  const om = state.orddMonth || "", keys = Object.keys(state.ordd).sort((a, b) => b.localeCompare(a)).filter(k => !om || (String(state.ordd[k]?.from || "").slice(0, 7) <= om && String(state.ordd[k]?.to || "").slice(0, 7) >= om));
+  const om = state.orddMonth ?? monthKey(), keys = Object.keys(state.ordd).sort((a, b) => b.localeCompare(a)).filter(k => !om || (String(state.ordd[k]?.from || "").slice(0, 7) <= om && String(state.ordd[k]?.to || "").slice(0, 7) >= om));
   const sel = draft ? draft.key : ((state.orddKey && keys.includes(state.orddKey)) ? state.orddKey : (keys[0] || ""));
   const doc = draft ? { from: draft.from, to: draft.to, rows: draft.rows } : state.ordd[sel], rowsMap = doc?.rows || {};
   const byJ = jMapDoc(doc);
