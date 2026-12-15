@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASB LOGISTICS</title>
+<body style="font-family:system-ui;text-align:center;padding:48px 20px;background:#f6f7f9"><div id="i" style="font-size:56px"></div><h2 id="t"></h2><p style="color:#667">ASB LOGISTICS</p>
+<script>
+const M={zok:["📍","✅ Approved — the driver got the warning. If still there after the wait time, the fine message is shown."],zno:["🚫","❌ Rejected — nothing is sent to the driver, no fine"],hok:["🆘","✅ Approved — notification sent to nearby drivers"],hno:["🚫","❌ Rejected — it will not be shown to other drivers"],already:["ℹ️","Already done"],invalid:["⚠️","Invalid link"],notfound:["❓","Not found"],error:["⚠️","Error — try again"]};
+const q=new URLSearchParams(location.search),s=q.get("s")||"error",n=q.get("n"),m=M[s]||M.error;
+document.getElementById("i").textContent=m[0];document.getElementById("t").textContent=m[1]+(s==="hok"&&n?" ("+n+")":"");
+</script>
