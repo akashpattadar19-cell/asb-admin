@@ -1508,6 +1508,8 @@ function gcDialog(){
 /* ---------- history helpers, employee profile ---------- */
 const tsd = ms => ms ? new Date(+ms).toLocaleDateString("en-GB", { timeZone: "Asia/Riyadh", day: "2-digit", month: "short", year: "numeric" }) : "—";
 const tsIso = ms => new Date(+ms + 3 * 3600e3).toISOString().slice(0, 10);
+const plateKey = p => String(p || "").toUpperCase().replace(/\s+/g, "");
+const assignsPlate = pl => Object.values(state.vassign || {}).filter(x => plateKey(x.plate) === plateKey(pl) && plateKey(pl)).sort((a, b) => (+b.from || 0) - (+a.from || 0) || (+b.to || 9e15) - (+a.to || 9e15));
 const assignsOf = (key, val) => Object.values(state.vassign || {}).filter(x => x[key] === val).sort((a, b) => (+b.from || 0) - (+a.from || 0) || (+b.to || 9e15) - (+a.to || 9e15));
 const durDays = x => x.from ? Math.max(1, Math.ceil(((+x.to || Date.now()) - +x.from) / 864e5)) : "";
 const histTbl = (head, rows) => rows.length ? `<div class="scroll"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>` : `<div class="empty" style="padding:14px"><span class="muted">${t("ep_none")}</span></div>`;
@@ -2663,7 +2665,7 @@ function vDetail(v){
   if (b.given && b.givenDate) ev.push([b.givenDate, "🔁", `${t("v_ev_sub")}${b.plate ? " · " + esc(b.plate) : ""}`]);
   if (b.given && b.returnDate) ev.push([b.returnDate, "↩️", t("v_ev_sub_back")]);
   if (r.doneDate) ev.push([r.doneDate, "✅", t("v_ev_done")]);
-  const vas = assignsOf("veh", v.id);
+  const vas = assignsPlate(v.plate);
   vas.forEach(x => { if (x.from) ev.push([tsIso(x.from), "🔑", `${t("vh_assigned")} · ${esc(empName(x.emp))}`]); if (x.to) ev.push([tsIso(x.to), "↩️", `${t("vh_taken")} · ${esc(empName(x.emp))}`]); });
   Object.values(state.maint || {}).filter(m => m.vid === v.id).forEach(m => ev.push([m.date || "", "🔧", `${esc(m.title || m.type || "")}${m.workshop ? " · " + esc(m.workshop) : ""}${+m.km ? " · " + fmt0(m.km) + " km" : ""}`]));
   ev.sort((a, c) => String(a[0]).localeCompare(String(c[0])));
@@ -6504,7 +6506,7 @@ async function empProfilePdf(id){
 }
 async function vehProfilePdf(id){
   const v = state.vehicles[id] ? { ...state.vehicles[id], id } : null; if (!v) { toast(t("pdf_na")); return; }
-  const vas = assignsOf("veh", v.id), nm = x => String(adminName(x)).replace(/^👤\s*/, "");
+  const vas = assignsPlate(v.plate), nm = x => String(adminName(x)).replace(/^👤\s*/, "");
   const T = [{ t: "👥 " + t("vh_title"), head: [t("v_driver"), t("vh_from"), t("vh_to"), t("vh_days"), t("vh_by")], w: [.3, .2, .24, .08, .18], rows: vas.map(x => [empName(x.emp), x.from ? tsd(x.from) : t("vh_unknown"), x.to ? "↩ " + tsd(x.to) : t("vh_now"), String(durDays(x)), nm(x.to ? x.toBy : x.by)]) }];
   const acc = [...(v.accidents || [])].sort((a, c) => String(c.date).localeCompare(String(a.date)));
   T.push({ t: "🚨 " + t("v_acc"), head: [t("date"), t("v_acc_no"), t("v_acc_fault"), t("v_acc_fine")], w: [.25, .3, .2, .25], al: ["l", "l", "r", "r"], rows: acc.map(x => [dmy(x.date), x.no || "—", fmt0(x.fault) + "%", fmt0(x.fine)]) });
