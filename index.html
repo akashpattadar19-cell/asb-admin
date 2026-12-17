@@ -928,7 +928,7 @@ const DEFAULT_RULES = { targetOrders: 450, baseSalary: 2400, bonusPer: 5, penalt
   rMin: 380, rRate: 3.5, rT1: 500, rB1A: 3000, rB1B: 2500, rB1C: 2000, rT2: 600, rB2A: 4250, rB2B: 3800, rB2C: 3000, rx1A: 6, rx1B: 5, rx1C: 4, rx2A: 8, rx2B: 7, rx2C: 6 };
 const CATS = ["TRAFFIC_VIOLATION","ACCIDENT","COMPANY_DEDUCTION","DELAY","MISSING_ITEM","VEHICLE_DAMAGE","OTHER"];
 /* Payroll columns that are tied to the Dues overview (the other deduction columns — petrol, supervisor, Keeta — are payroll-only) */
-const PAY_LINK = { advance: "ADVANCE", company: "COMPANY_DEDUCTION", accident: "ACCIDENT" };   /* Traffic violation is NOT taken from Dues overview: it is only a payroll deduction */
+const PAY_LINK = { advance: "ADVANCE", company: "COMPANY_DEDUCTION", accident: "ACCIDENT" };   /* Traffic is taken from open TRAFFIC_VIOLATION dues first; any traffic amount with no matching due is a NEW fine: it is added to Dues and cleared by this payroll (see dedPlan) */
 Object.assign(I18N.en, {"pc_st_draft": "Driver is taking photos", "pc_st_sub": "Waiting for approval", "pc_st_ok": "Approved · locked", "pc_st_reset": "Reset — driver must retake", "pc_approve": "Approve", "pc_reset": "Reset", "pc_reset_q": "Clear these photos? The driver will have to take them again.", "pc_approve_q": "Approve these photos? They will be locked in the driver's app.", "pc_done": "Done", "pc_nopic": "Photo not available", "tgc_title": "Photo channel (Telegram)", "tgc_hint": "Vehicle photos taken by drivers are stored in this Telegram channel so the app stays fast. Create a private channel, add the bot as an Admin, then post any message in the channel — it will appear below.", "tgc_chat": "Channel ID (starts with -100)", "tgc_found": "Detected channel", "tgc_use": "Use it", "tgc_test": "Send test", "tgc_ok": "Test message sent to the channel", "tgc_bad": "Could not send. Is the bot an Admin of the channel?", "tgc_saved": "Saved"});
 Object.assign(I18N.en, {"tgm_title": "Managers (Telegram)", "tgm_hint": "Managers can type a vehicle plate number to the bot and get all its details. A manager first sends /start to the bot (private chat) and receives their Telegram ID — paste IDs here, separated by commas. Anyone in the main Telegram chat above can also look up plates.", "tgm_ids": "Manager Telegram IDs"});
 Object.assign(I18N.en, {"ei_btn":"Import","ei_title":"Import employees from Excel","ei_help":"Download the current Excel, edit it or add new rows, then upload it here. You see every change first and nothing is saved until you confirm. Empty cells are left as they are.","ei_dl":"Download current Excel","ei_pick":"Edited Excel file","ei_preview":"Preview changes","ei_nofile":"Choose an Excel file","ei_badfile":"Could not read this file","ei_nocol":"No employee columns found — use the downloaded Excel","ei_row":"row","ei_upd":"Updated","ei_new":"New","ei_same":"No change","ei_prob":"Skipped","ei_apply":"Apply","ei_none":"Nothing to change.","ei_resetnote":"Iqama changes reset that employee's PIN — the driver must set it again.","ei_done":"Import done"});
@@ -3701,14 +3701,14 @@ function payrollCheckDialog(m){
   if (!m) { openDialog({ title: "✅ " + t("pc_title"), body: `<p class="full">${t("pc_none")}</p>`, footer: `<button type="button" class="btn" data-close>${t("close")}</button>` }); return; }
   const net = {}, lines = {};
   for (const x of Object.values(state.ledger || {})) { if (x.month !== m) continue; const v = (x.kind === "REVERSE" ? -1 : 1) * (+x.amount || 0); net[x.employeeId] = (net[x.employeeId] || 0) + v; (lines[x.employeeId] ??= []).push(x); }
-  const rows = state.payroll[m].slips.map(x => { const a = +x.advance || 0, c = +x.company || 0, ac = +x.accident || 0, tr = +x.traffic || 0, linked = a + c + ac, applied = net[x.id] || 0; return { id: x.id, name: x.name || empName(x.id), a, c, ac, tr, linked, applied, diff: linked - applied }; })
+  const rows = state.payroll[m].slips.map(x => { const a = +x.advance || 0, c = +x.company || 0, ac = +x.accident || 0, tr = +x.traffic || 0, linked = a + c + ac + tr, applied = net[x.id] || 0; return { id: x.id, name: x.name || empName(x.id), a, c, ac, tr, linked, applied, diff: linked - applied }; })
     .filter(r => r.linked || r.applied).sort((p, q) => Math.abs(q.diff) - Math.abs(p.diff) || String(p.name).localeCompare(String(q.name)));
   const bad = rows.filter(r => Math.abs(r.diff) > 0.005), sum = k => rows.reduce((z, r) => z + r[k], 0);
   const chips = months.map(k => `<button type="button" class="btn ${k === m ? "" : "ghost"} sm" data-act="due-pchk" data-m="${k}">${esc(k)}</button>`).join(" ");
   const body = `<div class="full" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${chips}</div>
     <div class="full kpis"><div class="kpi"><span>${t("pc_slip")}</span><b>${fmt(sum("linked"))}</b></div><div class="kpi"><span>${t("pc_applied")}</span><b class="pos">${fmt(sum("applied"))}</b></div><div class="kpi"><span>${t("pc_notapplied")}</span><b class="${bad.length ? "neg" : "pos"}">${fmt(sum("diff"))}</b><small>${bad.length} ${t("pc_emps")}</small></div></div>
     <p class="full sub">${t("pc_hint")}</p>
-    <div class="full scroll" style="max-height:55vh"><table class="inner"><thead><tr><th>${t("employee")}</th><th class="r">${t("pc_slip")}</th><th class="r">${t("pc_applied")}</th><th class="r">${t("pc_diff")}</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.name)}</b><div class="sub">${[r.a && "Adv " + fmt(r.a), r.c && "Co " + fmt(r.c), r.ac && "Acc " + fmt(r.ac), r.tr && "Traffic " + fmt(r.tr) + " (" + t("pc_payonly") + ")"].filter(Boolean).join(" · ")}</div></td><td class="r nowrap">${fmt(r.linked)}</td><td class="r nowrap">${fmt(r.applied)}</td><td class="r nowrap">${Math.abs(r.diff) < 0.005 ? `<span class="pill p-good nodot">✓</span>` : `<b class="neg">${fmt(r.diff)}</b>`}</td></tr>`).join("")}</tbody></table></div>`;
+    <div class="full scroll" style="max-height:55vh"><table class="inner"><thead><tr><th>${t("employee")}</th><th class="r">${t("pc_slip")}</th><th class="r">${t("pc_applied")}</th><th class="r">${t("pc_diff")}</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.name)}</b><div class="sub">${[r.a && "Adv " + fmt(r.a), r.c && "Co " + fmt(r.c), r.ac && "Acc " + fmt(r.ac), r.tr && "Traffic " + fmt(r.tr)].filter(Boolean).join(" · ")}</div></td><td class="r nowrap">${fmt(r.linked)}</td><td class="r nowrap">${fmt(r.applied)}</td><td class="r nowrap">${Math.abs(r.diff) < 0.005 ? `<span class="pill p-good nodot">✓</span>` : `<b class="neg">${fmt(r.diff)}</b>`}</td></tr>`).join("")}</tbody></table></div>`;
   openDialog({ title: "✅ " + t("pc_title") + " — " + m, body, footer: `<button type="button" class="btn" data-close>${t("close")}</button>` });
 }
 function ledgerDialog(){
@@ -4158,15 +4158,23 @@ async function cleanupPerf(){
 const dueTotalOf = eid => r2(openDuesOf(eid).reduce((s, x) => s + dueRemaining(x), 0));
 const dueLeftOf = (eid, cat) => r2(openDuesOf(eid).filter(x => x.type === cat).reduce((s, x) => s + dueRemaining(x), 0));
 function dedPlan(slips){
-  const take = {}, over = [], rows = [];
+  const take = {}, over = [], rows = [], fresh = [];
   for (const s of slips) {
     const mine = {};
-    // Company, Accident, Advance and Traffic deductions are cut from the driver's open dues, whatever type those dues are
+    // Traffic column: cut from open traffic dues first; what has no due is a new fine (created + cleared at publish)
+    let trLeft = r2(+s.traffic || 0);
+    if (trLeft > 0) for (const x of openDuesOf(s.id).filter(x => x.type === "TRAFFIC_VIOLATION")) {
+      if (trLeft <= 0) break;
+      const tk = r2(Math.min(trLeft, dueRemaining(x))); if (tk <= 0) continue;
+      mine[x.coll + "/" + x.id] = tk; trLeft = r2(trLeft - tk);
+    }
+    if (trLeft > 0.001) { fresh.push({ id: s.id, amount: trLeft }); rows.push({ id: s.id, name: state.emp[s.id]?.fullName || s.name || s.id, cat: "TRAFFIC_VIOLATION", before: trLeft, amt: trLeft, after: 0, fresh: true }); }
+    // Company, Accident and Advance deductions are cut from the driver's open dues, whatever type those dues are
     const want = r2(Object.keys(PAY_LINK).reduce((a, k) => a + (+s[k] || 0), 0)); let left = want;
     if (want > 0) {
       for (const x of openDuesOf(s.id)) {
         if (left <= 0) break;
-        const tk = r2(Math.min(left, dueRemaining(x))); if (tk <= 0) continue;
+        const tk = r2(Math.min(left, dueRemaining(x) - (mine[x.coll + "/" + x.id] || 0))); if (tk <= 0) continue;
         mine[x.coll + "/" + x.id] = r2((mine[x.coll + "/" + x.id] || 0) + tk); left = r2(left - tk);
       }
       if (left > 0.001) over.push({ id: s.id, key: "", cat: "", amt: want, left: dueTotalOf(s.id) });
@@ -4179,7 +4187,7 @@ function dedPlan(slips){
     for (const [cat, amt] of Object.entries(byCat)) { const before = dueLeftOf(s.id, cat); rows.push({ id: s.id, name: state.emp[s.id]?.fullName || s.name || s.id, cat, before, amt, after: r2(before - amt) }); }
   }
   rows.sort((a, b) => a.name.localeCompare(b.name));
-  return { take, over, rows };
+  return { take, over, rows, fresh };
 }
 /* put a payroll's deductions back on the dues and write the reversal in the ledger */
 async function giveBackDues(m, one, why){
@@ -4192,6 +4200,7 @@ async function giveBackDues(m, one, why){
         amount: r2(+z.amount || 0), month: m, date: today, original: z.lid || "", reason: why, by, createdAt: Date.now() });
       if (z.lid && state.ledger[z.lid]) await db.doc("ledger/" + z.lid).update({ reversed: true, reversedAt: Date.now() });
     }
+    if (coll === "fines" && x.auto && x.startMonth === m) { await db.doc("fines/" + did).delete(); continue; }
     await db.doc(coll + "/" + did).update(withHistory(+x.amount || 0, h.filter(z => !(z.month === m && isPayrollEntry(z)))));
   }
 }
@@ -5562,6 +5571,12 @@ document.addEventListener("click", async e => {
             await db.doc("ledger/" + lid).set({ kind: "DEDUCT", employeeId: eid, cat: coll === "advances" ? "ADVANCE" : (cur.category || "OTHER"), dueRef: path,
               amount: r2(amt), before, after: remaining, month: m, date: today, by, createdAt: Date.now() });
             await db.doc(path).update({ remaining, history: [...(cur.history ?? []), { month: m, date: today, amount: r2(amt), remaining, src: "payroll", lid }] });
+          }
+          for (const f of plan.fresh) {
+            const did = "f" + uid(), lid = "L" + uid(), amt = r2(f.amount);
+            await db.doc("fines/" + did).set({ employeeId: f.id, category: "TRAFFIC_VIOLATION", amount: amt, remaining: 0, monthly: amt, date: today, startMonth: m, reason: "Traffic (payroll " + m + ")", waived: false, auto: true,
+              history: [{ month: m, date: today, amount: amt, remaining: 0, src: "payroll", lid }], createdAt: Date.now(), updatedAt: Date.now() });
+            await db.doc("ledger/" + lid).set({ kind: "DEDUCT", employeeId: f.id, cat: "TRAFFIC_VIOLATION", dueRef: "fines/" + did, amount: amt, before: amt, after: 0, month: m, date: today, by, createdAt: Date.now() });
           }
           const adj = { ...(payDoc()?.adj ?? {}) };
           for (const s of slips) adj[s.id] = s.adj;
@@ -7039,9 +7054,9 @@ boot();
 
 Object.assign(I18N.en, { ov_emp:"Employees", ov_total:"total", ov_working:"Working", ov_notwork:"Not working", ov_pending:"Pending", ov_veh:"Vehicles", ov_inuse:"In use", ov_free:"Free", ov_shop:"In workshop" });
 Object.assign(I18N.bn, { ov_emp:"কর্মী", ov_total:"মোট", ov_working:"কাজ করছে", ov_notwork:"কাজ করছে না", ov_pending:"অপেক্ষায়", ov_veh:"গাড়ি", ov_inuse:"ব্যবহার হচ্ছে", ov_free:"ফাঁকা", ov_shop:"মেরামতে" });
-Object.assign(I18N.en, { du_via_payroll: "Payroll", pc_payonly: "payroll only, not in Dues", pc_title: "Payroll check", pc_none: "No published payroll yet.", pc_slip: "Payroll deducted", pc_applied: "Reduced in Dues", pc_notapplied: "Not reduced in Dues", pc_diff: "Difference", pc_emps: "employees", pc_hint: "Payroll deducted = Advance + Company + Accident columns of the published payroll. Reduced in Dues = what the ledger recorded for that month. A difference means the salary was cut but the due was not reduced (or the other way round)." });
-Object.assign(I18N.bn, { du_via_payroll: "পে-রোল", pc_payonly: "শুধু পে-রোল, Dues-এ নেই", pc_title: "পে-রোল যাচাই", pc_none: "এখনো কোনো পে-রোল পাবলিশ হয়নি।", pc_slip: "পে-রোলে কাটা", pc_applied: "Dues-এ কমেছে", pc_notapplied: "Dues-এ কমেনি", pc_diff: "পার্থক্য", pc_emps: "জন কর্মী", pc_hint: "পে-রোলে কাটা = পাবলিশ করা পে-রোলের Advance + Company + Accident কলামের যোগফল। Dues-এ কমেছে = ওই মাসে লেজারে যা লেখা হয়েছে। পার্থক্য মানে বেতন থেকে কাটা হয়েছে কিন্তু বকেয়া কমেনি (বা উল্টোটা)।" });
-Object.assign(I18N.ar, { du_via_payroll: "الراتب", pc_payonly: "من الراتب فقط وليس في المستحقات", pc_title: "فحص الرواتب", pc_none: "لا توجد رواتب منشورة بعد.", pc_slip: "المخصوم من الراتب", pc_applied: "المخفَّض من المستحقات", pc_notapplied: "غير مخفَّض من المستحقات", pc_diff: "الفرق", pc_emps: "موظف", pc_hint: "المخصوم من الراتب = مجموع أعمدة السلف والشركة والحوادث في الراتب المنشور. المخفَّض من المستحقات = ما سُجّل في السجل لذلك الشهر. الفرق يعني أنه خُصم من الراتب ولم تنقص المستحقات (أو العكس)." });
+Object.assign(I18N.en, { du_via_payroll: "Payroll", pc_payonly: "payroll only, not in Dues", pc_title: "Payroll check", pc_none: "No published payroll yet.", pc_slip: "Payroll deducted", pc_applied: "Reduced in Dues", pc_notapplied: "Not reduced in Dues", pc_diff: "Difference", pc_emps: "employees", pc_hint: "Payroll deducted = Advance + Company + Accident + Traffic columns of the published payroll. Reduced in Dues = what the ledger recorded for that month. A difference means the salary was cut but the due was not reduced (or the other way round)." });
+Object.assign(I18N.bn, { du_via_payroll: "পে-রোল", pc_payonly: "শুধু পে-রোল, Dues-এ নেই", pc_title: "পে-রোল যাচাই", pc_none: "এখনো কোনো পে-রোল পাবলিশ হয়নি।", pc_slip: "পে-রোলে কাটা", pc_applied: "Dues-এ কমেছে", pc_notapplied: "Dues-এ কমেনি", pc_diff: "পার্থক্য", pc_emps: "জন কর্মী", pc_hint: "পে-রোলে কাটা = পাবলিশ করা পে-রোলের Advance + Company + Accident + Traffic কলামের যোগফল। Dues-এ কমেছে = ওই মাসে লেজারে যা লেখা হয়েছে। পার্থক্য মানে বেতন থেকে কাটা হয়েছে কিন্তু বকেয়া কমেনি (বা উল্টোটা)।" });
+Object.assign(I18N.ar, { du_via_payroll: "الراتب", pc_payonly: "من الراتب فقط وليس في المستحقات", pc_title: "فحص الرواتب", pc_none: "لا توجد رواتب منشورة بعد.", pc_slip: "المخصوم من الراتب", pc_applied: "المخفَّض من المستحقات", pc_notapplied: "غير مخفَّض من المستحقات", pc_diff: "الفرق", pc_emps: "موظف", pc_hint: "المخصوم من الراتب = مجموع أعمدة السلف والشركة والحوادث والمخالفات في الراتب المنشور. المخفَّض من المستحقات = ما سُجّل في السجل لذلك الشهر. الفرق يعني أنه خُصم من الراتب ولم تنقص المستحقات (أو العكس)." });
 Object.assign(I18N.en, { vc_st_off: "Banner is OFF — drivers do not see it", vc_st_demo: "Banner is in test mode (admin account only)", vc_st_all: "Banner is ON for all drivers", vc_stop: "Stop the banner for all drivers", vc_resume: "Turn the banner on for all drivers", vc_stop_q: "Stop the Monthly vehicle check banner for all drivers? Nobody will see it or be locked until you turn it on again." });
 Object.assign(I18N.bn, { vc_st_off: "ব্যানার বন্ধ — কর্মীরা দেখছে না", vc_st_demo: "ব্যানার টেস্ট মোডে (শুধু এডমিন অ্যাকাউন্টে)", vc_st_all: "ব্যানার সব কর্মীর জন্য চালু", vc_stop: "সব কর্মীর জন্য ব্যানার বন্ধ করুন", vc_resume: "সব কর্মীর জন্য ব্যানার চালু করুন", vc_stop_q: "সব কর্মীর জন্য Monthly vehicle check ব্যানার বন্ধ করবেন? আবার চালু না করা পর্যন্ত কেউ দেখবে না এবং কারো অ্যাপ লক হবে না।" });
 Object.assign(I18N.ar, { vc_st_off: "الشريط متوقف — لا يراه السائقون", vc_st_demo: "الشريط في وضع التجربة (حساب المشرف فقط)", vc_st_all: "الشريط يعمل لجميع السائقين", vc_stop: "إيقاف الشريط لجميع السائقين", vc_resume: "تشغيل الشريط لجميع السائقين", vc_stop_q: "إيقاف شريط فحص المركبة الشهري لجميع السائقين؟ لن يراه أحد ولن يُقفل تطبيق أحد حتى تعيد تشغيله." });
