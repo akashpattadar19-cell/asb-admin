@@ -2840,6 +2840,8 @@ function vVehChk(){
   <section class="card"><div class="row" style="gap:12px;flex-wrap:wrap;align-items:center">
     <label class="f" style="margin:0">${t("vc_mode")}<select class="input" id="vcMode" ${canEdit ? "" : "disabled"} style="width:auto"><option value="off" ${cfg.mode === "off" ? "selected" : ""}>${t("vc_m_off")}</option><option value="demo" ${cfg.mode === "demo" ? "selected" : ""}>${t("vc_m_demo")}</option><option value="all" ${cfg.mode === "all" ? "selected" : ""}>${t("vc_m_all")}</option></select></label>
     <div class="sub">${cur ? `${t("vc_cur")}: <b>${esc(cur.id)}</b> · ${t("vc_due")}: <b class="${late ? "neg" : ""}">${esc(dueTxt)}</b>${late ? " · " + t("vc_late") : ""}` : t("vc_nocheck")}</div></div>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="pill ${cfg.mode === "off" ? "p-mute" : "p-ok"}" style="font-size:13px;padding:6px 12px">${cfg.mode === "off" ? "⏸ " + t("vc_st_off") : cfg.mode === "demo" ? "🧪 " + t("vc_st_demo") : "✅ " + t("vc_st_all")}</span>
+      ${canEdit ? (cfg.mode === "off" ? `<button class="btn ok" data-act="vc-toggle">▶ ${t("vc_resume")}</button>` : `<button class="btn danger" data-act="vc-toggle" style="font-weight:700">⏹ ${t("vc_stop")}</button>`) : ""}</div>
     ${canEdit ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost sm" data-act="vc-start">🧪 ${t("vc_start")}</button>${cur ? `<button class="btn ghost sm" data-act="vc-late">⏱ ${t("vc_make_late")}</button><button class="btn ghost sm" data-act="vc-reset">↺ ${t("vc_reset")}</button>` : ""}</div>` : ""}</section>
   <div class="grade-sum">${["submitted", "none", "rejected", "approved"].map(k => `<button class="gs ${F === k ? "on" : ""}" data-act="vc-f" data-v="${k}">${vcPill(k)}<b>${cnt(k)}</b></button>`).join("")}</div>
   ${list.length ? `<section class="card"><div class="scroll"><table><thead><tr><th>${t("name")}</th><th>${t("vc_status")}</th><th>${t("vc_sent_at")}</th><th></th></tr></thead><tbody>
@@ -2869,6 +2871,12 @@ document.addEventListener("click", async e => {
   try {
     if (act === "vc-f") { state.vcF = b.dataset.v; render(); return; }
     if (!canEditView("vehchk") && act !== "vc-view") return;
+    if (act === "vc-toggle") {
+      const mode = (state.vehcfg?.mode || "demo") === "off" ? "all" : "off";
+      if (mode === "all" && !confirm(t("vc_all_q"))) return;
+      if (mode === "off" && !confirm(t("vc_stop_q"))) return;
+      await db.doc("config/vehcheck").set({ ...(state.vehcfg || {}), mode, days: 10, updatedAt: Date.now() }); state.vehcfg = { ...(state.vehcfg || {}), mode, days: 10 }; toast(t("saved")); soon(); return;
+    }
     if (act === "vc-view") await vcOpen(b.dataset.id);
     else if (act === "vc-start") { const id = "T" + Date.now().toString(36), now = Date.now(); await db.doc("vehcheck/" + id).set({ month: monthKey(), from: now, due: now + 10 * 864e5, test: true, by: xMe() }); toast(t("saved")); }
     else if (act === "vc-late") { const cur = Object.entries(state.vehcheck || {}).map(([id, d]) => ({ id, ...d })).sort((a, b) => (b.from || 0) - (a.from || 0))[0]; if (cur) { await db.doc("vehcheck/" + cur.id).update({ due: Date.now() - 1000 }); toast(t("saved")); } }
@@ -7014,6 +7022,9 @@ boot();
 
 Object.assign(I18N.en, { ov_emp:"Employees", ov_total:"total", ov_working:"Working", ov_notwork:"Not working", ov_pending:"Pending", ov_veh:"Vehicles", ov_inuse:"In use", ov_free:"Free", ov_shop:"In workshop" });
 Object.assign(I18N.bn, { ov_emp:"কর্মী", ov_total:"মোট", ov_working:"কাজ করছে", ov_notwork:"কাজ করছে না", ov_pending:"অপেক্ষায়", ov_veh:"গাড়ি", ov_inuse:"ব্যবহার হচ্ছে", ov_free:"ফাঁকা", ov_shop:"মেরামতে" });
+Object.assign(I18N.en, { vc_st_off: "Banner is OFF — drivers do not see it", vc_st_demo: "Banner is in test mode (admin account only)", vc_st_all: "Banner is ON for all drivers", vc_stop: "Stop the banner for all drivers", vc_resume: "Turn the banner on for all drivers", vc_stop_q: "Stop the Monthly vehicle check banner for all drivers? Nobody will see it or be locked until you turn it on again." });
+Object.assign(I18N.bn, { vc_st_off: "ব্যানার বন্ধ — কর্মীরা দেখছে না", vc_st_demo: "ব্যানার টেস্ট মোডে (শুধু এডমিন অ্যাকাউন্টে)", vc_st_all: "ব্যানার সব কর্মীর জন্য চালু", vc_stop: "সব কর্মীর জন্য ব্যানার বন্ধ করুন", vc_resume: "সব কর্মীর জন্য ব্যানার চালু করুন", vc_stop_q: "সব কর্মীর জন্য Monthly vehicle check ব্যানার বন্ধ করবেন? আবার চালু না করা পর্যন্ত কেউ দেখবে না এবং কারো অ্যাপ লক হবে না।" });
+Object.assign(I18N.ar, { vc_st_off: "الشريط متوقف — لا يراه السائقون", vc_st_demo: "الشريط في وضع التجربة (حساب المشرف فقط)", vc_st_all: "الشريط يعمل لجميع السائقين", vc_stop: "إيقاف الشريط لجميع السائقين", vc_resume: "تشغيل الشريط لجميع السائقين", vc_stop_q: "إيقاف شريط فحص المركبة الشهري لجميع السائقين؟ لن يراه أحد ولن يُقفل تطبيق أحد حتى تعيد تشغيله." });
 Object.assign(I18N.ar, { ov_emp:"الموظفون", ov_total:"الإجمالي", ov_working:"يعمل", ov_notwork:"لا يعمل", ov_pending:"قيد الانتظار", ov_veh:"المركبات", ov_inuse:"قيد الاستخدام", ov_free:"متاحة", ov_shop:"في الورشة" });
 Object.assign(I18N.en, { acr_total:"Accidents", acr_fault:"At fault (fee)", acr_sent:"Report submitted", acr_pend:"Report pending", acr_paid_rent:"paid to rent company", acr_unpaid_rent:"not yet paid to rent company", acr_col:"Report", acr_mark:"Mark report submitted", acr_undo:"Undo (mark pending)", acr_nofee:"No fault — no fee", acr_note:"{a} SAR has been deducted from the driver but is not yet paid to the rent company.", acr_mark_q:"Report submitted and {a} SAR paid to the rent company?", acr_undo_q:"Mark this report as NOT submitted ({a} SAR not yet paid to the rent company)?" });
 Object.assign(I18N.bn, { acr_total:"মোট এক্সিডেন্ট", acr_fault:"ভুল আছে (ফি)", acr_sent:"রিপোর্ট জমা", acr_pend:"রিপোর্ট বাকি", acr_paid_rent:"রেন্ট কোম্পানিকে দেওয়া হয়েছে", acr_unpaid_rent:"রেন্ট কোম্পানিকে এখনো দেওয়া হয়নি", acr_col:"রিপোর্ট", acr_mark:"রিপোর্ট জমা হয়েছে", acr_undo:"বাতিল (বাকি করুন)", acr_nofee:"ভুল নেই — ফি নেই", acr_note:"কর্মীর থেকে {a} রিয়াল কেটে নেওয়া হয়েছে, কিন্তু রেন্ট কোম্পানিকে এখনো দেওয়া হয়নি।", acr_mark_q:"রিপোর্ট জমা হয়েছে এবং রেন্ট কোম্পানিকে {a} রিয়াল দেওয়া হয়েছে?", acr_undo_q:"এই রিপোর্ট জমা হয়নি বলে চিহ্নিত করবেন? (রেন্ট কোম্পানিকে {a} রিয়াল এখনো দেওয়া হয়নি)" });
