@@ -3695,6 +3695,22 @@ function catSummaryHtml(list){
   if (!rows.length) return "";
   return `<div class="catsum"><span class="sub">${t("du_cats")}</span>${rows.map(r => `<div class="cs-i"><b>${esc(t(r.c))}</b><span>${t("du_cat_total")} ${fmt(r.tot)}</span><span class="pos">${t("du_cat_rec")} ${fmt(r.tot - r.left)}</span><span class="${r.left > 0 ? "neg" : "pos"}">${t("du_cat_left")} ${r.left > 0 ? fmt(r.left) : t("du_cleared")}</span></div>`).join("")}</div>`;
 }
+function payrollCheckDialog(m){
+  const months = Object.entries(state.payroll || {}).filter(([, d]) => d && d.status === "PUBLISHED" && Array.isArray(d.slips)).map(([k]) => k).sort().reverse();
+  m = m && months.includes(m) ? m : months[0];
+  if (!m) { openDialog({ title: "✅ " + t("pc_title"), body: `<p class="full">${t("pc_none")}</p>`, footer: `<button type="button" class="btn" data-close>${t("close")}</button>` }); return; }
+  const net = {}, lines = {};
+  for (const x of Object.values(state.ledger || {})) { if (x.month !== m) continue; const v = (x.kind === "REVERSE" ? -1 : 1) * (+x.amount || 0); net[x.employeeId] = (net[x.employeeId] || 0) + v; (lines[x.employeeId] ??= []).push(x); }
+  const rows = state.payroll[m].slips.map(x => { const a = +x.advance || 0, c = +x.company || 0, ac = +x.accident || 0, tr = +x.traffic || 0, linked = a + c + ac + tr, applied = net[x.id] || 0; return { id: x.id, name: x.name || empName(x.id), a, c, ac, tr, linked, applied, diff: linked - applied }; })
+    .filter(r => r.linked || r.applied).sort((p, q) => Math.abs(q.diff) - Math.abs(p.diff) || String(p.name).localeCompare(String(q.name)));
+  const bad = rows.filter(r => Math.abs(r.diff) > 0.005), sum = k => rows.reduce((z, r) => z + r[k], 0);
+  const chips = months.map(k => `<button type="button" class="btn ${k === m ? "" : "ghost"} sm" data-act="due-pchk" data-m="${k}">${esc(k)}</button>`).join(" ");
+  const body = `<div class="full" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${chips}</div>
+    <div class="full kpis"><div class="kpi"><span>${t("pc_slip")}</span><b>${fmt(sum("linked"))}</b></div><div class="kpi"><span>${t("pc_applied")}</span><b class="pos">${fmt(sum("applied"))}</b></div><div class="kpi"><span>${t("pc_notapplied")}</span><b class="${bad.length ? "neg" : "pos"}">${fmt(sum("diff"))}</b><small>${bad.length} ${t("pc_emps")}</small></div></div>
+    <p class="full sub">${t("pc_hint")}</p>
+    <div class="full scroll" style="max-height:55vh"><table class="inner"><thead><tr><th>${t("employee")}</th><th class="r">${t("pc_slip")}</th><th class="r">${t("pc_applied")}</th><th class="r">${t("pc_diff")}</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.name)}</b><div class="sub">${[r.a && "Adv " + fmt(r.a), r.c && "Co " + fmt(r.c), r.ac && "Acc " + fmt(r.ac), r.tr && "Traffic " + fmt(r.tr)].filter(Boolean).join(" · ")}</div></td><td class="r nowrap">${fmt(r.linked)}</td><td class="r nowrap">${fmt(r.applied)}</td><td class="r nowrap">${Math.abs(r.diff) < 0.005 ? `<span class="pill p-good nodot">✓</span>` : `<b class="neg">${fmt(r.diff)}</b>`}</td></tr>`).join("")}</tbody></table></div>`;
+  openDialog({ title: "✅ " + t("pc_title") + " — " + m, body, footer: `<button type="button" class="btn" data-close>${t("close")}</button>` });
+}
 function ledgerDialog(){
   const rows = Object.entries(state.ledger).map(([id, x]) => ({ ...x, id })).filter(x => state.emp[x.employeeId]?.status !== "DELETED")
     .sort((a, b) => (+b.createdAt || 0) - (+a.createdAt || 0));
@@ -3788,7 +3804,7 @@ function vDues(){
   const stPill = x => { const st = dueStatus(x); return st === "waived" ? `<span class="pill p-mute nodot">${t("waived")}</span>` : st === "cleared" ? `<span class="pill p-good nodot">${t("du_cleared")}</span>` : `<b class="neg">${fmt(x.remaining)}</b>`; };
   return `
   <div class="head"><div><h1>${t("nav_dues")}</h1><p>${t("du_hint")}</p></div>
-    <div class="tools"><button class="btn ghost" data-act="due-ledger">📒 ${t("du_ledger")}</button><button class="btn ghost cut-btn" data-act="due-cut" data-needs-write>− ${t("du_cut")}</button><button class="btn" data-act="due-new" data-needs-write>+ ${t("du_new")}</button></div></div>
+    <div class="tools"><button class="btn ghost" data-act="due-pchk">✅ ${t("pc_title")}</button><button class="btn ghost" data-act="due-ledger">📒 ${t("du_ledger")}</button><button class="btn ghost cut-btn" data-act="due-cut" data-needs-write>− ${t("du_cut")}</button><button class="btn" data-act="due-new" data-needs-write>+ ${t("du_new")}</button></div></div>
   <div class="kpis">
     <div class="kpi"><span>${t("du_total")}</span><b>${fmt(total)}</b><small>${t("sar")}</small></div>
     <div class="kpi"><span>${t("du_recovered")}</span><b class="pos">${fmt(total - left)}</b><small>${t("sar")}</small></div>
@@ -5430,6 +5446,7 @@ document.addEventListener("click", async e => {
     }
     if (act === "perf-arc") { state.perfArc = b.dataset.v; render(); return; }
     if (act === "due-ledger") { ledgerDialog(); return; }
+    if (act === "due-pchk") { payrollCheckDialog(b.dataset.m); return; }
     if (act === "pay-month") { state.payMonth = b.dataset.v; state.adjDraft = {}; subMonth(); render(); return; }
     if (act === "pay-delete" || act === "slip-del") {
       const m = state.payMonth, d = payDoc(), one = act === "slip-del" ? id : null;
@@ -7022,6 +7039,9 @@ boot();
 
 Object.assign(I18N.en, { ov_emp:"Employees", ov_total:"total", ov_working:"Working", ov_notwork:"Not working", ov_pending:"Pending", ov_veh:"Vehicles", ov_inuse:"In use", ov_free:"Free", ov_shop:"In workshop" });
 Object.assign(I18N.bn, { ov_emp:"কর্মী", ov_total:"মোট", ov_working:"কাজ করছে", ov_notwork:"কাজ করছে না", ov_pending:"অপেক্ষায়", ov_veh:"গাড়ি", ov_inuse:"ব্যবহার হচ্ছে", ov_free:"ফাঁকা", ov_shop:"মেরামতে" });
+Object.assign(I18N.en, { pc_title: "Payroll check", pc_none: "No published payroll yet.", pc_slip: "Payroll deducted", pc_applied: "Reduced in Dues", pc_notapplied: "Not reduced in Dues", pc_diff: "Difference", pc_emps: "employees", pc_hint: "Payroll deducted = Advance + Company + Accident + Traffic columns of the published payroll. Reduced in Dues = what the ledger recorded for that month. A difference means the salary was cut but the due was not reduced (or the other way round)." });
+Object.assign(I18N.bn, { pc_title: "পে-রোল যাচাই", pc_none: "এখনো কোনো পে-রোল পাবলিশ হয়নি।", pc_slip: "পে-রোলে কাটা", pc_applied: "Dues-এ কমেছে", pc_notapplied: "Dues-এ কমেনি", pc_diff: "পার্থক্য", pc_emps: "জন কর্মী", pc_hint: "পে-রোলে কাটা = পাবলিশ করা পে-রোলের Advance + Company + Accident + Traffic কলামের যোগফল। Dues-এ কমেছে = ওই মাসে লেজারে যা লেখা হয়েছে। পার্থক্য মানে বেতন থেকে কাটা হয়েছে কিন্তু বকেয়া কমেনি (বা উল্টোটা)।" });
+Object.assign(I18N.ar, { pc_title: "فحص الرواتب", pc_none: "لا توجد رواتب منشورة بعد.", pc_slip: "المخصوم من الراتب", pc_applied: "المخفَّض من المستحقات", pc_notapplied: "غير مخفَّض من المستحقات", pc_diff: "الفرق", pc_emps: "موظف", pc_hint: "المخصوم من الراتب = مجموع أعمدة السلف والشركة والحوادث والمخالفات في الراتب المنشور. المخفَّض من المستحقات = ما سُجّل في السجل لذلك الشهر. الفرق يعني أنه خُصم من الراتب ولم تنقص المستحقات (أو العكس)." });
 Object.assign(I18N.en, { vc_st_off: "Banner is OFF — drivers do not see it", vc_st_demo: "Banner is in test mode (admin account only)", vc_st_all: "Banner is ON for all drivers", vc_stop: "Stop the banner for all drivers", vc_resume: "Turn the banner on for all drivers", vc_stop_q: "Stop the Monthly vehicle check banner for all drivers? Nobody will see it or be locked until you turn it on again." });
 Object.assign(I18N.bn, { vc_st_off: "ব্যানার বন্ধ — কর্মীরা দেখছে না", vc_st_demo: "ব্যানার টেস্ট মোডে (শুধু এডমিন অ্যাকাউন্টে)", vc_st_all: "ব্যানার সব কর্মীর জন্য চালু", vc_stop: "সব কর্মীর জন্য ব্যানার বন্ধ করুন", vc_resume: "সব কর্মীর জন্য ব্যানার চালু করুন", vc_stop_q: "সব কর্মীর জন্য Monthly vehicle check ব্যানার বন্ধ করবেন? আবার চালু না করা পর্যন্ত কেউ দেখবে না এবং কারো অ্যাপ লক হবে না।" });
 Object.assign(I18N.ar, { vc_st_off: "الشريط متوقف — لا يراه السائقون", vc_st_demo: "الشريط في وضع التجربة (حساب المشرف فقط)", vc_st_all: "الشريط يعمل لجميع السائقين", vc_stop: "إيقاف الشريط لجميع السائقين", vc_resume: "تشغيل الشريط لجميع السائقين", vc_stop_q: "إيقاف شريط فحص المركبة الشهري لجميع السائقين؟ لن يراه أحد ولن يُقفل تطبيق أحد حتى تعيد تشغيله." });
