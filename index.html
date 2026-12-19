@@ -1022,7 +1022,7 @@ const payDoc = () => state.payroll[state.payMonth] ?? null;
 Object.assign(I18N.en, {nav_telegram: "Telegram", tgs_hint: "All Telegram settings in one place: the bot, the groups that receive messages, and who may use the bot.", tgs_dm_t: "Office chat (SMS box) group", tgs_dm_h: "Every message a driver writes in the Office chat goes to THIS Telegram group. Reply to a message there to answer the driver. Add the bot to the group and make it Admin. To reply from this group, your Telegram ID must be in the Managers box below.", tgs_gc_t: "Driver group chat group", tgs_gc_h: "Everything the drivers write in the app Group chat is copied to THIS Telegram group (text, and a note for photos or voice). It is one-way: replies written in Telegram do not go back into the app.", tgs_chat: "Telegram group ID", tgs_ok: "Test message sent", tgs_bad: "Could not send — check the bot token, the group ID and that the bot is in the group"});
 Object.assign(I18N.bn, {nav_telegram: "টেলিগ্রাম", tgs_hint: "টেলিগ্রামের সব তথ্য এক জায়গায়: বট, যে গ্রুপে মেসেজ যাবে, আর কে বট ব্যবহার করতে পারবে।", tgs_dm_t: "অফিস চ্যাট (SMS বক্স) গ্রুপ", tgs_dm_h: "কর্মী অফিস চ্যাটে যা লিখবে সব এই টেলিগ্রাম গ্রুপে আসবে। কর্মীকে উত্তর দিতে ওখানে মেসেজে Reply করুন। বটকে গ্রুপে অ্যাড করে Admin করুন। এই গ্রুপ থেকে রিপ্লাই দিতে আপনার টেলিগ্রাম ID নিচের ম্যানেজার বক্সে থাকতে হবে।", tgs_gc_t: "কর্মীদের গ্রুপ চ্যাট গ্রুপ", tgs_gc_h: "অ্যাপের গ্রুপ চ্যাটে কর্মীরা যা লিখবে সব এই টেলিগ্রাম গ্রুপে কপি হবে (লেখা, আর ছবি বা ভয়েস হলে নোট)। এটা একমুখী: টেলিগ্রামে লিখলে অ্যাপে যাবে না।", tgs_chat: "টেলিগ্রাম গ্রুপ ID", tgs_ok: "টেস্ট মেসেজ গেছে", tgs_bad: "পাঠানো যায়নি — বটের টোকেন, গ্রুপ ID আর বট গ্রুপে আছে কি না দেখুন"});
 Object.assign(I18N.ar, {nav_telegram: "تيليجرام", tgs_hint: "كل إعدادات تيليجرام في مكان واحد: البوت والمجموعات التي تستقبل الرسائل ومن يستطيع استخدام البوت.", tgs_dm_t: "مجموعة دردشة المكتب", tgs_dm_h: "كل رسالة يكتبها السائق في دردشة المكتب تذهب إلى مجموعة تيليجرام هذه. ردّ على الرسالة هناك للرد على السائق. أضف البوت كمشرف. للرد من هذه المجموعة يجب أن يكون معرّفك في خانة المديرين أدناه.", tgs_gc_t: "مجموعة الدردشة الجماعية للسائقين", tgs_gc_h: "كل ما يكتبه السائقون في الدردشة الجماعية بالتطبيق يُنسخ إلى مجموعة تيليجرام هذه (النص وملاحظة للصور والصوت). اتجاه واحد: الردود في تيليجرام لا تعود للتطبيق.", tgs_chat: "معرّف مجموعة تيليجرام", tgs_ok: "تم إرسال رسالة اختبار", tgs_bad: "تعذّر الإرسال — تحقق من رمز البوت ومعرّف المجموعة ووجود البوت فيها"});
-const VIEWS = ["dashboard","employees","target","perf","operations","orddetail","fuel","dues","accfees","accidents","vehchk","loans","internet","vehicles","pumps","map","km","shift","payroll","bank","reports","activity","bin","app","appver","rules","profit","expenses","telegram","admins"]; /* "map" hidden for now — add it back to re-enable location monitoring */
+const VIEWS = ["dashboard","employees","target","perf","operations","orddetail","fuel","dues","accfees","accidents","vehchk","loans","internet","sims","vehicles","pumps","map","km","shift","payroll","bank","reports","activity","bin","app","appver","rules","profit","expenses","telegram","admins"]; /* "map" hidden for now — add it back to re-enable location monitoring */
 const SUB_VIEWS = ["target","perf"];
 /* pages a read-only Viewer must not see (they can still read reports and move through dates) */
 // Every admin can VIEW every page. Edit rights are per-page:
@@ -1035,9 +1035,10 @@ const canEditView = v => {
   return Array.isArray(ed) ? ed.includes(v) : true;   // SUB_ADMIN with no perms set → can edit everything
 };
 const NAV_SVG = {"dashboard": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.6\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.6\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.6\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.6\"/>", "employees": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M17 14c2.8 0 4.5 1.9 4.5 4.5\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\"/>", "perf": "<path d=\"M3 17l6-6 4 4 8-8\"/><path d=\"M15 7h6v6\"/>", "operations": "<path d=\"M21 8l-9-5-9 5 9 5 9-5z\"/><path d=\"M3 8v8l9 5 9-5V8\"/><path d=\"M12 13v8\"/>", "orddetail": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4h6v3H9zM9 12h6M9 16h6\"/>", "fuel": "<path d=\"M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z\"/>", "dues": "<path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14 3v5h5M9 13h7M9 17h7\"/>", "loans": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18M16 15h2\"/>", "internet": "<path d=\"M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0\"/><circle cx=\"12\" cy=\"19.5\" r=\"1\"/>", "vehicles": "<path d=\"M2 6h11v10H2zM13 9h4l4 4v3h-8\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/>", "payroll": "<rect x=\"2.5\" y=\"6\" width=\"19\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/>", "bank": "<path d=\"M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18\"/>", "reports": "<path d=\"M4 5h16v11H9l-5 4z\"/>", "activity": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "bin": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6\"/>", "app": "<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18h2\"/>", "rules": "<path d=\"M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0\"/><circle cx=\"16\" cy=\"6\" r=\"2\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/>", "profit": "<path d=\"M3 17l5-5 4 3 8-9\"/><path d=\"M3 21h18\"/>", "expenses": "<path d=\"M12 3v18M16 7c-1-1.5-2.5-2-4-2-2.2 0-4 1.2-4 3s1.8 2.4 4 3 4 1.2 4 3-1.8 3-4 3c-1.8 0-3.3-.7-4.3-2\"/>", "shift": "<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l3 2M5 3L2 6M19 3l3 3\"/>", "admins": "<path d=\"M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z\"/>", "map": "<path d=\"M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "driver": "<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18h2\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "bell": "<path d=\"M6 17V11a6 6 0 0112 0v6l2 2H4z\"/><path d=\"M10 21a2 2 0 004 0\"/>", "inbox": "<path d=\"M3 13l3-8h12l3 8v6H3z\"/><path d=\"M3 13h5a4 4 0 008 0h5\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/>", "out": "<path d=\"M9 4H5v16h4M16 8l4 4-4 4M20 12H9\"/>"};
+NAV_SVG.sims = '<path d="M7 3h7l4 4v14H7z"/><rect x="10" y="12" width="5" height="6" rx="1"/>';
 NAV_SVG.km = '<path d="M4 17h16M6 17l1.6-6h8.8L18 17M8 17v2.5M16 17v2.5M9 13.5h6"/>';
 const svgI = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${NAV_SVG[k] || '<circle cx="12" cy="12" r="2"/>'}</svg>`;
-const NAV_ICON = { vehchk:"🚗", accidents:"🚨", shift:"⏰", dashboard:"📊", employees:"👥", target:"🎯", perf:"📈", operations:"📦", orddetail:"📋", fuel:"⛽", dues:"🧾", accfees:"💸", loans:"💵", internet:"🌐", vehicles:"🚗", pumps:"⛽", payroll:"💰", bank:"🏦", reports:"📣", activity:"🕘", bin:"🗑", app:"📱", appver:"📲", rules:"⚖️", profit:"💹", expenses:"💸", admins:"🛡️", telegram:"✈️", map:"📍", km:"🛣️" };
+const NAV_ICON = { vehchk:"🚗", accidents:"🚨", shift:"⏰", dashboard:"📊", employees:"👥", target:"🎯", perf:"📈", operations:"📦", orddetail:"📋", fuel:"⛽", dues:"🧾", accfees:"💸", loans:"💵", internet:"🌐", sims:"📶", vehicles:"🚗", pumps:"⛽", payroll:"💰", bank:"🏦", reports:"📣", activity:"🕘", bin:"🗑", app:"📱", appver:"📲", rules:"⚖️", profit:"💹", expenses:"💸", admins:"🛡️", telegram:"✈️", map:"📍", km:"🛣️" };
 const view = () => { const h = location.hash.slice(1); const av = allowedViews(); return av.includes(h) ? h : (av[0] || "dashboard"); };
 window.addEventListener("hashchange", () => { render(); window.scrollTo(0,0); });
 
@@ -1104,7 +1105,7 @@ function render(){ window.__fabT && window.__fabT();
   if (!state.ready) { main.innerHTML = `<div class="empty" style="padding-top:80px"><b>${t("loading")}</b></div>`; return; }
   state.canWrite = canEditView(view());
   const ro = state.canWrite ? "" : `<div class="note warn">${t("readOnly")}</div>`;
-  const html = ro + ({ dashboard: vDashboard, employees: vEmployees, target: vTarget, perf: vPerf, operations: vOperations, orddetail: vOrdd, dues: vDues, accfees: vAccFees, accidents: vAccidents, vehchk: vVehChk, loans: vLoans, internet: vInternet, vehicles: vVehicles, pumps: vPumps, fuel: vFuel, activity: vActivity, bin: vBinAll, bank: vBank, map: vMap, reports: vReports, profit: vProfit, expenses: vExpenses, payroll: vPayroll, app: vAppPreview, appver: vAppVer, rules: vRules, telegram: vTelegram, admins: vAdmins, km: vKm, shift: vShift }[view()])();
+  const html = ro + ({ dashboard: vDashboard, employees: vEmployees, target: vTarget, perf: vPerf, operations: vOperations, orddetail: vOrdd, dues: vDues, accfees: vAccFees, accidents: vAccidents, vehchk: vVehChk, loans: vLoans, internet: vInternet, sims: vSims, vehicles: vVehicles, pumps: vPumps, fuel: vFuel, activity: vActivity, bin: vBinAll, bank: vBank, map: vMap, reports: vReports, profit: vProfit, expenses: vExpenses, payroll: vPayroll, app: vAppPreview, appver: vAppVer, rules: vRules, telegram: vTelegram, admins: vAdmins, km: vKm, shift: vShift }[view()])();
   /* identical screen (e.g. a live update that changed nothing visible): leave the DOM alone, no flicker */
   if (main.__h === html && main.__v === view() && main.__l === lang && !window.__forceRender) return;
   main.__h = html; main.__v = view(); main.__l = lang; main.innerHTML = html;
@@ -2498,6 +2499,66 @@ async function appUpdateRequest(ids){
   const at = Date.now(); for (const id of ids) { try { await db.doc("appreq/" + id).set({ at, by: xMe ? xMe() : "" }); } catch (e) { console.warn(e); } }
   toast(t("av_sent", { n: ids.length }));
 }
+/* ───────── SIM cards: which SIM number (internet) is given to which driver ───────── */
+const SIM_CARRIERS = ["STC", "Mobily", "Zain", "Virgin", "Lebara", "Salam", "Other"];
+const simList = () => Object.entries(state.sims || {}).map(([id, x]) => ({ ...x, id }));
+function vSims(){
+  const q = (state.simQ || "").trim().toLowerCase(), f = state.simF || "";
+  const all = simList(), assigned = all.filter(x => x.empId).length;
+  const list = all.filter(x => (!f || (f === "free" ? !x.empId : !!x.empId)) && (!q || [x.number, x.carrier, x.note, x.empId ? empName(x.empId) : ""].some(v => String(v ?? "").toLowerCase().includes(q))))
+    .sort((a, b) => (!!a.empId - !!b.empId) || String(empName(a.empId) || "").localeCompare(String(empName(b.empId) || "")) || String(a.number).localeCompare(String(b.number)));
+  return `
+  <div class="head"><div><h1>📶 ${t("nav_sims")}</h1><p>${t("sim_hint")}</p></div>
+    <div class="tools"><button class="btn" data-act="sim-new" data-needs-write>+ ${t("sim_add")}</button></div></div>
+  <div class="kpis">
+    <div class="kpi"><span>${t("sim_total")}</span><b>${all.length}</b></div>
+    <div class="kpi"><span>${t("sim_assigned")}</span><b class="pos">${assigned}</b></div>
+    <div class="kpi"><span>${t("sim_free")}</span><b>${all.length - assigned}</b></div>
+  </div>
+  <div class="filters"><input class="input" id="simQ" placeholder="${t("search")}" value="${esc(state.simQ || "")}">
+    <select class="input" id="simF"><option value="">${t("sim_all")}</option><option value="assigned" ${f === "assigned" ? "selected" : ""}>${t("sim_assigned")}</option><option value="free" ${f === "free" ? "selected" : ""}>${t("sim_free")}</option></select></div>
+  <section class="panel">${list.length ? `<div class="scroll"><table>
+    <thead><tr><th>${t("sim_number")}</th><th>${t("sim_carrier")}</th><th>${t("employee")}</th><th>${t("sim_since")}</th><th>${t("sim_note")}</th><th></th></tr></thead>
+    <tbody>${list.map(x => `<tr>
+      <td class="nowrap mono"><b>${esc(x.number)}</b></td>
+      <td class="nowrap">${esc(x.carrier || "—")}</td>
+      <td>${x.empId ? `<div style="display:flex;gap:10px;align-items:center">${avatarHtml(state.emp[x.empId]?.photoUrl, empName(x.empId), 30)}<div class="name">${esc(empName(x.empId))}</div></div>` : `<span class="pill p-mute nodot">${t("sim_free")}</span>`}</td>
+      <td class="nowrap sub">${x.empId && x.since ? esc(dmy(x.since)) : "—"}</td>
+      <td class="sub" style="max-width:220px">${esc(x.note || "")}</td>
+      <td class="nowrap"><button class="btn ghost sm" data-act="sim-edit" data-id="${esc(x.id)}" data-needs-write>${t("edit")}</button> <button class="btn ghost sm" data-act="sim-hist" data-id="${esc(x.id)}">🕘 ${t("history")}</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty"><b>${t("sim_none")}</b></div>`}</section>`;
+}
+function simEditDialog(id){
+  const isNew = !id, r = (state.sims || {})[id] || {};
+  const opts = `<option value="">${t("sim_free")}</option>` + Object.entries(state.emp).filter(([k, e]) => e.status !== "DELETED" && (e.isActive !== false || k === r.empId)).sort((a, b) => String(a[1].fullName).localeCompare(String(b[1].fullName)))
+    .map(([k, e]) => `<option value="${esc(k)}" ${r.empId === k ? "selected" : ""}>${esc(e.fullName)}${e.residentId ? " — " + esc(e.residentId) : ""}</option>`).join("");
+  openDialog({ title: (isNew ? "+ " : "") + t("sim_add"), submit: t("save"),
+    body: `<label class="f">${t("sim_number")} *<input class="input" name="number" inputmode="tel" value="${esc(r.number || "")}" required></label>
+      <label class="f">${t("sim_carrier")}<select class="input" name="carrier">${SIM_CARRIERS.map(c => `<option ${r.carrier === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+      <label class="f full">${t("employee")}<select class="input" name="empId">${opts}</select></label>
+      <label class="f">${t("sim_since")}<input class="input" name="since" type="date" value="${esc(r.since || todayKey())}" max="${todayKey()}"></label>
+      <label class="f full">${t("sim_note")}<input class="input" name="note" value="${esc(r.note || "")}"></label>
+      ${!isNew ? `<label class="f chk-f full"><label class="chk"><input type="checkbox" name="del"> ${t("sim_remove")}</label></label>` : ""}`,
+    onSubmit: async fd => {
+      if (!isNew && fd.del) { await db.doc("sims/" + id).delete(); toast(t("du_deleted")); return; }
+      const num = String(fd.number || "").replace(/[^\d+]/g, ""); if (num.length < 7) fail(t("required"));
+      if (simList().some(x => x.id !== id && String(x.number).replace(/[^\d+]/g, "") === num)) fail(t("sim_dup"));
+      const today = todayKey(), by = auth.session?.user?.email || "", hist = [...(r.history || [])], newEmp = fd.empId || "", since = fd.since || today;
+      if ((r.empId || "") !== newEmp) {
+        const open = hist.find(h => !h.to); if (open) open.to = today;
+        if (newEmp) hist.push({ empId: newEmp, from: since, to: "", by, at: Date.now() });
+      } else if (newEmp && fd.since && fd.since !== r.since) { const open = hist.find(h => !h.to); if (open) open.from = fd.since; }
+      const did = isNew ? "s" + uid() : id;
+      await db.doc("sims/" + did).set({ ...r, number: num, carrier: fd.carrier || "", empId: newEmp, since: newEmp ? since : "", note: (fd.note || "").trim(), history: hist, createdAt: r.createdAt || Date.now(), updatedAt: Date.now() });
+      toast(t("empSaved"));
+    }});
+}
+function simHistDialog(id){
+  const r = (state.sims || {})[id] || {}, h = [...(r.history || [])].reverse();
+  openDialog({ title: "🕘 " + esc(r.number || ""), footer: `<button type="button" class="btn" data-close>${t("close")}</button>`,
+    body: h.length ? `<div class="full scroll"><table class="inner"><thead><tr><th>${t("employee")}</th><th>${t("sim_from")}</th><th>${t("sim_to")}</th></tr></thead><tbody>${h.map(x => `<tr><td>${esc(empName(x.empId))}</td><td class="nowrap">${x.from ? esc(dmy(x.from)) : "—"}</td><td class="nowrap">${x.to ? esc(dmy(x.to)) : `<span class="pill p-good nodot">${t("sim_now")}</span>`}</td></tr>`).join("")}</tbody></table></div>` : `<p class="full sub">${t("none")}</p>` });
+}
+document.addEventListener("input", e => { if (e.target.id === "simQ") { state.simQ = e.target.value; render(); const el = $("#simQ"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+document.addEventListener("change", e => { if (e.target.id === "simF") { state.simF = e.target.value; render(); } });
 function vInternet(){
   const q = (state.iq || "").trim().toLowerCase();
   const im = state.inetMonth || "";
@@ -4950,6 +5011,9 @@ document.addEventListener("click", async e => {
 
     if (act === "loan-new") { dueDialog(null, b.dataset.emp || "", true); return; }
     if (act === "inet-new") { inetEditDialog(""); return; }
+    if (act === "sim-new") { simEditDialog(""); return; }
+    if (act === "sim-edit") { simEditDialog(id); return; }
+    if (act === "sim-hist") { simHistDialog(id); return; }
     if (act === "inet-pay") { inetPayDialog(id); return; }
     if (act === "inet-edit") { inetEditDialog(id); return; }
     if (act === "veh-new") { vehDialog(null); return; }
@@ -6997,6 +7061,7 @@ async function startAdmin(session){
   db.doc("config/tggc").onSnapshot(s => { state.tggc = s.exists ? s.data() : null; soon(); }, console.warn);
   db.collection("ledger").onSnapshot(s => { state.ledger = docsMap(s); soon(); }, console.warn);
   db.collection("vehicle").onSnapshot(s => { state.vehicles = docsMap(s); soon(); }, console.warn);
+  db.collection("sims").onSnapshot(s => { state.sims = docsMap(s); soon(); }, console.warn);
   db.collection("pump").onSnapshot(s => { state.pump = docsMap(s); soon(); }, console.warn);
   db.collection("vassign").onSnapshot(s => { state.vassign = docsMap(s); soon(); }, console.warn);
   db.collection("maint").onSnapshot(s => { state.maint = docsMap(s); soon(); }, console.warn);
@@ -7055,9 +7120,9 @@ boot();
 
 Object.assign(I18N.en, { ov_emp:"Employees", ov_total:"total", ov_working:"Working", ov_notwork:"Not working", ov_pending:"Pending", ov_veh:"Vehicles", ov_inuse:"In use", ov_free:"Free", ov_shop:"In workshop" });
 Object.assign(I18N.bn, { ov_emp:"কর্মী", ov_total:"মোট", ov_working:"কাজ করছে", ov_notwork:"কাজ করছে না", ov_pending:"অপেক্ষায়", ov_veh:"গাড়ি", ov_inuse:"ব্যবহার হচ্ছে", ov_free:"ফাঁকা", ov_shop:"মেরামতে" });
-Object.assign(I18N.en, { du_via_payroll: "Payroll", pc_payonly: "payroll only, not in Dues", pc_title: "Payroll check", pc_none: "No published payroll yet.", pc_slip: "Payroll deducted", pc_applied: "Reduced in Dues", pc_notapplied: "Not reduced in Dues", pc_diff: "Difference", pc_emps: "employees", pc_hint: "Payroll deducted = Advance + Company + Accident + Traffic columns of the published payroll. Reduced in Dues = what the ledger recorded for that month. A difference means the salary was cut but the due was not reduced (or the other way round)." });
-Object.assign(I18N.bn, { du_via_payroll: "পে-রোল", pc_payonly: "শুধু পে-রোল, Dues-এ নেই", pc_title: "পে-রোল যাচাই", pc_none: "এখনো কোনো পে-রোল পাবলিশ হয়নি।", pc_slip: "পে-রোলে কাটা", pc_applied: "Dues-এ কমেছে", pc_notapplied: "Dues-এ কমেনি", pc_diff: "পার্থক্য", pc_emps: "জন কর্মী", pc_hint: "পে-রোলে কাটা = পাবলিশ করা পে-রোলের Advance + Company + Accident + Traffic কলামের যোগফল। Dues-এ কমেছে = ওই মাসে লেজারে যা লেখা হয়েছে। পার্থক্য মানে বেতন থেকে কাটা হয়েছে কিন্তু বকেয়া কমেনি (বা উল্টোটা)।" });
-Object.assign(I18N.ar, { du_via_payroll: "الراتب", pc_payonly: "من الراتب فقط وليس في المستحقات", pc_title: "فحص الرواتب", pc_none: "لا توجد رواتب منشورة بعد.", pc_slip: "المخصوم من الراتب", pc_applied: "المخفَّض من المستحقات", pc_notapplied: "غير مخفَّض من المستحقات", pc_diff: "الفرق", pc_emps: "موظف", pc_hint: "المخصوم من الراتب = مجموع أعمدة السلف والشركة والحوادث والمخالفات في الراتب المنشور. المخفَّض من المستحقات = ما سُجّل في السجل لذلك الشهر. الفرق يعني أنه خُصم من الراتب ولم تنقص المستحقات (أو العكس)." });
+Object.assign(I18N.en, { nav_sims: "SIM cards", sim_hint: "Which SIM number is given to which driver for internet use.", sim_add: "Add SIM", sim_total: "Total SIMs", sim_assigned: "Given to a driver", sim_free: "Free", sim_all: "All", sim_number: "SIM number", sim_carrier: "Company", sim_since: "Given on", sim_note: "Note", sim_none: "No SIM cards yet", sim_remove: "Delete this SIM", sim_dup: "This SIM number is already in the list", sim_from: "From", sim_to: "To", sim_now: "Now", du_via_payroll: "Payroll", pc_payonly: "payroll only, not in Dues", pc_title: "Payroll check", pc_none: "No published payroll yet.", pc_slip: "Payroll deducted", pc_applied: "Reduced in Dues", pc_notapplied: "Not reduced in Dues", pc_diff: "Difference", pc_emps: "employees", pc_hint: "Payroll deducted = Advance + Company + Accident + Traffic columns of the published payroll. Reduced in Dues = what the ledger recorded for that month. A difference means the salary was cut but the due was not reduced (or the other way round)." });
+Object.assign(I18N.bn, { nav_sims: "সিম কার্ড", sim_hint: "ইন্টারনেট ব্যবহারের জন্য কোন সিম নম্বর কোন কর্মীকে দেয়া হয়েছে।", sim_add: "সিম যোগ করুন", sim_total: "মোট সিম", sim_assigned: "কর্মীকে দেয়া", sim_free: "খালি", sim_all: "সব", sim_number: "সিম নম্বর", sim_carrier: "কোম্পানি", sim_since: "কবে দেয়া", sim_note: "নোট", sim_none: "এখনো কোনো সিম নেই", sim_remove: "এই সিম মুছে ফেলুন", sim_dup: "এই সিম নম্বর আগেই তালিকায় আছে", sim_from: "থেকে", sim_to: "পর্যন্ত", sim_now: "এখন", du_via_payroll: "পে-রোল", pc_payonly: "শুধু পে-রোল, Dues-এ নেই", pc_title: "পে-রোল যাচাই", pc_none: "এখনো কোনো পে-রোল পাবলিশ হয়নি।", pc_slip: "পে-রোলে কাটা", pc_applied: "Dues-এ কমেছে", pc_notapplied: "Dues-এ কমেনি", pc_diff: "পার্থক্য", pc_emps: "জন কর্মী", pc_hint: "পে-রোলে কাটা = পাবলিশ করা পে-রোলের Advance + Company + Accident + Traffic কলামের যোগফল। Dues-এ কমেছে = ওই মাসে লেজারে যা লেখা হয়েছে। পার্থক্য মানে বেতন থেকে কাটা হয়েছে কিন্তু বকেয়া কমেনি (বা উল্টোটা)।" });
+Object.assign(I18N.ar, { nav_sims: "شرائح الاتصال", sim_hint: "أي رقم شريحة تم تسليمه لأي سائق لاستخدام الإنترنت.", sim_add: "إضافة شريحة", sim_total: "إجمالي الشرائح", sim_assigned: "مسلّمة لسائق", sim_free: "متاحة", sim_all: "الكل", sim_number: "رقم الشريحة", sim_carrier: "الشركة", sim_since: "تاريخ التسليم", sim_note: "ملاحظة", sim_none: "لا توجد شرائح بعد", sim_remove: "حذف هذه الشريحة", sim_dup: "رقم الشريحة موجود مسبقاً", sim_from: "من", sim_to: "إلى", sim_now: "حالياً", du_via_payroll: "الراتب", pc_payonly: "من الراتب فقط وليس في المستحقات", pc_title: "فحص الرواتب", pc_none: "لا توجد رواتب منشورة بعد.", pc_slip: "المخصوم من الراتب", pc_applied: "المخفَّض من المستحقات", pc_notapplied: "غير مخفَّض من المستحقات", pc_diff: "الفرق", pc_emps: "موظف", pc_hint: "المخصوم من الراتب = مجموع أعمدة السلف والشركة والحوادث والمخالفات في الراتب المنشور. المخفَّض من المستحقات = ما سُجّل في السجل لذلك الشهر. الفرق يعني أنه خُصم من الراتب ولم تنقص المستحقات (أو العكس)." });
 Object.assign(I18N.en, { vc_st_off: "Banner is OFF — drivers do not see it", vc_st_demo: "Banner is in test mode (admin account only)", vc_st_all: "Banner is ON for all drivers", vc_stop: "Stop the banner for all drivers", vc_resume: "Turn the banner on for all drivers", vc_stop_q: "Stop the Monthly vehicle check banner for all drivers? Nobody will see it or be locked until you turn it on again." });
 Object.assign(I18N.bn, { vc_st_off: "ব্যানার বন্ধ — কর্মীরা দেখছে না", vc_st_demo: "ব্যানার টেস্ট মোডে (শুধু এডমিন অ্যাকাউন্টে)", vc_st_all: "ব্যানার সব কর্মীর জন্য চালু", vc_stop: "সব কর্মীর জন্য ব্যানার বন্ধ করুন", vc_resume: "সব কর্মীর জন্য ব্যানার চালু করুন", vc_stop_q: "সব কর্মীর জন্য Monthly vehicle check ব্যানার বন্ধ করবেন? আবার চালু না করা পর্যন্ত কেউ দেখবে না এবং কারো অ্যাপ লক হবে না।" });
 Object.assign(I18N.ar, { vc_st_off: "الشريط متوقف — لا يراه السائقون", vc_st_demo: "الشريط في وضع التجربة (حساب المشرف فقط)", vc_st_all: "الشريط يعمل لجميع السائقين", vc_stop: "إيقاف الشريط لجميع السائقين", vc_resume: "تشغيل الشريط لجميع السائقين", vc_stop_q: "إيقاف شريط فحص المركبة الشهري لجميع السائقين؟ لن يراه أحد ولن يُقفل تطبيق أحد حتى تعيد تشغيله." });
