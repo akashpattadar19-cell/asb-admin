@@ -2509,7 +2509,7 @@ function vSims(){
     .sort((a, b) => (!!a.empId - !!b.empId) || String(empName(a.empId) || "").localeCompare(String(empName(b.empId) || "")) || String(a.number).localeCompare(String(b.number)));
   return `
   <div class="head"><div><h1>📶 ${t("nav_sims")}</h1><p>${t("sim_hint")}</p></div>
-    <div class="tools"><button class="btn" data-act="sim-new" data-needs-write>+ ${t("sim_add")}</button></div></div>
+    <div class="tools"><button class="btn" data-act="sim-bulk" data-needs-write>📋 ${t("sim_bulk")}</button> <button class="btn ghost" data-act="sim-new" data-needs-write>+ ${t("sim_add")}</button></div></div>
   <div class="kpis">
     <div class="kpi"><span>${t("sim_total")}</span><b>${all.length}</b></div>
     <div class="kpi"><span>${t("sim_assigned")}</span><b class="pos">${assigned}</b></div>
@@ -2525,7 +2525,7 @@ function vSims(){
       <td>${x.empId ? `<div style="display:flex;gap:10px;align-items:center">${avatarHtml(state.emp[x.empId]?.photoUrl, empName(x.empId), 30)}<div class="name">${esc(empName(x.empId))}</div></div>` : `<span class="pill p-mute nodot">${t("sim_free")}</span>`}</td>
       <td class="nowrap sub">${x.empId && x.since ? esc(dmy(x.since)) : "—"}</td>
       <td class="sub" style="max-width:220px">${esc(x.note || "")}</td>
-      <td class="nowrap"><button class="btn ghost sm" data-act="sim-edit" data-id="${esc(x.id)}" data-needs-write>${t("edit")}</button> <button class="btn ghost sm" data-act="sim-hist" data-id="${esc(x.id)}">🕘 ${t("history")}</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty"><b>${t("sim_none")}</b></div>`}</section>`;
+      <td class="nowrap"><button class="btn ghost sm" data-act="sim-edit" data-id="${esc(x.id)}" data-needs-write>${t("edit")}</button> ${x.empId ? `<button class="btn ghost sm" data-act="sim-ret" data-id="${esc(x.id)}" data-needs-write>↩ ${t("sim_return")}</button> ` : `<button class="btn ghost sm" data-act="sim-give" data-id="${esc(x.id)}" data-needs-write>➜ ${t("sim_give")}</button> `}<button class="btn ghost sm" data-act="sim-hist" data-id="${esc(x.id)}">🕘 ${t("history")}</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty"><b>${t("sim_none")}</b></div>`}</section>`;
 }
 function simEditDialog(id){
   const isNew = !id, r = (state.sims || {})[id] || {};
@@ -2536,6 +2536,7 @@ function simEditDialog(id){
       <label class="f">${t("sim_carrier")}<select class="input" name="carrier">${SIM_CARRIERS.map(c => `<option ${r.carrier === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
       <label class="f full">${t("employee")}<select class="input" name="empId">${opts}</select></label>
       <label class="f">${t("sim_since")}<input class="input" name="since" type="date" value="${esc(r.since || todayKey())}" max="${todayKey()}"></label>
+      ${!isNew && r.empId ? `<label class="f">${t("sim_retdate")}<input class="input" name="ret" type="date" value="${todayKey()}" max="${todayKey()}"></label>` : ""}
       <label class="f full">${t("sim_note")}<input class="input" name="note" value="${esc(r.note || "")}"></label>
       ${!isNew ? `<label class="f chk-f full"><label class="chk"><input type="checkbox" name="del"> ${t("sim_remove")}</label></label>` : ""}`,
     onSubmit: async fd => {
@@ -2544,12 +2545,54 @@ function simEditDialog(id){
       if (simList().some(x => x.id !== id && String(x.number).replace(/[^\d+]/g, "") === num)) fail(t("sim_dup"));
       const today = todayKey(), by = auth.session?.user?.email || "", hist = [...(r.history || [])], newEmp = fd.empId || "", since = fd.since || today;
       if ((r.empId || "") !== newEmp) {
-        const open = hist.find(h => !h.to); if (open) open.to = today;
+        const open = hist.find(h => !h.to); if (open) open.to = fd.ret || today;
         if (newEmp) hist.push({ empId: newEmp, from: since, to: "", by, at: Date.now() });
       } else if (newEmp && fd.since && fd.since !== r.since) { const open = hist.find(h => !h.to); if (open) open.from = fd.since; }
       const did = isNew ? "s" + uid() : id;
       await db.doc("sims/" + did).set({ ...r, number: num, carrier: fd.carrier || "", empId: newEmp, since: newEmp ? since : "", note: (fd.note || "").trim(), history: hist, createdAt: r.createdAt || Date.now(), updatedAt: Date.now() });
       toast(t("empSaved"));
+    }});
+}
+const simEmpOpts = (sel) => `<option value="">— ${t("employee")} —</option>` + Object.entries(state.emp).filter(([k, e]) => e.status !== "DELETED" && (e.isActive !== false || k === sel)).sort((a, b) => String(a[1].fullName).localeCompare(String(b[1].fullName))).map(([k, e]) => `<option value="${esc(k)}" ${sel === k ? "selected" : ""}>${esc(e.fullName)}</option>`).join("");
+const simClean = v => String(v || "").replace(/[^\d+]/g, "");
+function simBulkDialog(){
+  const opts = simEmpOpts(""), td = todayKey(), N = 50;
+  const rows = Array.from({ length: N }, (_, i) => `<div class="simrow" style="display:grid;grid-template-columns:28px 1.1fr 1.4fr 1fr;gap:6px;align-items:center;margin-bottom:6px"><span class="sub">${i + 1}</span><input class="input" name="n${i}" inputmode="tel" placeholder="${t("sim_number")}"><select class="input" name="e${i}">${opts}</select><input class="input" name="d${i}" type="date" value="${td}" max="${td}"></div>`).join("");
+  openDialog({ title: "📋 " + t("sim_bulk"), submit: t("save"),
+    body: `<p class="full sub">${t("sim_bulk_hint")}</p><label class="f full">${t("sim_carrier")}<select class="input" name="carrier">${SIM_CARRIERS.map(c => `<option>${c}</option>`).join("")}</select></label><div class="full" style="max-height:55vh;overflow:auto">${rows}</div>`,
+    onSubmit: async fd => {
+      const by = auth.session?.user?.email || "", seen = new Set(simList().map(x => simClean(x.number))), batch = [];
+      for (let i = 0; i < N; i++) {
+        const num = simClean(fd["n" + i]); if (!num) continue;
+        if (num.length < 7) fail(t("required") + " — #" + (i + 1));
+        if (seen.has(num)) fail(t("sim_dup") + ": " + num);
+        seen.add(num);
+        const emp = fd["e" + i] || "", since = fd["d" + i] || todayKey();
+        batch.push({ id: "s" + uid(), data: { number: num, carrier: fd.carrier || "", empId: emp, since: emp ? since : "", note: "", history: emp ? [{ empId: emp, from: since, to: "", by, at: Date.now() }] : [], createdAt: Date.now(), updatedAt: Date.now() } });
+      }
+      if (!batch.length) fail(t("required"));
+      for (const x of batch) await db.doc("sims/" + x.id).set(x.data);
+      toast(t("empSaved") + " (" + batch.length + ")");
+    }});
+}
+function simGiveDialog(id){
+  const r = (state.sims || {})[id] || {};
+  openDialog({ title: "➜ " + esc(r.number || ""), submit: t("save"),
+    body: `<label class="f full">${t("employee")} *<select class="input" name="empId" required>${simEmpOpts("")}</select></label><label class="f full">${t("sim_since")}<input class="input" name="since" type="date" value="${todayKey()}" max="${todayKey()}"></label>`,
+    onSubmit: async fd => {
+      if (!fd.empId) fail(t("required"));
+      const since = fd.since || todayKey(), hist = [...(r.history || [])]; hist.forEach(h => { if (!h.to) h.to = since; });
+      hist.push({ empId: fd.empId, from: since, to: "", by: auth.session?.user?.email || "", at: Date.now() });
+      await db.doc("sims/" + id).set({ ...r, empId: fd.empId, since, history: hist, updatedAt: Date.now() }); toast(t("empSaved"));
+    }});
+}
+function simRetDialog(id){
+  const r = (state.sims || {})[id] || {};
+  openDialog({ title: "↩ " + esc(r.number || "") + " — " + esc(empName(r.empId)), submit: t("sim_return"),
+    body: `<label class="f full">${t("sim_retdate")}<input class="input" name="ret" type="date" value="${todayKey()}" max="${todayKey()}"></label>`,
+    onSubmit: async fd => {
+      const ret = fd.ret || todayKey(), hist = [...(r.history || [])]; const open = hist.find(h => !h.to); if (open) open.to = ret;
+      await db.doc("sims/" + id).set({ ...r, empId: "", since: "", history: hist, updatedAt: Date.now() }); toast(t("empSaved"));
     }});
 }
 function simHistDialog(id){
@@ -5014,6 +5057,9 @@ document.addEventListener("click", async e => {
     if (act === "sim-new") { simEditDialog(""); return; }
     if (act === "sim-edit") { simEditDialog(id); return; }
     if (act === "sim-hist") { simHistDialog(id); return; }
+    if (act === "sim-bulk") { simBulkDialog(); return; }
+    if (act === "sim-give") { simGiveDialog(id); return; }
+    if (act === "sim-ret") { simRetDialog(id); return; }
     if (act === "inet-pay") { inetPayDialog(id); return; }
     if (act === "inet-edit") { inetEditDialog(id); return; }
     if (act === "veh-new") { vehDialog(null); return; }
@@ -7120,9 +7166,9 @@ boot();
 
 Object.assign(I18N.en, { ov_emp:"Employees", ov_total:"total", ov_working:"Working", ov_notwork:"Not working", ov_pending:"Pending", ov_veh:"Vehicles", ov_inuse:"In use", ov_free:"Free", ov_shop:"In workshop" });
 Object.assign(I18N.bn, { ov_emp:"কর্মী", ov_total:"মোট", ov_working:"কাজ করছে", ov_notwork:"কাজ করছে না", ov_pending:"অপেক্ষায়", ov_veh:"গাড়ি", ov_inuse:"ব্যবহার হচ্ছে", ov_free:"ফাঁকা", ov_shop:"মেরামতে" });
-Object.assign(I18N.en, { nav_sims: "SIM cards", sim_hint: "Which SIM number is given to which driver for internet use.", sim_add: "Add SIM", sim_total: "Total SIMs", sim_assigned: "Given to a driver", sim_free: "Free", sim_all: "All", sim_number: "SIM number", sim_carrier: "Company", sim_since: "Given on", sim_note: "Note", sim_none: "No SIM cards yet", sim_remove: "Delete this SIM", sim_dup: "This SIM number is already in the list", sim_from: "From", sim_to: "To", sim_now: "Now", du_via_payroll: "Payroll", pc_payonly: "payroll only, not in Dues", pc_title: "Payroll check", pc_none: "No published payroll yet.", pc_slip: "Payroll deducted", pc_applied: "Reduced in Dues", pc_notapplied: "Not reduced in Dues", pc_diff: "Difference", pc_emps: "employees", pc_hint: "Payroll deducted = Advance + Company + Accident + Traffic columns of the published payroll. Reduced in Dues = what the ledger recorded for that month. A difference means the salary was cut but the due was not reduced (or the other way round)." });
-Object.assign(I18N.bn, { nav_sims: "সিম কার্ড", sim_hint: "ইন্টারনেট ব্যবহারের জন্য কোন সিম নম্বর কোন কর্মীকে দেয়া হয়েছে।", sim_add: "সিম যোগ করুন", sim_total: "মোট সিম", sim_assigned: "কর্মীকে দেয়া", sim_free: "খালি", sim_all: "সব", sim_number: "সিম নম্বর", sim_carrier: "কোম্পানি", sim_since: "কবে দেয়া", sim_note: "নোট", sim_none: "এখনো কোনো সিম নেই", sim_remove: "এই সিম মুছে ফেলুন", sim_dup: "এই সিম নম্বর আগেই তালিকায় আছে", sim_from: "থেকে", sim_to: "পর্যন্ত", sim_now: "এখন", du_via_payroll: "পে-রোল", pc_payonly: "শুধু পে-রোল, Dues-এ নেই", pc_title: "পে-রোল যাচাই", pc_none: "এখনো কোনো পে-রোল পাবলিশ হয়নি।", pc_slip: "পে-রোলে কাটা", pc_applied: "Dues-এ কমেছে", pc_notapplied: "Dues-এ কমেনি", pc_diff: "পার্থক্য", pc_emps: "জন কর্মী", pc_hint: "পে-রোলে কাটা = পাবলিশ করা পে-রোলের Advance + Company + Accident + Traffic কলামের যোগফল। Dues-এ কমেছে = ওই মাসে লেজারে যা লেখা হয়েছে। পার্থক্য মানে বেতন থেকে কাটা হয়েছে কিন্তু বকেয়া কমেনি (বা উল্টোটা)।" });
-Object.assign(I18N.ar, { nav_sims: "شرائح الاتصال", sim_hint: "أي رقم شريحة تم تسليمه لأي سائق لاستخدام الإنترنت.", sim_add: "إضافة شريحة", sim_total: "إجمالي الشرائح", sim_assigned: "مسلّمة لسائق", sim_free: "متاحة", sim_all: "الكل", sim_number: "رقم الشريحة", sim_carrier: "الشركة", sim_since: "تاريخ التسليم", sim_note: "ملاحظة", sim_none: "لا توجد شرائح بعد", sim_remove: "حذف هذه الشريحة", sim_dup: "رقم الشريحة موجود مسبقاً", sim_from: "من", sim_to: "إلى", sim_now: "حالياً", du_via_payroll: "الراتب", pc_payonly: "من الراتب فقط وليس في المستحقات", pc_title: "فحص الرواتب", pc_none: "لا توجد رواتب منشورة بعد.", pc_slip: "المخصوم من الراتب", pc_applied: "المخفَّض من المستحقات", pc_notapplied: "غير مخفَّض من المستحقات", pc_diff: "الفرق", pc_emps: "موظف", pc_hint: "المخصوم من الراتب = مجموع أعمدة السلف والشركة والحوادث والمخالفات في الراتب المنشور. المخفَّض من المستحقات = ما سُجّل في السجل لذلك الشهر. الفرق يعني أنه خُصم من الراتب ولم تنقص المستحقات (أو العكس)." });
+Object.assign(I18N.en, { sim_bulk: "Add many SIMs (up to 50)", sim_bulk_hint: "Type each SIM number and, beside it, choose the employee it is given to (leave empty if not given yet) and the date. Empty rows are ignored.", sim_return: "Return", sim_give: "Give", sim_retdate: "Returned on", nav_sims: "SIM cards", sim_hint: "Which SIM number is given to which driver for internet use.", sim_add: "Add SIM", sim_total: "Total SIMs", sim_assigned: "Given to a driver", sim_free: "Free", sim_all: "All", sim_number: "SIM number", sim_carrier: "Company", sim_since: "Given on", sim_note: "Note", sim_none: "No SIM cards yet", sim_remove: "Delete this SIM", sim_dup: "This SIM number is already in the list", sim_from: "From", sim_to: "To", sim_now: "Now", du_via_payroll: "Payroll", pc_payonly: "payroll only, not in Dues", pc_title: "Payroll check", pc_none: "No published payroll yet.", pc_slip: "Payroll deducted", pc_applied: "Reduced in Dues", pc_notapplied: "Not reduced in Dues", pc_diff: "Difference", pc_emps: "employees", pc_hint: "Payroll deducted = Advance + Company + Accident + Traffic columns of the published payroll. Reduced in Dues = what the ledger recorded for that month. A difference means the salary was cut but the due was not reduced (or the other way round)." });
+Object.assign(I18N.bn, { sim_bulk: "একসাথে অনেক সিম যোগ (সর্বোচ্চ ৫০)", sim_bulk_hint: "প্রতিটি সিম নম্বর লিখুন, পাশে কোন কর্মীকে দেয়া হয়েছে সিলেক্ট করুন (এখনো না দিলে খালি রাখুন) এবং তারিখ দিন। খালি লাইন বাদ যাবে।", sim_return: "ফেরত নিন", sim_give: "কর্মীকে দিন", sim_retdate: "ফেরত নেয়ার তারিখ", nav_sims: "সিম কার্ড", sim_hint: "ইন্টারনেট ব্যবহারের জন্য কোন সিম নম্বর কোন কর্মীকে দেয়া হয়েছে।", sim_add: "সিম যোগ করুন", sim_total: "মোট সিম", sim_assigned: "কর্মীকে দেয়া", sim_free: "খালি", sim_all: "সব", sim_number: "সিম নম্বর", sim_carrier: "কোম্পানি", sim_since: "কবে দেয়া", sim_note: "নোট", sim_none: "এখনো কোনো সিম নেই", sim_remove: "এই সিম মুছে ফেলুন", sim_dup: "এই সিম নম্বর আগেই তালিকায় আছে", sim_from: "থেকে", sim_to: "পর্যন্ত", sim_now: "এখন", du_via_payroll: "পে-রোল", pc_payonly: "শুধু পে-রোল, Dues-এ নেই", pc_title: "পে-রোল যাচাই", pc_none: "এখনো কোনো পে-রোল পাবলিশ হয়নি।", pc_slip: "পে-রোলে কাটা", pc_applied: "Dues-এ কমেছে", pc_notapplied: "Dues-এ কমেনি", pc_diff: "পার্থক্য", pc_emps: "জন কর্মী", pc_hint: "পে-রোলে কাটা = পাবলিশ করা পে-রোলের Advance + Company + Accident + Traffic কলামের যোগফল। Dues-এ কমেছে = ওই মাসে লেজারে যা লেখা হয়েছে। পার্থক্য মানে বেতন থেকে কাটা হয়েছে কিন্তু বকেয়া কমেনি (বা উল্টোটা)।" });
+Object.assign(I18N.ar, { sim_bulk: "إضافة عدة شرائح (حتى 50)", sim_bulk_hint: "اكتب رقم كل شريحة، وبجانبه اختر الموظف المسلَّمة له (اتركه فارغاً إن لم تُسلَّم بعد) والتاريخ. الصفوف الفارغة تُتجاهل.", sim_return: "استرجاع", sim_give: "تسليم", sim_retdate: "تاريخ الاسترجاع", nav_sims: "شرائح الاتصال", sim_hint: "أي رقم شريحة تم تسليمه لأي سائق لاستخدام الإنترنت.", sim_add: "إضافة شريحة", sim_total: "إجمالي الشرائح", sim_assigned: "مسلّمة لسائق", sim_free: "متاحة", sim_all: "الكل", sim_number: "رقم الشريحة", sim_carrier: "الشركة", sim_since: "تاريخ التسليم", sim_note: "ملاحظة", sim_none: "لا توجد شرائح بعد", sim_remove: "حذف هذه الشريحة", sim_dup: "رقم الشريحة موجود مسبقاً", sim_from: "من", sim_to: "إلى", sim_now: "حالياً", du_via_payroll: "الراتب", pc_payonly: "من الراتب فقط وليس في المستحقات", pc_title: "فحص الرواتب", pc_none: "لا توجد رواتب منشورة بعد.", pc_slip: "المخصوم من الراتب", pc_applied: "المخفَّض من المستحقات", pc_notapplied: "غير مخفَّض من المستحقات", pc_diff: "الفرق", pc_emps: "موظف", pc_hint: "المخصوم من الراتب = مجموع أعمدة السلف والشركة والحوادث والمخالفات في الراتب المنشور. المخفَّض من المستحقات = ما سُجّل في السجل لذلك الشهر. الفرق يعني أنه خُصم من الراتب ولم تنقص المستحقات (أو العكس)." });
 Object.assign(I18N.en, { vc_st_off: "Banner is OFF — drivers do not see it", vc_st_demo: "Banner is in test mode (admin account only)", vc_st_all: "Banner is ON for all drivers", vc_stop: "Stop the banner for all drivers", vc_resume: "Turn the banner on for all drivers", vc_stop_q: "Stop the Monthly vehicle check banner for all drivers? Nobody will see it or be locked until you turn it on again." });
 Object.assign(I18N.bn, { vc_st_off: "ব্যানার বন্ধ — কর্মীরা দেখছে না", vc_st_demo: "ব্যানার টেস্ট মোডে (শুধু এডমিন অ্যাকাউন্টে)", vc_st_all: "ব্যানার সব কর্মীর জন্য চালু", vc_stop: "সব কর্মীর জন্য ব্যানার বন্ধ করুন", vc_resume: "সব কর্মীর জন্য ব্যানার চালু করুন", vc_stop_q: "সব কর্মীর জন্য Monthly vehicle check ব্যানার বন্ধ করবেন? আবার চালু না করা পর্যন্ত কেউ দেখবে না এবং কারো অ্যাপ লক হবে না।" });
 Object.assign(I18N.ar, { vc_st_off: "الشريط متوقف — لا يراه السائقون", vc_st_demo: "الشريط في وضع التجربة (حساب المشرف فقط)", vc_st_all: "الشريط يعمل لجميع السائقين", vc_stop: "إيقاف الشريط لجميع السائقين", vc_resume: "تشغيل الشريط لجميع السائقين", vc_stop_q: "إيقاف شريط فحص المركبة الشهري لجميع السائقين؟ لن يراه أحد ولن يُقفل تطبيق أحد حتى تعيد تشغيله." });
