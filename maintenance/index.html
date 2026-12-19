@@ -735,7 +735,7 @@ function loginView(err) {
     <button class="btn full" type="submit">${t("login_btn")}</button></form><p class="kv" style="margin:12px 0 0">${t("login_note")}</p></div>`;
 }
 async function start(session) {
-  const { data: me, error } = await sb.rpc("maint_me");
+  const { data: me, error } = await withTO(sb.rpc("maint_me"), 15000);
   const role = me && me.role;
   if (error || !role || !(role === "SUPER_ADMIN" || role === "WORKSHOP") || (APPWS && role !== "WORKSHOP")) { await sb.auth.signOut(); return loginView(t(role ? "not_allowed" : "not_admin")); }
   S.role = role; S.ws = role === "WORKSHOP"; S.canWrite = role === "SUPER_ADMIN"; S.email = session.user?.email || ""; S.uid = session.user?.id || ""; S.center = (me && me.center) || "";
@@ -1363,8 +1363,13 @@ document.addEventListener("change", e => { if (e.target.id === "mon") { S.month 
 
 if (APPWS) { document.title = BRAND; const hb = document.querySelector("header b"); if (hb) hb.textContent = BRAND; }
 applyLang();
+/* never hang on the hourglass: if the saved login is stuck (expired/duplicate refresh token, lock held by another tab), clear it and show the login page */
+const withTO = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+function resetLogin(msg) { try { Object.keys(localStorage).filter(k => /^sb-.*auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { } loginView(msg || ""); }
 (async () => {
-  const { data } = await sb.auth.getSession();
-  if (data.session) start(data.session); else loginView();
+  let data;
+  try { ({ data } = await withTO(sb.auth.getSession(), 8000)); } catch (e) { return resetLogin(); }
+  if (!data.session) return loginView();
+  try { await withTO(start(data.session), 25000); } catch (e) { resetLogin(); }
 })();
 </script></body></html>
