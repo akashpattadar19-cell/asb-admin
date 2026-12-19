@@ -120,7 +120,7 @@ svg.ic{display:block;flex:none}.empty i svg{margin:0 auto}
 "use strict";
 const SB_URL="https://hpkfwmlauxjompovpuvq.supabase.co", SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhwa2Z3bWxhdXhqb21wb3ZwdXZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyODQyODcsImV4cCI6MjEwODg2MDI4N30.nsUUw52Bpdi7GUTQt4T4z9GbZOXjVw7ookHc168PIJs";
 const APPWS = /[?&]app=ws\b/.test(location.search), BRAND = APPWS ? "ASB Service Center" : "ASB Maintenance";
-const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, lock: async (name, timeout, fn) => await fn() } });
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const todayKey = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -749,9 +749,10 @@ async function start(session) {
 document.addEventListener("submit", async e => {
   if (e.target.id === "lf") {
     e.preventDefault(); const f = new FormData(e.target), b = e.target.querySelector("button"); b.disabled = true;
-    const { error } = await sb.auth.signInWithPassword({ email: String(f.get("e")).trim(), password: String(f.get("p")) });
-    if (error) { loginView(t("login_wrong")); return; }
-    const { data } = await sb.auth.getSession(); if (data.session) start(data.session);
+    let res; try { res = await withTO(sb.auth.signInWithPassword({ email: String(f.get("e")).trim(), password: String(f.get("p")) }), 20000); } catch (x) { loginView(t("load_err") + ": " + (x.message || x)); return; }
+    if (res.error) { loginView(t("login_wrong")); return; }
+    const session = res.data && res.data.session; if (!session) { loginView(t("load_err")); return; }
+    try { await withTO(start(session), 30000); } catch (x) { loginView(t("load_err") + ": " + (x.message || x)); }
   }
 });
 
